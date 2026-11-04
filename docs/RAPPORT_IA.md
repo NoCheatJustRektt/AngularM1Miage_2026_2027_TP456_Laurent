@@ -120,3 +120,72 @@ Oui, fusionne
 **Points en suspens :**
 - Fusion de `develop` dans `main` et push vers GitHub : à faire par l'utilisateur.
 - Le prochain prompt sera journalisé sur `develop` par le hook : il sera emporté par la branche de travail suivante.
+
+---
+
+## Prompt n°3 — 2026-11-04 20:16:23
+
+### Prompt
+
+````text
+[Capture d'écran sans texte : e-mail GitHub « Action needed: Secrets detected in NoCheatJustRektt/AngularM1Miage_2026_2027_TP456_Laurent ». Alerte « MongoDB Atlas Database URI with credentials », dans server/src/config/env.spec.ts#L30, commit 835d65d.]
+````
+
+> Entrée ajoutée à la main : le prompt ne contenait qu'une image, que le hook n'enregistre pas. L'heure est celle de la prise en compte.
+
+### Compte rendu de la réponse
+
+**Résumé :** l'alerte de GitHub est un faux positif : l'URI signalée était une valeur inventée pour un test, sans compte Atlas réel derrière. Les URI de test ont été remplacées par des valeurs sans identifiants, et une règle a été ajoutée pour que ça ne se reproduise pas.
+
+**Étape :** correctif de l'étape 0 (branche `fix/test-mongodb-uri-false-positive`, créée depuis `develop`).
+
+**Actions réalisées :**
+- Recherche dans tout le dépôt des URI contenant des identifiants (`schéma://utilisateur:motdepasse@…`) : seules les deux lignes de `server/src/config/env.spec.ts` étaient concernées.
+- Remplacement par une constante `FAKE_ATLAS_URI = 'mongodb+srv://cluster0.example.net/studyshare'` (domaine réservé, sans identifiants) et ajout d'un test pour une URI locale `mongodb://localhost:27017/…`.
+- Nouvelle recherche : plus aucune URI avec identifiants dans le dépôt.
+- Ajout d'une règle dans les conventions et description de l'incident dans la documentation de sécurité.
+
+**Fichiers créés ou modifiés :**
+- `server/src/config/env.spec.ts` — URI factices sans identifiants, un test de plus
+- `docs/CONVENTIONS.md` — règle « aucune valeur qui ressemble à un secret, même factice »
+- `docs/SECURITE.md` — description de l'incident, gravité, correction
+- `docs/TESTS.md` — résultats datés
+- `docs/RAPPORT_IA.md` — cette entrée
+
+**Décisions prises :** ne pas réécrire l'historique git (`main` est déjà poussé et la valeur est fictive) ; fermer l'alerte sur GitHub avec le motif « Used in tests ».
+
+**Tests :** `npm test -w server` : 39/39 (un test ajouté). `npm run lint` : ✅. Client inchangé (11 tests).
+
+**Points en suspens :**
+- Fermer l'alerte sur GitHub (action de l'utilisateur).
+- Fusion de la branche dans `develop` : en attente de la validation de l'utilisateur.
+
+---
+
+## Prompt n°4 — 2026-11-04 20:18:05
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation par l'utilisateur du correctif de l'alerte de secret, puis fusion de `fix/test-mongodb-uri-false-positive` dans `develop`.
+
+**Étape :** correctif de l'étape 0 (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur la branche de correctif avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°4
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 39 tests serveur et 11 tests client passaient avant la fusion.
+
+**Points en suspens :**
+- Fermer l'alerte GitHub (« Used in tests »), fusionner `develop` dans `main` et pousser : actions de l'utilisateur.

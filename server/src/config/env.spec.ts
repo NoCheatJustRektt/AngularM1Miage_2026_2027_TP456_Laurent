@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { parseEnv } from './env.js';
 
+// Jamais d'identifiants dans une URI de test, même factices : les scanners de secrets
+// (GitHub secret scanning) les signalent comme de vraies fuites. Domaine réservé example.net.
+const FAKE_ATLAS_URI = 'mongodb+srv://cluster0.example.net/studyshare';
+
 describe('parseEnv', () => {
   it('applique les valeurs par défaut en développement', () => {
     const env = parseEnv({});
@@ -26,8 +30,12 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ MONGODB_URI: 'http://exemple.fr' })).toThrow(/MONGODB_URI/);
   });
 
-  it('accepte une chaîne MongoDB Atlas', () => {
-    const uri = 'mongodb+srv://app:secret@cluster0.mongodb.net/studyshare';
+  it('accepte une chaîne MongoDB Atlas (mongodb+srv://)', () => {
+    expect(parseEnv({ MONGODB_URI: FAKE_ATLAS_URI }).MONGODB_URI).toBe(FAKE_ATLAS_URI);
+  });
+
+  it('accepte une chaîne MongoDB locale (mongodb://)', () => {
+    const uri = 'mongodb://localhost:27017/studyshare-dev';
 
     expect(parseEnv({ MONGODB_URI: uri }).MONGODB_URI).toBe(uri);
   });
@@ -43,7 +51,7 @@ describe('parseEnv', () => {
   it('accepte une configuration de production complète', () => {
     const env = parseEnv({
       NODE_ENV: 'production',
-      MONGODB_URI: 'mongodb+srv://app:secret@cluster0.mongodb.net/studyshare',
+      MONGODB_URI: FAKE_ATLAS_URI,
       CORS_ORIGIN: 'https://studyshare.onrender.com',
     });
 

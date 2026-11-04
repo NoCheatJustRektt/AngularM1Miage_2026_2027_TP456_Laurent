@@ -98,6 +98,7 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
 
@@ -105,7 +106,7 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Fichier de test | Ce qui est vérifié |
 |---|---|
-| `server/src/config/env.spec.ts` (8) | Valeurs par défaut, conversion du port, refus d'un port, d'une URI MongoDB ou d'un pilote de stockage invalides, variables obligatoires en production |
+| `server/src/config/env.spec.ts` (9) | Valeurs par défaut, conversion du port, refus d'un port, d'une URI MongoDB ou d'un pilote de stockage invalides, URI Atlas et locale acceptées, variables obligatoires en production |
 | `server/src/core/middlewares/error-handler.middleware.spec.ts` (6) | Format `{ error: { code, message, details } }`, erreurs asynchrones, 500 sans détail technique, JSON mal formé (400), corps trop gros (413), route inconnue (404) |
 | `server/src/core/middlewares/validate.middleware.spec.ts` (6) | Conversion et valeurs par défaut, 400 avec le champ fautif, erreurs regroupées, messages en français, requête valide |
 | `server/src/storage/memory.storage.spec.ts` (7) | Envoi, remplacement, URL de téléchargement avec nom et expiration, fichier absent, suppression, santé, instance unique |

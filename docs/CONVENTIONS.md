@@ -136,6 +136,7 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Noms en français, qui décrivent le comportement : `it('renvoie 404 pour une fiche privée non partagée')`.
 - Tester les **cas d'erreur** autant que les cas normaux (droits, validations, transitions interdites).
 - Aucun test ne dépend d'internet ni d'un compte cloud : MongoDB en mémoire, stockage `memory`.
+- **Aucune valeur qui ressemble à un secret dans le code, même factice** (tests, exemples, documentation) : pas d'URI avec identifiants (`mongodb+srv://utilisateur:motdepasse@…`), pas de clé ou de jeton d'apparence réelle. Les scanners de secrets de GitHub les signalent comme de vraies fuites. Utiliser des URI sans identifiants sur le domaine réservé `example.net` (`mongodb+srv://cluster0.example.net/studyshare`) ou des emplacements entre chevrons (`<mot-de-passe>`).
 - Les données de test sont créées avec `server/src/tests/factories.ts`.
 - Détail de la stratégie : [TESTS.md](TESTS.md).
 

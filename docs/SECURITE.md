@@ -58,6 +58,14 @@
 | Clé Supabase `service_role` | Donne tous les droits sur le stockage : **uniquement côté serveur**, dans les variables Render. Jamais dans Angular, jamais dans Git | 🔲 |
 | MongoDB Atlas | Utilisateur dédié avec droits limités à la base du projet ; mot de passe long et aléatoire. Render n'ayant pas d'IP fixe, l'accès réseau est ouvert (`0.0.0.0/0`) : la sécurité repose sur ces identifiants | 🔲 |
 | Journaux | Ne contiennent ni mot de passe, ni jeton, ni clé, ni URL signée | 🔲 |
+| Pas de faux secrets dans le code | Les tests et exemples n'utilisent jamais de valeur qui ressemble à un secret (voir [CONVENTIONS.md](CONVENTIONS.md#7-tests)) | ✅ |
+
+### Incident du 2026-11-04 : alerte GitHub « MongoDB Atlas Database URI with credentials »
+
+- **Ce qui s'est passé :** au premier push, le *secret scanning* de GitHub a signalé `server/src/config/env.spec.ts`, ligne 30 (commit `835d65d`). Le test utilisait l'URI `mongodb+srv://app:secret@cluster0.mongodb.net/studyshare`.
+- **Gravité :** **aucune fuite réelle.** C'était une valeur inventée pour le test : aucun cluster ni compte Atlas n'existe encore pour le projet (ils seront créés à l'étape 8). Il n'y a donc rien à révoquer.
+- **Correction :** les tests utilisent maintenant des URI sans identifiants sur le domaine réservé `example.net`, et une règle a été ajoutée aux conventions.
+- **Historique git :** la valeur reste visible dans l'ancien commit. Réécrire l'historique de `main` (déjà poussé) n'est pas justifié pour une valeur fictive ; l'alerte est à fermer sur GitHub avec le motif « Used in tests ».
 
 ## 6. Protection de l'application web
 
