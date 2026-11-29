@@ -44,6 +44,7 @@ export class ShellComponent {
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
   protected readonly navigationItems: NavigationItem[] = [
     { label: 'Accueil', icon: 'home', path: '/' },
+    { label: 'Mes fiches', icon: 'description', path: '/my-sheets' },
   ];
 
   protected readonly isHandset = toSignal(

@@ -1,0 +1,65 @@
+<div
+  class="zone"
+  [class.dragging]="isDragging()"
+  [class.disabled]="disabled()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <mat-icon class="zone-icon" aria-hidden="true">upload_file</mat-icon>
+  <p>Glissez vos fichiers ici, ou</p>
+  <button mat-stroked-button type="button" [disabled]="disabled()" (click)="fileInput.click()">
+    Choisir des fichiers
+  </button>
+  <input
+    #fileInput
+    class="hidden-input"
+    type="file"
+    multiple
+    [accept]="accept"
+    [disabled]="disabled()"
+    aria-label="Choisir des fichiers"
+    (change)="onFilesSelected($event)"
+  />
+  <p class="hint">
+    PDF, PNG ou JPG · 20 Mo maximum par fichier · {{ maxFiles() }} fichiers maximum
+  </p>
+</div>
+
+@if (errors().length > 0) {
+  <ul class="errors" role="alert">
+    @for (error of errors(); track error) {
+      <li>{{ error }}</li>
+    }
+  </ul>
+}
+
+@if (files().length > 0) {
+  <ul class="files" aria-label="Fichiers choisis">
+    @for (file of files(); track $index) {
+      <li>
+        <mat-icon aria-hidden="true">{{
+          file.type === 'application/pdf' ? 'picture_as_pdf' : 'image'
+        }}</mat-icon>
+        <span class="name">{{ file.name }}</span>
+        <span class="size">{{ file.size | fileSize }}</span>
+        <button
+          mat-icon-button
+          type="button"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Retirer ' + file.name"
+          (click)="remove($index)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+@if (progress() !== null) {
+  <div class="progress">
+    <mat-progress-bar mode="determinate" [value]="progress()" aria-label="Envoi des fichiers" />
+    <span>Envoi… {{ progress() }} %</span>
+  </div>
+}

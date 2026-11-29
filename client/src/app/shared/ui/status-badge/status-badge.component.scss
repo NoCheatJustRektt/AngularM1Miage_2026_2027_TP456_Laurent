@@ -1,0 +1,28 @@
+// Gris = brouillon, vert = publiée, orange = signalée, bleu = archivée (docs/FONCTIONNALITES.md).
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+
+  &[data-status='draft'] {
+    background: #e2e3e6;
+    color: #33363b;
+  }
+
+  &[data-status='published'] {
+    background: #d4f0dc;
+    color: #135c2c;
+  }
+
+  &[data-status='reported'] {
+    background: #ffe2c2;
+    color: #7a3d00;
+  }
+
+  &[data-status='archived'] {
+    background: #d6e4ff;
+    color: #1d3f7a;
+  }
+}

@@ -1,0 +1,159 @@
+<h1>{{ isEditMode() ? 'Modifier la fiche' : 'Nouvelle fiche' }}</h1>
+
+@if (isEditMode() && store.isLoadingSheet()) {
+  <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement de la fiche" />
+} @else if (isEditMode() && store.currentSheetError()) {
+  <p class="error" role="alert">{{ store.currentSheetError() }}</p>
+  <a mat-button routerLink="/my-sheets">Retour à mes fiches</a>
+} @else {
+  @if (isLocked()) {
+    <p class="notice" role="status">
+      Cette fiche est en cours de vérification par un modérateur : elle ne peut pas être modifiée.
+    </p>
+  }
+  @if (errorMessage(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" novalidate (ngSubmit)="isEditMode() ? save() : create(false)">
+    <mat-card appearance="outlined">
+      <mat-card-header
+        ><mat-card-title><h2>Informations</h2></mat-card-title></mat-card-header
+      >
+      <mat-card-content class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Titre</mat-label>
+          <input matInput formControlName="title" />
+          <mat-error>{{ getErrorMessage(form.controls.title.errors) }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Description (facultative)</mat-label>
+          <textarea matInput formControlName="description" rows="4"></textarea>
+          <mat-hint align="end">
+            {{ form.controls.description.value.length }} / {{ descriptionMaxLength }}
+          </mat-hint>
+          <mat-error>{{ getErrorMessage(form.controls.description.errors) }}</mat-error>
+        </mat-form-field>
+
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Matière</mat-label>
+            <mat-select formControlName="subject">
+              @for (option of subjectOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ getErrorMessage(form.controls.subject.errors) }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Niveau</mat-label>
+            <mat-select formControlName="level">
+              @for (option of levelOptions; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ getErrorMessage(form.controls.level.errors) }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Mots-clés</mat-label>
+          <mat-chip-grid #tagGrid aria-label="Mots-clés" [disabled]="isLocked()">
+            @for (tag of tags(); track tag) {
+              <mat-chip-row (removed)="removeTag(tag)">
+                {{ tag }}
+                <button matChipRemove [attr.aria-label]="'Retirer ' + tag">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+            <input
+              placeholder="Ajouter un mot-clé puis Entrée"
+              [matChipInputFor]="tagGrid"
+              [matChipInputSeparatorKeyCodes]="separatorKeys"
+              (matChipInputTokenEnd)="addTag($event)"
+            />
+          </mat-chip-grid>
+          <mat-hint>{{ tagError() ?? 'Jusqu’à 10 mots-clés, par exemple « sql »' }}</mat-hint>
+        </mat-form-field>
+
+        <fieldset class="visibility">
+          <legend>Visibilité</legend>
+          <mat-radio-group formControlName="visibility">
+            <mat-radio-button value="private">
+              Privée : visible seulement par moi et ceux avec qui je la partage
+            </mat-radio-button>
+            <mat-radio-button value="public">
+              Publique : visible par tous les étudiants une fois publiée
+            </mat-radio-button>
+          </mat-radio-group>
+        </fieldset>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header
+        ><mat-card-title><h2>Fichiers</h2></mat-card-title></mat-card-header
+      >
+      <mat-card-content class="fields">
+        @if (sheet(); as current) {
+          <ul class="existing-files" aria-label="Fichiers de la fiche">
+            @for (file of current.files; track file.id) {
+              <li>
+                <mat-icon aria-hidden="true">{{
+                  file.mimeType === 'application/pdf' ? 'picture_as_pdf' : 'image'
+                }}</mat-icon>
+                <span class="name">{{ file.originalName }}</span>
+                <span class="size">{{ file.size | fileSize }}</span>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [disabled]="current.files.length === 1 || isLocked() || isSaving()"
+                  [attr.aria-label]="'Retirer ' + file.originalName"
+                  (click)="removeFile(file.id)"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (!isLocked()) {
+          <app-file-dropzone
+            [(files)]="files"
+            [maxFiles]="maxFiles - (sheet()?.files?.length ?? 0)"
+            [progress]="uploadProgress()"
+            [disabled]="isSaving()"
+          />
+        }
+        @if (filesError(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        @if (isEditMode() && files().length > 0) {
+          <button mat-stroked-button type="button" [disabled]="isSaving()" (click)="addFiles()">
+            Ajouter ces fichiers
+          </button>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <div class="actions">
+      <a mat-button [routerLink]="sheet() ? ['/sheets', sheet()?.id] : '/my-sheets'">Annuler</a>
+      @if (isEditMode()) {
+        <button mat-flat-button type="submit" [disabled]="isSaving() || isLocked()">
+          Enregistrer
+        </button>
+      } @else {
+        <button mat-stroked-button type="submit" [disabled]="isSaving()">
+          Enregistrer en brouillon
+        </button>
+        <button mat-flat-button type="button" [disabled]="isSaving()" (click)="create(true)">
+          Publier
+        </button>
+      }
+    </div>
+  </form>
+}
