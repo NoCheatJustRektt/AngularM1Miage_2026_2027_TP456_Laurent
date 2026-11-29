@@ -10,8 +10,8 @@ import { healthRouter } from './modules/health/health.routes.js';
 import { sheetsRouter } from './modules/sheets/sheet.routes.js';
 import { usersRouter } from './modules/users/user.routes.js';
 import { getStorage } from './storage/index.js';
-import { createMemoryDownloadRouter } from './storage/memory-download.routes.js';
 import { MEMORY_DOWNLOAD_PATH, MemoryStorage } from './storage/memory.storage.js';
+import { createMemoryDownloadRouter } from './storage/memory-download.routes.js';
 
 /** Crée l'application Express sans la démarrer (utilisée telle quelle par les tests). */
 export function createApp(): Express {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getStorage } from '../../storage/index.js';
-import { MemoryStorage } from '../../storage/memory.storage.js';
+import type { MemoryStorage } from '../../storage/memory.storage.js';
 import { createUser } from '../../tests/factories.js';
 import { PDF_BYTES, PNG_BYTES } from '../../tests/fixtures.js';
 import { UserModel } from '../users/user.model.js';

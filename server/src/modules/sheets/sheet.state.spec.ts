@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SHEET_STATUSES, type SheetStatus } from '@studyshare/shared';
 
-import { AppError } from '../../core/errors.js';
+import type { AppError } from '../../core/errors.js';
 import { assertTransition, canTransition, type TransitionActor } from './sheet.state.js';
 
 const ALLOWED: [SheetStatus, SheetStatus, TransitionActor][] = [

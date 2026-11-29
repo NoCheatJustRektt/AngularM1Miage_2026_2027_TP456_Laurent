@@ -5,7 +5,7 @@ import { MAX_FILES_PER_SHEET, USER_QUOTA_BYTES } from '@studyshare/shared';
 
 import { createApp } from '../../app.js';
 import { getStorage } from '../../storage/index.js';
-import { MemoryStorage } from '../../storage/memory.storage.js';
+import type { MemoryStorage } from '../../storage/memory.storage.js';
 import { authHeader, createSheet, createUser, type TestUser } from '../../tests/factories.js';
 import { FAKE_PDF_BYTES, PDF_BYTES, PNG_BYTES } from '../../tests/fixtures.js';
 import { UserModel } from '../users/user.model.js';
