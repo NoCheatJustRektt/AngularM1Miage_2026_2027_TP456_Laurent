@@ -21,6 +21,18 @@
   font: var(--mat-sys-title-large);
 }
 
+.user-button {
+  margin-left: auto;
+  color: inherit;
+}
+
+// Sur un écran étroit, seule l'icône du compte reste visible.
+@media (max-width: 599px) {
+  .username {
+    display: none;
+  }
+}
+
 .container {
   flex: 1;
 }

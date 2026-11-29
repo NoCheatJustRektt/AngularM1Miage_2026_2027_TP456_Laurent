@@ -1,20 +1,38 @@
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSidenav } from '@angular/material/sidenav';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import type { User } from '@studyshare/shared';
+
+import { AuthStore } from '../../auth/auth.store';
 import { ShellComponent } from './shell.component';
+
+const USER: User = {
+  id: 'u1',
+  username: 'lea.martin',
+  email: 'lea@example.net',
+  role: 'user',
+  program: null,
+  level: null,
+  bio: null,
+  storageUsed: 0,
+  createdAt: '2026-11-04T10:00:00.000Z',
+};
 
 async function createShell(isHandset: boolean) {
   const state: BreakpointState = { matches: isHandset, breakpoints: {} };
+  const authStore = { user: signal<User | null>(USER), logout: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [ShellComponent],
     providers: [
       provideRouter([]),
       { provide: BreakpointObserver, useValue: { observe: () => of(state) } },
+      { provide: AuthStore, useValue: authStore },
     ],
   }).compileComponents();
 
@@ -23,7 +41,7 @@ async function createShell(isHandset: boolean) {
   const element = fixture.nativeElement as HTMLElement;
   const sidenav = fixture.debugElement.query(By.directive(MatSidenav))
     .componentInstance as MatSidenav;
-  return { fixture, element, sidenav };
+  return { fixture, element, sidenav, authStore };
 }
 
 describe('ShellComponent', () => {
@@ -62,5 +80,26 @@ describe('ShellComponent', () => {
     await fixture.whenStable();
 
     expect(sidenav.opened).toBe(true);
+  });
+
+  it("affiche le nom de l'utilisateur connecté", async () => {
+    const { element } = await createShell(false);
+
+    expect(element.querySelector('.user-button')?.textContent).toContain('lea.martin');
+  });
+
+  it('propose « Mon profil » et « Se déconnecter » dans le menu du compte', async () => {
+    const { fixture, element, authStore } = await createShell(false);
+
+    element.querySelector<HTMLButtonElement>('.user-button')?.click();
+    await fixture.whenStable();
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[mat-menu-item]'));
+
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'personMon profil',
+      'logoutSe déconnecter',
+    ]);
+    items[1]?.click();
+    expect(authStore.logout).toHaveBeenCalled();
   });
 });

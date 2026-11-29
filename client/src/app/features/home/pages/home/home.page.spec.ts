@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { HealthResponse } from '@studyshare/shared';
 
+import { AuthStore } from '../../../../core/auth/auth.store';
 import { HealthApi } from '../../../../core/health/health.api';
 import { HomePage } from './home.page';
 
@@ -11,7 +13,10 @@ async function createPage(getHealth: () => Observable<HealthResponse>) {
   const healthApi = { getHealth: vi.fn(getHealth) };
   await TestBed.configureTestingModule({
     imports: [HomePage],
-    providers: [{ provide: HealthApi, useValue: healthApi }],
+    providers: [
+      { provide: HealthApi, useValue: healthApi },
+      { provide: AuthStore, useValue: { user: signal({ username: 'lea.martin' }) } },
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(HomePage);
@@ -24,10 +29,12 @@ function statusText(element: HTMLElement): string {
 }
 
 describe('HomePage', () => {
-  it('affiche le titre de bienvenue', async () => {
+  it("accueille l'utilisateur connecté par son nom", async () => {
     const { element } = await createPage(() => of({ status: 'ok', uptime: 1 }));
 
-    expect(element.querySelector('h1')?.textContent).toContain('Bienvenue sur StudyShare');
+    expect(element.querySelector('h1')?.textContent).toContain(
+      'Bonjour lea.martin, bienvenue sur StudyShare',
+    );
   });
 
   it('indique que la connexion est en cours tant que le serveur n’a pas répondu', async () => {

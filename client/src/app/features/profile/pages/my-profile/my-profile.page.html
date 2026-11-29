@@ -1,0 +1,67 @@
+<h1>Mon profil</h1>
+
+@if (user(); as currentUser) {
+  <mat-card class="account" appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">account_circle</mat-icon>
+      <mat-card-title>{{ currentUser.username }}</mat-card-title>
+      <mat-card-subtitle>{{ currentUser.email }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <dl>
+        <dt>Membre depuis</dt>
+        <dd>{{ memberSince() }}</dd>
+        <dt>Espace utilisé</dt>
+        <dd>{{ storageUsedMb() }} Mo</dd>
+        @if (currentUser.role === 'moderator') {
+          <dt>Rôle</dt>
+          <dd>Modérateur</dd>
+        }
+      </dl>
+    </mat-card-content>
+  </mat-card>
+}
+
+<mat-card class="profile" appearance="outlined">
+  <mat-card-header>
+    <mat-card-title><h2>Mes informations</h2></mat-card-title>
+    <mat-card-subtitle>Visibles par les autres étudiants</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Filière</mat-label>
+        <input matInput formControlName="program" placeholder="Par exemple : MIAGE" />
+        <mat-error>{{ getErrorMessage(form.controls.program.errors) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Niveau</mat-label>
+        <mat-select formControlName="level">
+          <mat-option [value]="null">Non renseigné</mat-option>
+          @for (option of levelOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Présentation</mat-label>
+        <textarea matInput formControlName="bio" rows="4"></textarea>
+        <mat-hint align="end">{{ form.controls.bio.value.length }} / {{ bioMaxLength }}</mat-hint>
+        <mat-error>{{ getErrorMessage(form.controls.bio.errors) }}</mat-error>
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="isSaving() || form.pristine">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<button mat-stroked-button type="button" class="logout" (click)="logout()">
+  <mat-icon aria-hidden="true">logout</mat-icon>
+  Se déconnecter
+</button>

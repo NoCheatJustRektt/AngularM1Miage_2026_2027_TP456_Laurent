@@ -14,6 +14,29 @@
     <mat-icon aria-hidden="true">menu_book</mat-icon>
     <span>StudyShare</span>
   </a>
+
+  @if (user(); as currentUser) {
+    <button
+      mat-button
+      type="button"
+      class="user-button"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Menu du compte"
+    >
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <span class="username">{{ currentUser.username }}</span>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>Mon profil</span>
+      </a>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>Se déconnecter</span>
+      </button>
+    </mat-menu>
+  }
 </mat-toolbar>
 
 <mat-sidenav-container class="container">
