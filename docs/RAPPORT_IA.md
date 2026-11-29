@@ -120,3 +120,144 @@ Oui, fusionne
 **Points en suspens :**
 - Fusion de `develop` dans `main` et push vers GitHub : à faire par l'utilisateur.
 - Le prochain prompt sera journalisé sur `develop` par le hook : il sera emporté par la branche de travail suivante.
+
+---
+
+## Prompt n°3 — 2026-11-04 20:16:23
+
+### Prompt
+
+````text
+[Capture d'écran sans texte : e-mail GitHub « Action needed: Secrets detected in NoCheatJustRektt/AngularM1Miage_2026_2027_TP456_Laurent ». Alerte « MongoDB Atlas Database URI with credentials », dans server/src/config/env.spec.ts#L30, commit 835d65d.]
+````
+
+> Entrée ajoutée à la main : le prompt ne contenait qu'une image, que le hook n'enregistre pas. L'heure est celle de la prise en compte.
+
+### Compte rendu de la réponse
+
+**Résumé :** l'alerte de GitHub est un faux positif : l'URI signalée était une valeur inventée pour un test, sans compte Atlas réel derrière. Les URI de test ont été remplacées par des valeurs sans identifiants, et une règle a été ajoutée pour que ça ne se reproduise pas.
+
+**Étape :** correctif de l'étape 0 (branche `fix/test-mongodb-uri-false-positive`, créée depuis `develop`).
+
+**Actions réalisées :**
+- Recherche dans tout le dépôt des URI contenant des identifiants (`schéma://utilisateur:motdepasse@…`) : seules les deux lignes de `server/src/config/env.spec.ts` étaient concernées.
+- Remplacement par une constante `FAKE_ATLAS_URI = 'mongodb+srv://cluster0.example.net/studyshare'` (domaine réservé, sans identifiants) et ajout d'un test pour une URI locale `mongodb://localhost:27017/…`.
+- Nouvelle recherche : plus aucune URI avec identifiants dans le dépôt.
+- Ajout d'une règle dans les conventions et description de l'incident dans la documentation de sécurité.
+
+**Fichiers créés ou modifiés :**
+- `server/src/config/env.spec.ts` — URI factices sans identifiants, un test de plus
+- `docs/CONVENTIONS.md` — règle « aucune valeur qui ressemble à un secret, même factice »
+- `docs/SECURITE.md` — description de l'incident, gravité, correction
+- `docs/TESTS.md` — résultats datés
+- `docs/RAPPORT_IA.md` — cette entrée
+
+**Décisions prises :** ne pas réécrire l'historique git (`main` est déjà poussé et la valeur est fictive) ; fermer l'alerte sur GitHub avec le motif « Used in tests ».
+
+**Tests :** `npm test -w server` : 39/39 (un test ajouté). `npm run lint` : ✅. Client inchangé (11 tests).
+
+**Points en suspens :**
+- Fermer l'alerte sur GitHub (action de l'utilisateur).
+- Fusion de la branche dans `develop` : en attente de la validation de l'utilisateur.
+
+---
+
+## Prompt n°4 — 2026-11-04 20:18:05
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation par l'utilisateur du correctif de l'alerte de secret, puis fusion de `fix/test-mongodb-uri-false-positive` dans `develop`.
+
+**Étape :** correctif de l'étape 0 (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur la branche de correctif avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°4
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 39 tests serveur et 11 tests client passaient avant la fusion.
+
+**Points en suspens :**
+- Fermer l'alerte GitHub (« Used in tests »), fusionner `develop` dans `main` et pousser : actions de l'utilisateur.
+
+---
+
+## Prompt n°5 — 2026-11-29 22:57:46
+
+### Prompt
+
+````text
+J'ai fais des modifs, analyse les commits, push, branches et le projet voir où on en est
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** état des lieux du dépôt après les opérations git de l'utilisateur. Le code n'a pas changé depuis le 2026-11-04 ; `main` (GitHub) contient l'étape 0 mais pas le correctif de l'alerte de secret ; `develop` local a 4 commits d'avance sur GitHub. Lint, tests et build passent.
+
+**Étape :** entre l'étape 0 et l'étape 1 (aucune étape avancée).
+
+**Actions réalisées :**
+- `git fetch`, analyse des branches, de l'historique, du reflog et des différences entre `develop` et `origin/main`.
+- Constats :
+  - le 2026-11-04 à 20:13, l'utilisateur a fusionné `develop` (étape 0) dans `main` (`7a3227d`), **avant** le correctif de l'alerte de secret ; `origin/main` et `origin/develop` pointent tous deux sur `7a3227d` ;
+  - le correctif (`d489de4`, fusionné dans `develop` en `5fe98a2`) **n'a jamais été poussé** : sur GitHub, `env.spec.ts` contient toujours l'URI factice signalée ;
+  - le 2026-11-29, `git pull` sur `develop` a créé le commit de fusion `120850a`, sans changement de contenu ; `develop` local a 4 commits d'avance sur `origin/develop` ;
+  - aucune modification de code ni branche de travail ouverte ; la stratégie d'exécution PowerShell `CurrentUser` est passée à `RemoteSigned` (npm refonctionne dans PowerShell) ;
+  - l'entrée du prompt n°5 précédent (problème npm) a été retirée par l'utilisateur, comme proposé.
+- Vérifications : `npm run lint` ✅, `npm test` ✅ (serveur 39/39, client 11/11), `npm run build` ✅. L'état de la CI GitHub n'a pas pu être consulté (`gh` absent).
+- Ce compte rendu est commité sur la branche `docs/ai-journal-prompt-5`, l'écriture directe sur `develop` étant bloquée par le hook de garde.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°5
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 50/50 au vert sur `develop`.
+
+**Points en suspens :**
+- Fusionner cette branche dans `develop`, puis pousser `develop` (validation de l'utilisateur).
+- Fusionner `develop` dans `main` et pousser, pour publier le correctif de l'alerte (action de l'utilisateur).
+- Vérifier sur GitHub l'onglet *Actions* (CI) et la fermeture de l'alerte de secret.
+- Étape 1 (authentification) à démarrer.
+
+---
+
+## Prompt n°6 — 2026-11-29 23:00:46
+
+### Prompt
+
+````text
+Oui, vas-y
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation par l'utilisateur ; fusion de `docs/ai-journal-prompt-5` dans `develop`, puis push de `develop` sur GitHub. Le correctif de l'alerte de secret est ainsi publié sur `origin/develop`.
+
+**Étape :** entre l'étape 0 et l'étape 1 (synchronisation du dépôt).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `docs/ai-journal-prompt-5` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), suppression de la branche locale.
+- `git push origin develop` (confirmation demandée par le hook de garde) : `origin/develop` reçoit l'étape 0, le correctif de l'alerte et le journal à jour.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°6
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 50/50 au vert sur `develop` (vérifié au prompt n°5).
+
+**Points en suspens :**
+- Fusionner `develop` dans `main` et pousser `main` (action de l'utilisateur) pour publier le correctif sur la branche principale.
+- Vérifier la CI GitHub et fermer l'alerte de secret.
