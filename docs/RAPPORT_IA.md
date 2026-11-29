@@ -189,3 +189,43 @@ Oui, fusionne
 
 **Points en suspens :**
 - Fermer l'alerte GitHub (« Used in tests »), fusionner `develop` dans `main` et pousser : actions de l'utilisateur.
+
+---
+
+## Prompt n°5 — 2026-11-29 22:57:46
+
+### Prompt
+
+````text
+J'ai fais des modifs, analyse les commits, push, branches et le projet voir où on en est
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** état des lieux du dépôt après les opérations git de l'utilisateur. Le code n'a pas changé depuis le 2026-11-04 ; `main` (GitHub) contient l'étape 0 mais pas le correctif de l'alerte de secret ; `develop` local a 4 commits d'avance sur GitHub. Lint, tests et build passent.
+
+**Étape :** entre l'étape 0 et l'étape 1 (aucune étape avancée).
+
+**Actions réalisées :**
+- `git fetch`, analyse des branches, de l'historique, du reflog et des différences entre `develop` et `origin/main`.
+- Constats :
+  - le 2026-11-04 à 20:13, l'utilisateur a fusionné `develop` (étape 0) dans `main` (`7a3227d`), **avant** le correctif de l'alerte de secret ; `origin/main` et `origin/develop` pointent tous deux sur `7a3227d` ;
+  - le correctif (`d489de4`, fusionné dans `develop` en `5fe98a2`) **n'a jamais été poussé** : sur GitHub, `env.spec.ts` contient toujours l'URI factice signalée ;
+  - le 2026-11-29, `git pull` sur `develop` a créé le commit de fusion `120850a`, sans changement de contenu ; `develop` local a 4 commits d'avance sur `origin/develop` ;
+  - aucune modification de code ni branche de travail ouverte ; la stratégie d'exécution PowerShell `CurrentUser` est passée à `RemoteSigned` (npm refonctionne dans PowerShell) ;
+  - l'entrée du prompt n°5 précédent (problème npm) a été retirée par l'utilisateur, comme proposé.
+- Vérifications : `npm run lint` ✅, `npm test` ✅ (serveur 39/39, client 11/11), `npm run build` ✅. L'état de la CI GitHub n'a pas pu être consulté (`gh` absent).
+- Ce compte rendu est commité sur la branche `docs/ai-journal-prompt-5`, l'écriture directe sur `develop` étant bloquée par le hook de garde.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°5
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 50/50 au vert sur `develop`.
+
+**Points en suspens :**
+- Fusionner cette branche dans `develop`, puis pousser `develop` (validation de l'utilisateur).
+- Fusionner `develop` dans `main` et pousser, pour publier le correctif de l'alerte (action de l'utilisateur).
+- Vérifier sur GitHub l'onglet *Actions* (CI) et la fermeture de l'alerte de secret.
+- Étape 1 (authentification) à démarrer.
