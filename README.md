@@ -5,7 +5,7 @@
 
 Les étudiants déposent leurs fiches (PDF, images), choisissent si elles sont **publiques** ou **privées**, les partagent avec leurs **amis** ou leurs **groupes de révision**, et retrouvent les fiches des autres grâce à la **recherche**.
 
-**État du projet :** étape 0 (mise en place) terminée : l'application Angular et l'API démarrent ; les fonctionnalités arrivent étape par étape (voir [docs/ROADMAP.md](docs/ROADMAP.md)).
+**État du projet :** étape 1 (authentification) terminée : on peut créer un compte, se connecter et modifier son profil ; les fiches arrivent à l'étape 2 (voir [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## Technologies
 
@@ -47,7 +47,9 @@ npm test
 | `npm run format` | Remet le code en forme (Prettier) |
 | `npm run build` | Compile le projet pour la production |
 
-Ouvrir ensuite http://localhost:4200 : la page d'accueil indique si le serveur répond.
+Ouvrir ensuite http://localhost:4200 : l'application affiche la page de connexion. Cliquer sur **Créer un compte** pour s'inscrire.
+
+En développement sans `MONGODB_URI` ni `JWT_SECRET`, la base et le secret de session sont recréés à chaque redémarrage de l'API : il faut alors recréer son compte. Pour les garder, renseigner ces deux variables dans `server/.env` (voir `server/.env.example`).
 
 La configuration se fait dans `server/.env` (modèle : `server/.env.example`). En développement, aucun compte cloud n'est nécessaire : sans `MONGODB_URI`, l'API démarre une base MongoDB **en mémoire** (données perdues à l'arrêt), et les fichiers sont stockés en mémoire. Le premier lancement télécharge le binaire MongoDB (environ 100 Mo).
 

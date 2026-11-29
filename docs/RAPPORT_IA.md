@@ -261,3 +261,108 @@ Oui, vas-y
 **Points en suspens :**
 - Fusionner `develop` dans `main` et pousser `main` (action de l'utilisateur) pour publier le correctif sur la branche principale.
 - Vérifier la CI GitHub et fermer l'alerte de secret.
+
+---
+
+## Prompt n°7 — 2026-11-29 23:03:07
+
+### Prompt
+
+````text
+C'est bon
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** vérification après la fusion de `develop` dans `main` faite par l'utilisateur : `main` (`ea61c50`) et `develop` (`856d0c9`) sont à jour sur GitHub, et le correctif de l'alerte de secret est publié sur `main`.
+
+**Étape :** entre l'étape 0 et l'étape 1 (synchronisation du dépôt).
+
+**Actions réalisées :**
+- `git fetch`, comparaison des branches locales et distantes, recherche de l'ancienne URI factice sur `origin/main` (absente).
+- Cette entrée n'a pas été complétée tout de suite : le garde-fou interdit d'écrire sur `develop`, et créer une branche à chaque confirmation aurait produit une nouvelle entrée à fusionner sans fin. Elle a été complétée sur la branche suivante (`feature/01-authentication`).
+- Proposition faite à l'utilisateur (non appliquée) : autoriser dans le garde-fou un commit qui ne touche que `docs/RAPPORT_IA.md` sur `develop`.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°7
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** lancement de l'étape 1, validé par l'utilisateur au prompt suivant.
+
+---
+
+## Prompt n°8 — 2026-11-29 23:09:45
+
+### Prompt
+
+````text
+Oui, lance-la
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation complète de l'étape 1 (authentification) : API d'inscription, de connexion et de profil, sessions JWT, pages Angular de connexion, d'inscription et de profil, routes protégées, 129 nouveaux tests, vérification dans le navigateur.
+
+**Étape :** 1 — Authentification (branche `feature/01-authentication`, créée depuis `develop`).
+
+**Actions réalisées :**
+- Entrée n°7 du journal complétée (laissée en attente au prompt précédent).
+- **Partagé** : types `User`, `PublicUser`, `AuthResponse`… et règles communes (`USERNAME_PATTERN`, `PASSWORD_PATTERN`, longueurs).
+- **Serveur** : dépendances `bcryptjs`, `jsonwebtoken`, `express-rate-limit` (choix de `bcryptjs` car npm 11 bloque la compilation native de `bcrypt`) ; variables `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS` ; modèle `User`, mapper, services, routes `register`, `login`, `me`, `PATCH /users/me` ; middlewares `requireAuth`, `requireRole`, `createRateLimit` ; fabrique de données de test.
+- **Client** : `TokenStorage`, `AuthApi`, `AuthStore` (restauration de session non bloquante), `authInterceptor`, `errorInterceptor`, `NotificationService`, `authGuard`, `guestGuard`, bandeau « Réveil du serveur… », pages Connexion, Inscription et Mon profil, menu du compte dans la barre du haut, salutation sur l'accueil, utilitaires de formulaires.
+- **Vérification dans le navigateur** : un problème a été trouvé et corrigé : une route vide chargée à la demande capturait `/` et affichait une page blanche. Les chemins `/login` et `/register` sont désormais déclarés directement, et un test de routes couvre ce cas. Les indications sous les champs d'inscription chevauchaient le champ suivant : corrigé. Le parcours complet a ensuite été validé (inscription, rechargement, profil, déconnexion, mauvais puis bon mot de passe, téléphone).
+- **Taille de l'application** : le bundle initial dépassait 500 Ko ; la structure de page est maintenant chargée à la demande (466 Ko).
+- Mise à jour de toute la documentation concernée.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/user.constants.ts`, `shared/src/types/user.types.ts`, `shared/src/index.ts`
+- `server/package.json`, `package-lock.json`, `server/vitest.config.ts`, `server/.env.example`, `server/src/config/env.ts` (+ spec), `server/src/app.ts`
+- `server/src/core/middlewares/auth.middleware.ts` (+ spec), `rate-limit.middleware.ts`
+- `server/src/modules/auth/*` (routes, controller, service, schémas, 2 specs), `server/src/modules/users/*` (modèle, mapper, service, schémas, controller, routes, 2 specs), `server/src/tests/factories.ts`
+- `client/src/app/app.routes.ts` (+ spec), `app.config.ts`, `app.component.ts` (+ spec), `client/src/testing/fixtures.ts`
+- `client/src/app/core/auth/*`, `core/http/*`, `core/notifications/*`, `core/layout/server-wakeup/*`, `core/layout/shell/*` (avec leurs specs)
+- `client/src/app/shared/utils/*` (form-errors, api-errors, labels, specs)
+- `client/src/app/features/auth/*`, `features/profile/*`, `features/home/pages/home/*`
+- Documentation : `docs/APIs.md`, `ARCHITECTURE.md`, `MODELE_DONNEES.md`, `FONCTIONNALITES.md`, `SECURITE.md`, `DECISIONS.md`, `TESTS.md`, `ROADMAP.md`, `CONVENTIONS.md`, `DEPLOIEMENT.md`, `RAPPORT_IA.md`, `REPORT.md`, `README.md`
+
+**Décisions prises :** ADR-020 (bcryptjs, jsonwebtoken, express-rate-limit), ADR-021 (restauration de session non bloquante, pages d'authentification hors structure, structure chargée à la demande).
+
+**Tests :** `npm run test:coverage` : serveur 87/87 (couverture des lignes 93,4 %), client 92/92 (97,7 %). `npm run lint` et `npm run build` passent.
+
+**Points en suspens :**
+- `role.guard.ts` côté Angular : reporté à l'étape 7 (modération).
+- Fusion de `feature/01-authentication` dans `develop` : en attente de la validation de l'utilisateur.
+
+---
+
+## Prompt n°9 — 2026-11-29 23:43:03
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 1 par l'utilisateur, puis fusion de `feature/01-authentication` dans `develop`.
+
+**Étape :** 1 — Authentification (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/01-authentication` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°9
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; 87 tests serveur et 92 tests client passaient avant la fusion.
+
+**Points en suspens :**
+- Pousser `develop`, fusionner `develop` dans `main` et pousser `main` : actions de l'utilisateur (ou push de `develop` sur demande).
+- Étape 2 (fiches et fichiers) à démarrer.

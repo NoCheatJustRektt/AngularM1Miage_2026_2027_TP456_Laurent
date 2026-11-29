@@ -20,8 +20,9 @@
 | `NODE_ENV` | `production` | |
 | `PORT` | `3000` | Fourni par Render |
 | `MONGODB_URI` | `mongodb+srv://…/studyshare` | Chaîne de connexion Atlas |
-| `JWT_SECRET` | 64 caractères aléatoires | Différent du développement |
-| `JWT_EXPIRES_IN` | `7d` | |
+| `JWT_SECRET` | 64 caractères aléatoires | **Secret.** Obligatoire en production, 32 caractères minimum, différent du développement |
+| `JWT_EXPIRES_IN` | `7d` | Durée d'une session |
+| `BCRYPT_ROUNDS` | `12` | Coût du hachage des mots de passe (4 à 15) |
 | `CORS_ORIGIN` | `https://studyshare.onrender.com` | Adresse exacte du site Angular |
 | `STORAGE_DRIVER` | `supabase` | `memory` en développement ou en test |
 | `SUPABASE_URL` | `https://xxxx.supabase.co` | |

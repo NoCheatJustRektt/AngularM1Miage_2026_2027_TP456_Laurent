@@ -46,8 +46,8 @@
 
 | Objet | Contenu |
 |---|---|
-| `User` | `id`, `username`, `email`, `role`, `program`, `level`, `bio`, `storageUsed`, `createdAt` (seulement pour soi-même) |
-| `PublicUser` | `id`, `username`, `program`, `level`, `bio` |
+| `User` | `id`, `username`, `email`, `role` (`user` ou `moderator`), `program`, `level`, `bio`, `storageUsed` (octets), `createdAt` (seulement pour soi-même). Jamais de mot de passe ni de hash |
+| `PublicUser` | `id`, `username`, `program`, `level`, `bio` (`program`, `level` et `bio` valent `null` s'ils ne sont pas renseignés) |
 | `Sheet` | `id`, `title`, `description`, `subject`, `level`, `tags`, `owner` (`PublicUser`), `visibility`, `status`, `archivedByModerator`, `files` (`SheetFile[]`), `downloadsCount`, `publishedAt`, `createdAt`, `updatedAt` |
 | `SheetSummary` | Comme `Sheet`, sans `description` ; `files` réduit à `fileCount` et `fileTypes` (pour les listes) |
 | `SheetFile` | `id`, `originalName`, `mimeType`, `size` (jamais `storageKey`) |
@@ -78,27 +78,38 @@
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | POST | `/api/auth/register` | Public | 1 |
-| 🔲 | POST | `/api/auth/login` | Public | 1 |
-| 🔲 | GET | `/api/auth/me` | Connecté | 1 |
+| ✅ | POST | `/api/auth/register` | Public | 1 |
+| ✅ | POST | `/api/auth/login` | Public | 1 |
+| ✅ | GET | `/api/auth/me` | Connecté | 1 |
 
 ### `POST /api/auth/register`
 
-- **Corps :** `{ "username": "lea.martin", "email": "lea@exemple.fr", "password": "motdepasse1" }`
-- **Conditions :** nom d'utilisateur 3 à 30 caractères `[a-z0-9._-]` ; e-mail valide ; mot de passe ≥ 8 caractères avec au moins une lettre et un chiffre. Limité à 10 tentatives par heure et par adresse IP.
-- **201** `{ "token": "…", "user": User }`
-- **Erreurs :** `409 USERNAME_TAKEN`, `409 EMAIL_TAKEN`
+- **Corps :** `{ "username": "lea.martin", "email": "lea@example.net", "password": "motdepasse1" }`
+- **Conditions :**
+  - nom d'utilisateur : 3 à 30 caractères `[a-z0-9._-]`, enregistré en minuscules (« Lea.Martin » devient « lea.martin ») ;
+  - e-mail valide, enregistré en minuscules ;
+  - mot de passe : 8 à 64 caractères, avec au moins une lettre et un chiffre (bcrypt ignore au-delà de 72 octets) ;
+  - limité à 10 requêtes par heure et par adresse IP.
+- **201** `{ "token": "…", "user": User }` — l'utilisateur est directement connecté.
+- **Erreurs :** `400 VALIDATION_ERROR` (champ indiqué dans `details`), `409 USERNAME_TAKEN`, `409 EMAIL_TAKEN`, `429 TOO_MANY_REQUESTS`
 
 ### `POST /api/auth/login`
 
-- **Corps :** `{ "email": "lea@exemple.fr", "password": "motdepasse1" }`
-- **Conditions :** limité à 10 tentatives par 15 minutes et par adresse IP.
-- **200** `{ "token": "…", "user": User }` — le jeton expire après 7 jours.
-- **Erreurs :** `401 INVALID_CREDENTIALS` (même message que l'e-mail ou le mot de passe soit faux)
+- **Corps :** `{ "email": "lea@example.net", "password": "motdepasse1" }`
+- **Conditions :** l'e-mail n'est pas sensible à la casse ; limité à 10 requêtes par 15 minutes et par adresse IP.
+- **200** `{ "token": "…", "user": User }` — le jeton expire après `JWT_EXPIRES_IN` (7 jours par défaut).
+- **Erreurs :** `400 VALIDATION_ERROR` (champ manquant), `401 INVALID_CREDENTIALS` (même réponse, et même durée de traitement, que l'e-mail soit inconnu ou le mot de passe faux), `429 TOO_MANY_REQUESTS`
 
 ### `GET /api/auth/me`
 
-- **200** `User` — l'utilisateur correspondant au jeton.
+- **200** `User` — l'utilisateur correspondant au jeton, relu en base.
+- **Erreurs :** `401 UNAUTHENTICATED` si le jeton est absent, mal formé, invalide, expiré, ou si le compte a été supprimé.
+- **Utilisé par :** Angular au chargement de la page, pour retrouver la session enregistrée.
+
+### Jeton de session
+
+- Format JWT signé en **HS256** avec `JWT_SECRET` ; contenu : `sub` (identifiant de l'utilisateur), `role`, `iat`, `exp`. Tout autre algorithme est refusé.
+- À envoyer dans l'en-tête `Authorization: Bearer <jeton>` (le mot « Bearer » n'est pas sensible à la casse).
 
 ---
 
@@ -106,7 +117,7 @@
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | PATCH | `/api/users/me` | Connecté | 1 |
+| ✅ | PATCH | `/api/users/me` | Connecté | 1 |
 | 🔲 | GET | `/api/users/me/quota` | Connecté | 2 |
 | 🔲 | GET | `/api/users/search` | Connecté | 4 |
 | 🔲 | GET | `/api/users/:userId` | Connecté | 4 |
@@ -114,7 +125,14 @@
 ### `PATCH /api/users/me`
 
 - **Corps (tout facultatif) :** `{ "program": "MIAGE", "level": "M1", "bio": "…" }`
+- **Conditions :**
+  - seuls les champs envoyés sont modifiés ;
+  - `program` : 60 caractères au maximum ; `bio` : 300 caractères au maximum ; les espaces autour sont retirés ;
+  - `level` : `L1`, `L2`, `L3`, `M1`, `M2` ou `other` ;
+  - une chaîne vide ou `null` efface la valeur ;
+  - **tout autre champ est refusé** (`role`, `email`, `storageUsed`…) : on ne peut pas se donner un rôle.
 - **200** `User`
+- **Erreurs :** `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`
 
 ### `GET /api/users/me/quota`
 

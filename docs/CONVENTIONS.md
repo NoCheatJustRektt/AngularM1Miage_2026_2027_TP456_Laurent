@@ -126,6 +126,11 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Pas de `innerHTML` avec du contenu venant de l'utilisateur.
 - Composants Angular Material plutôt que des composants faits main quand ils existent.
 - Accessibilité : chaque champ a un libellé, chaque bouton icône a un `aria-label`.
+- Messages d'erreur des formulaires : toujours via `getErrorMessage()` de `shared/utils/form-errors.ts` ; les erreurs de l'API se lisent avec `getApiError()` de `shared/utils/api-errors.ts`. Une erreur du serveur liée à un champ s'affiche sous ce champ (`setErrors({ server: message })`).
+- Les règles de validation (longueurs, formats) viennent de `@studyshare/shared`, jamais recopiées à la main.
+- Un champ avec une indication (`mat-hint`) qui peut tenir sur deux lignes prend `subscriptSizing="dynamic"`.
+- Routes : pas de route vide (`path: ''`) chargée avec `loadChildren` à côté d'une autre route vide (elle capturerait `/` sans rien afficher) ; déclarer les chemins explicitement. Chaque nouvelle page a un `title` (« Nom · StudyShare »).
+- Une page qui exige une connexion est placée sous la route protégée par `authGuard` ; ce n'est qu'un confort, l'API vérifie toujours le jeton.
 
 ## 7. Tests
 
@@ -137,7 +142,8 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Tester les **cas d'erreur** autant que les cas normaux (droits, validations, transitions interdites).
 - Aucun test ne dépend d'internet ni d'un compte cloud : MongoDB en mémoire, stockage `memory`.
 - **Aucune valeur qui ressemble à un secret dans le code, même factice** (tests, exemples, documentation) : pas d'URI avec identifiants (`mongodb+srv://utilisateur:motdepasse@…`), pas de clé ou de jeton d'apparence réelle. Les scanners de secrets de GitHub les signalent comme de vraies fuites. Utiliser des URI sans identifiants sur le domaine réservé `example.net` (`mongodb+srv://cluster0.example.net/studyshare`) ou des emplacements entre chevrons (`<mot-de-passe>`).
-- Les données de test sont créées avec `server/src/tests/factories.ts`.
+- Les données de test sont créées avec `server/src/tests/factories.ts` (serveur) et `client/src/testing/fixtures.ts` (client).
+- Une route protégée est testée avec un jeton (`authHeader(token)`) **et** sans jeton (401).
 - Détail de la stratégie : [TESTS.md](TESTS.md).
 
 ## 8. Git

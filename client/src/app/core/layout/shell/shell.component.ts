@@ -4,10 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
+
+import { AuthStore } from '../../auth/auth.store';
 
 interface NavigationItem {
   label: string;
@@ -22,6 +25,7 @@ interface NavigationItem {
     MatButtonModule,
     MatIconModule,
     MatListModule,
+    MatMenuModule,
     MatSidenavModule,
     MatToolbarModule,
     RouterLink,
@@ -33,6 +37,10 @@ interface NavigationItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {
+  private readonly authStore = inject(AuthStore);
+
+  protected readonly user = this.authStore.user;
+
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
   protected readonly navigationItems: NavigationItem[] = [
     { label: 'Accueil', icon: 'home', path: '/' },
@@ -56,5 +64,9 @@ export class ShellComponent {
 
   protected closeMenuOnHandset(): void {
     this.isMenuOpenOnHandset.set(false);
+  }
+
+  protected logout(): void {
+    this.authStore.logout();
   }
 }
