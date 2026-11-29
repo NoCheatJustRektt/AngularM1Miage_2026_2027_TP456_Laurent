@@ -69,11 +69,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── constants/
 │       │   ├── files.constants.ts              ✅ types MIME acceptés, tailles maximales, nombre de fichiers, quota
 │       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites de longueur, REPORT_THRESHOLD
+│       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
 │           ├── health.types.ts                 ✅ HealthResponse, DeepHealthResponse
-│           ├── user.types.ts                   🔲 étape 1 — User, PublicUser, UserRole, AuthResponse
+│           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
 │           ├── sheet.types.ts                  🔲 étape 2 — Sheet, SheetFile, SheetSummary, SheetSearchQuery
 │           ├── friendship.types.ts             🔲 étape 4 — Friendship, FriendshipStatus
 │           ├── group.types.ts                  🔲 étape 5 — Group
@@ -102,11 +103,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   ├── events.ts                       🔲 étape 6 — bus d'événements interne typé (sheet.published, …)
 │       │   ├── logger.ts                       ✅ journalisation (muette pendant les tests, sans données sensibles)
 │       │   └── middlewares/
-│       │       ├── auth.middleware.ts          🔲 étape 1 — requireAuth, requireRole('moderator')
+│       │       ├── auth.middleware.ts          ✅ requireAuth (jeton + utilisateur relu en base), requireRole(), getAuthenticatedUser()
+│       │       ├── auth.middleware.spec.ts     ✅
 │       │       ├── validate.middleware.ts      ✅ validate({ params, query, body }) avec Zod (messages en français) ; validated()
 │       │       ├── validate.middleware.spec.ts ✅
 │       │       ├── upload.middleware.ts        🔲 étape 2 — Multer en mémoire + vérification du contenu réel (file-type)
-│       │       ├── rate-limit.middleware.ts    🔲 étape 1 — limite le nombre de tentatives de connexion
+│       │       ├── rate-limit.middleware.ts    ✅ createRateLimit() : nombre de requêtes par IP, 429 au-delà
 │       │       ├── not-found.middleware.ts     ✅ 404 ROUTE_NOT_FOUND
 │       │       ├── error-handler.middleware.ts ✅ transforme toute erreur en JSON { error: { code, message, details } }
 │       │       └── error-handler.middleware.spec.ts ✅ (couvre aussi not-found)
@@ -123,21 +125,21 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── health.service.ts           état simple et vérification de MongoDB et du stockage
 │       │   │   ├── health.schemas.ts           paramètre deep
 │       │   │   └── health.routes.spec.ts
-│       │   ├── auth/                           🔲 étape 1
-│       │   │   ├── auth.routes.ts
+│       │   ├── auth/                           ✅ étape 1
+│       │   │   ├── auth.routes.ts              createAuthRouter() : un compteur de tentatives par application
 │       │   │   ├── auth.controller.ts
-│       │   │   ├── auth.service.ts             inscription, connexion, création et vérification du JWT
-│       │   │   ├── auth.schemas.ts
+│       │   │   ├── auth.service.ts             inscription, connexion (bcrypt), création et vérification du JWT
+│       │   │   ├── auth.schemas.ts             registerSchema, loginSchema
 │       │   │   ├── auth.service.spec.ts
 │       │   │   └── auth.routes.spec.ts
-│       │   ├── users/                          🔲 étape 1
-│       │   │   ├── user.model.ts
+│       │   ├── users/                          ✅ étape 1 (profil) ; recherche à l'étape 4, quota à l'étape 2
+│       │   │   ├── user.model.ts               schéma, index uniques, passwordHash masqué par défaut
 │       │   │   ├── user.routes.ts
 │       │   │   ├── user.controller.ts
-│       │   │   ├── user.service.ts             profil, recherche d'utilisateurs, quota
-│       │   │   ├── user.schemas.ts
+│       │   │   ├── user.service.ts             findUserById, updateProfile
+│       │   │   ├── user.schemas.ts             updateProfileSchema (strict : aucun champ en plus)
 │       │   │   ├── user.mapper.ts              document Mongoose → User / PublicUser (sans passwordHash)
-│       │   │   ├── user.service.spec.ts
+│       │   │   ├── user.mapper.spec.ts
 │       │   │   └── user.routes.spec.ts
 │       │   ├── sheets/                         🔲 étapes 2 et 3
 │       │   │   ├── sheet.model.ts              schéma, sous-document SheetFile, index
@@ -197,7 +199,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       └── tests/
 │           ├── global-setup.ts                 ✅ démarre une seule base MongoDB en mémoire pour toute la suite
 │           ├── setup.ts                        ✅ une base par fichier de test, vidée entre deux tests
-│           ├── factories.ts                    🔲 étape 1 — crée des utilisateurs, fiches, amitiés… de test
+│           ├── factories.ts                    ✅ createUser() (utilisateur + mot de passe + jeton), authHeader() ; fiches, amitiés… aux étapes suivantes
 │           └── fixtures/                       🔲 étape 2 — petits fichiers de test (PDF, PNG, faux PDF)
 │
 ├── client/                                     ✅ application Angular 22 (paquet @studyshare/client)
@@ -216,36 +218,40 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── environments/
 │       │   ├── environment.ts                  ✅ production : apiUrl = adresse de l'API sur Render (à confirmer étape 8)
 │       │   └── environment.development.ts      ✅ développement : apiUrl = /api (proxy)
+│       ├── testing/
+│       │   └── fixtures.ts                     ✅ données communes aux tests (TEST_USER, TEST_TOKEN)
 │       └── app/
-│           ├── app.component.ts                ✅ composant racine (affiche app-shell)
+│           ├── app.component.ts                ✅ composant racine : bandeau de réveil + <router-outlet>
 │           ├── app.component.spec.ts           ✅
-│           ├── app.config.ts                   ✅ providers : routeur, HttpClient (interceptors : 🔲 étape 1)
-│           ├── app.routes.ts                   ✅ routes principales, chargement à la demande des fonctionnalités
+│           ├── app.config.ts                   ✅ providers : routeur, HttpClient avec authInterceptor et errorInterceptor
+│           ├── app.routes.ts                   ✅ /login et /register hors structure ; le reste dans le shell, protégé par authGuard
+│           ├── app.routes.spec.ts              ✅ redirections d'un visiteur
 │           ├── core/                           services uniques pour toute l'application
 │           │   ├── health/                     ✅
 │           │   │   ├── health.api.ts           appel GET /api/health
 │           │   │   └── health.api.spec.ts
-│           │   ├── auth/                       🔲 étape 1
+│           │   ├── auth/                       ✅ étape 1
 │           │   │   ├── auth.api.ts             appels /api/auth/*
-│           │   │   ├── auth.store.ts           utilisateur connecté, jeton, isAuthenticated (signals)
-│           │   │   ├── auth.interceptor.ts     ajoute « Authorization: Bearer » aux requêtes /api uniquement
-│           │   │   ├── auth.guard.ts           redirige vers /login si non connecté
+│           │   │   ├── auth.store.ts           utilisateur connecté (signals), connexion, inscription, restauration de session
+│           │   │   ├── auth.interceptor.ts     ajoute « Authorization: Bearer » aux requêtes vers l'API uniquement
+│           │   │   ├── auth.guard.ts           attend la restauration de session ; sinon /login?returnUrl=…
 │           │   │   ├── guest.guard.ts          redirige vers / si déjà connecté (pages login, register)
-│           │   │   ├── role.guard.ts           réserve une route à un rôle (modérateur)
-│           │   │   ├── token.storage.ts        lecture et écriture du jeton dans localStorage
+│           │   │   ├── role.guard.ts           🔲 étape 7 — réserve une route à un rôle (modérateur)
+│           │   │   ├── token.storage.ts        lecture et écriture du jeton dans localStorage (sans planter)
 │           │   │   └── *.spec.ts               un test par fichier ci-dessus
-│           │   ├── http/                       🔲 étape 1
-│           │   │   ├── error.interceptor.ts    affiche les erreurs ; 401 → déconnexion
+│           │   ├── http/                       ✅ étape 1
+│           │   │   ├── error.interceptor.ts    serveur injoignable, erreur 5xx, session expirée (401 → déconnexion)
 │           │   │   └── error.interceptor.spec.ts
-│           │   ├── notifications/              🔲 étape 1
-│           │   │   └── notification.service.ts messages temporaires (MatSnackBar)
+│           │   ├── notifications/              ✅ étape 1
+│           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
+│           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut + menu latéral (replié sur téléphone) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (menu du compte) + menu latéral (replié sur téléphone) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
-│           │       └── server-wakeup/          🔲 étape 1 — bandeau « Réveil du serveur… »
+│           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
-│           ├── shared/                         🔲 étape 2 — composants réutilisables, sans logique métier
-│           │   ├── ui/
+│           ├── shared/                         réutilisable, sans logique métier
+│           │   ├── ui/                         🔲 étape 2
 │           │   │   ├── sheet-card/             carte d'une fiche
 │           │   │   ├── status-badge/           pastille d'état
 │           │   │   ├── visibility-icon/        🔒 / 🌐
@@ -254,20 +260,24 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── confirm-dialog/
 │           │   │   └── empty-state/            message quand une liste est vide
 │           │   │       (chaque dossier : <nom>.component.ts | .html | .scss | .spec.ts)
-│           │   ├── pipes/
+│           │   ├── pipes/                      🔲 étape 2
 │           │   │   ├── file-size.pipe.ts       1048576 → « 1 Mo »
 │           │   │   ├── relative-time.pipe.ts   date → « il y a 3 heures »
 │           │   │   ├── subject-label.pipe.ts   computer-science → « Informatique »
 │           │   │   └── *.spec.ts
-│           │   └── utils/
-│           │       └── form-errors.ts          messages d'erreur des formulaires en français
+│           │   └── utils/                      ✅ étape 1
+│           │       ├── form-errors.ts          messages d'erreur des formulaires en français, validateurs communs
+│           │       ├── api-errors.ts           lecture de { error: { code, message } } renvoyé par l'API
+│           │       ├── labels.ts               libellés français (niveaux d'études)
+│           │       └── *.spec.ts
 │           └── features/                       une fonctionnalité = un dossier, chargé à la demande
-│               ├── auth/                       🔲 étape 1
-│               │   ├── auth.routes.ts
+│               ├── auth/                       ✅ étape 1
+│               │   ├── auth.routes.ts          /login et /register (guestGuard), intégrées à app.routes.ts
 │               │   └── pages/
-│               │       ├── login/              login.page.ts | .html | .scss | .spec.ts
-│               │       └── register/           register.page.ts | .html | .scss | .spec.ts
-│               ├── home/                       ✅ étape 0 (présentation + état du serveur) ; contenu aux étapes 3 et 6
+│               │       ├── auth-page.scss      mise en page commune (carte centrée)
+│               │       ├── login/              login.page.ts | .html | .spec.ts
+│               │       └── register/           register.page.ts | .html | .spec.ts
+│               ├── home/                       ✅ étape 0 (présentation + état du serveur), salutation à l'étape 1 ; contenu aux étapes 3 et 6
 │               │   ├── home.routes.ts
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
 │               ├── sheets/                     🔲 étapes 2 et 5
@@ -314,12 +324,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   ├── moderation.routes.ts
 │               │   ├── data/moderation.api.ts
 │               │   └── pages/moderation-queue/ moderation-queue.page.*
-│               └── profile/                    🔲 étape 1 (mon profil) et 4 (profil des autres)
+│               └── profile/                    ✅ étape 1 (mon profil) ; 🔲 étape 4 (profil des autres)
 │                   ├── profile.routes.ts
-│                   ├── data/users.api.ts
+│                   ├── data/users.api.ts       ✅ PATCH /api/users/me (+ spec)
 │                   └── pages/
-│                       ├── my-profile/         my-profile.page.*
-│                       └── user-profile/       user-profile.page.*
+│                       ├── my-profile/         ✅ my-profile.page.*
+│                       └── user-profile/       🔲 étape 4 — user-profile.page.*
 │
 ├── .editorconfig                               ✅ indentation, fins de ligne
 ├── .gitattributes                              ✅ fins de ligne LF dans le dépôt, quel que soit le système
@@ -355,8 +365,8 @@ Chaque module de `server/src/modules/` suit le même découpage :
 
 ```
 Requête HTTP
-  → app.ts : helmet, cors, express.json, rate-limit
-  → *.routes.ts : requireAuth → validate(schema) → [upload]
+  → app.ts : helmet, cors, express.json
+  → *.routes.ts : [rate-limit] → requireAuth → validate(schema) → [upload]
   → *.controller.ts
   → *.service.ts ──→ *.policy.ts / *.state.ts (règles)
                  ──→ *.model.ts (MongoDB)
@@ -366,6 +376,13 @@ Requête HTTP
 
 Toute erreur levée ──→ error-handler.middleware.ts ──→ { "error": { "code", "message" } }
 ```
+
+### Authentification d'une requête
+
+1. Le client envoie `Authorization: Bearer <jeton>`.
+2. `requireAuth` vérifie la signature et l'expiration du jeton (`auth.service.ts`, `verifyToken`), puis **relit l'utilisateur en base** : un compte supprimé perd l'accès immédiatement.
+3. L'utilisateur est placé dans `req.user` ; le controller le lit avec `getAuthenticatedUser(req)`.
+4. `requireRole('moderator')` (étape 7) se place après `requireAuth`.
 
 Le bus d'événements est **synchrone du point de vue de la requête** : les écouteurs sont attendus (`await`) avant d'envoyer la réponse, pour que l'activité soit enregistrée même si le serveur se met en veille juste après.
 
@@ -396,10 +413,25 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 
 **Choix Angular :** composants *standalone*, *signals*, `inject()`, contrôle de flux `@if` / `@for`, détection de changement `OnPush`, formulaires réactifs typés, Angular Material.
 
+**Routes et session :**
+
+```
+/login, /register        → pages plein écran (guestGuard : un utilisateur connecté repart vers /)
+/  (ShellComponent)      → authGuard → barre du haut + menu + page demandée
+   ├── ''                → accueil
+   └── profile           → mon profil
+**                       → /
+```
+
+- Au chargement, rien ne bloque l'affichage : `authGuard` et `guestGuard` attendent `AuthStore.restoreSession()`, qui relit l'utilisateur avec `GET /api/auth/me` si un jeton est enregistré. Pendant ce temps, le bandeau « Réveil du serveur… » peut s'afficher.
+- La structure (`ShellComponent`) et chaque page sont chargées à la demande : la page de connexion reste légère.
+- Les chemins `/login` et `/register` sont déclarés directement dans `app.routes.ts` : une route vide (`path: ''`) chargée à la demande à côté d'une autre route vide capturerait l'adresse `/` sans rien afficher.
+
 **Communication avec l'API :**
 - en développement, `proxy.conf.json` redirige `/api` vers `localhost:3000` ;
 - en production, `environment.apiUrl` pointe vers l'API Render (CORS autorisé seulement pour l'adresse du front) ;
 - `auth.interceptor.ts` ajoute le jeton **seulement** aux requêtes vers `apiUrl` ;
+- `error.interceptor.ts` gère les erreurs communes (serveur injoignable, 5xx, session expirée) ; les erreurs métier sont affichées par les pages ;
 - un envoi de fichier utilise `reportProgress` pour afficher la barre de progression.
 
 ## 5. Environnements

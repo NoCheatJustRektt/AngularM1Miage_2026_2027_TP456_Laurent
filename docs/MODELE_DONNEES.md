@@ -24,7 +24,7 @@ erDiagram
 
 | Collection | Rôle | État |
 |---|---|---|
-| `users` | Comptes utilisateurs | 🔲 |
+| `users` | Comptes utilisateurs | ✅ étape 1 |
 | `sheets` | Fiches, avec leurs fichiers (sous-documents) | 🔲 |
 | `friendships` | Invitations et liens d'amitié | 🔲 |
 | `groups` | Groupes de révision | 🔲 |
@@ -41,16 +41,19 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 
 | Champ | Type | Contraintes |
 |---|---|---|
-| `username` | string | Requis, unique, 3 à 30 caractères, `[a-z0-9._-]` |
-| `email` | string | Requis, unique, en minuscules |
-| `passwordHash` | string | Requis, hash bcrypt, **jamais renvoyé** (`select: false`) |
-| `role` | `'user'` \| `'moderator'` | Défaut `'user'` |
-| `program` | string | Facultatif — filière (ex. « MIAGE ») |
-| `level` | `Level` | Facultatif — voir les valeurs plus bas |
-| `bio` | string | Facultatif, 300 caractères au maximum |
-| `storageUsed` | number | Octets utilisés, défaut 0. Mis à jour avec `$inc` à chaque ajout ou suppression de fichier |
+| `username` | string | Requis, unique, 3 à 30 caractères, `[a-z0-9._-]`, enregistré en minuscules |
+| `email` | string | Requis, unique, enregistré en minuscules |
+| `passwordHash` | string | Requis, hash bcrypt (coût `BCRYPT_ROUNDS`, 12 par défaut), **jamais renvoyé** (`select: false`) |
+| `role` | `'user'` \| `'moderator'` | Requis, défaut `'user'` |
+| `program` | string \| null | Filière (ex. « MIAGE »), 60 caractères au maximum, défaut `null` |
+| `level` | `Level` \| null | Voir les valeurs plus bas, défaut `null` |
+| `bio` | string \| null | 300 caractères au maximum, défaut `null` |
+| `storageUsed` | number | Octets utilisés, ≥ 0, défaut 0. Mis à jour avec `$inc` à chaque ajout ou suppression de fichier (étape 2) |
+| `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose |
 
-**Index :** `username` (unique), `email` (unique).
+**Index :** `username` (unique), `email` (unique). Si deux inscriptions simultanées passent la vérification préalable, c'est l'index unique qui tranche (erreur MongoDB `11000` traduite en `409`).
+
+**Règles partagées :** les longueurs et formats sont définis une seule fois dans `shared/src/constants/user.constants.ts`, utilisés par le schéma Mongoose, la validation Zod et les formulaires Angular.
 
 **Modérateurs :** il n'y a pas de route pour devenir modérateur. Le rôle est donné par un script (`npm run make-moderator -- <email>`) ou directement dans la base.
 

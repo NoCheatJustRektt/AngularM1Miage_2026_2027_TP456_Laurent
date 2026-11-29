@@ -304,4 +304,34 @@ Oui, lance-la
 
 ### Compte rendu de la réponse
 
-_À compléter par Claude à la fin de la réponse._
+**Résumé :** réalisation complète de l'étape 1 (authentification) : API d'inscription, de connexion et de profil, sessions JWT, pages Angular de connexion, d'inscription et de profil, routes protégées, 129 nouveaux tests, vérification dans le navigateur.
+
+**Étape :** 1 — Authentification (branche `feature/01-authentication`, créée depuis `develop`).
+
+**Actions réalisées :**
+- Entrée n°7 du journal complétée (laissée en attente au prompt précédent).
+- **Partagé** : types `User`, `PublicUser`, `AuthResponse`… et règles communes (`USERNAME_PATTERN`, `PASSWORD_PATTERN`, longueurs).
+- **Serveur** : dépendances `bcryptjs`, `jsonwebtoken`, `express-rate-limit` (choix de `bcryptjs` car npm 11 bloque la compilation native de `bcrypt`) ; variables `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS` ; modèle `User`, mapper, services, routes `register`, `login`, `me`, `PATCH /users/me` ; middlewares `requireAuth`, `requireRole`, `createRateLimit` ; fabrique de données de test.
+- **Client** : `TokenStorage`, `AuthApi`, `AuthStore` (restauration de session non bloquante), `authInterceptor`, `errorInterceptor`, `NotificationService`, `authGuard`, `guestGuard`, bandeau « Réveil du serveur… », pages Connexion, Inscription et Mon profil, menu du compte dans la barre du haut, salutation sur l'accueil, utilitaires de formulaires.
+- **Vérification dans le navigateur** : un problème a été trouvé et corrigé : une route vide chargée à la demande capturait `/` et affichait une page blanche. Les chemins `/login` et `/register` sont désormais déclarés directement, et un test de routes couvre ce cas. Les indications sous les champs d'inscription chevauchaient le champ suivant : corrigé. Le parcours complet a ensuite été validé (inscription, rechargement, profil, déconnexion, mauvais puis bon mot de passe, téléphone).
+- **Taille de l'application** : le bundle initial dépassait 500 Ko ; la structure de page est maintenant chargée à la demande (466 Ko).
+- Mise à jour de toute la documentation concernée.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/user.constants.ts`, `shared/src/types/user.types.ts`, `shared/src/index.ts`
+- `server/package.json`, `package-lock.json`, `server/vitest.config.ts`, `server/.env.example`, `server/src/config/env.ts` (+ spec), `server/src/app.ts`
+- `server/src/core/middlewares/auth.middleware.ts` (+ spec), `rate-limit.middleware.ts`
+- `server/src/modules/auth/*` (routes, controller, service, schémas, 2 specs), `server/src/modules/users/*` (modèle, mapper, service, schémas, controller, routes, 2 specs), `server/src/tests/factories.ts`
+- `client/src/app/app.routes.ts` (+ spec), `app.config.ts`, `app.component.ts` (+ spec), `client/src/testing/fixtures.ts`
+- `client/src/app/core/auth/*`, `core/http/*`, `core/notifications/*`, `core/layout/server-wakeup/*`, `core/layout/shell/*` (avec leurs specs)
+- `client/src/app/shared/utils/*` (form-errors, api-errors, labels, specs)
+- `client/src/app/features/auth/*`, `features/profile/*`, `features/home/pages/home/*`
+- Documentation : `docs/APIs.md`, `ARCHITECTURE.md`, `MODELE_DONNEES.md`, `FONCTIONNALITES.md`, `SECURITE.md`, `DECISIONS.md`, `TESTS.md`, `ROADMAP.md`, `CONVENTIONS.md`, `DEPLOIEMENT.md`, `RAPPORT_IA.md`, `REPORT.md`, `README.md`
+
+**Décisions prises :** ADR-020 (bcryptjs, jsonwebtoken, express-rate-limit), ADR-021 (restauration de session non bloquante, pages d'authentification hors structure, structure chargée à la demande).
+
+**Tests :** `npm run test:coverage` : serveur 87/87 (couverture des lignes 93,4 %), client 92/92 (97,7 %). `npm run lint` et `npm run build` passent.
+
+**Points en suspens :**
+- `role.guard.ts` côté Angular : reporté à l'étape 7 (modération).
+- Fusion de `feature/01-authentication` dans `develop` : en attente de la validation de l'utilisateur.

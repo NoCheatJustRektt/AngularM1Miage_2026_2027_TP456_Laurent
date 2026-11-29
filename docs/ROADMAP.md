@@ -11,7 +11,7 @@
 |---|---|---|---|
 | — | **Conception** | Sujet, fonctionnalités, architecture, choix techniques, documentation | ✅ |
 | 0 | **Mise en place** | Workspaces, serveur, Angular, outillage, `/api/health` | ✅ |
-| 1 | **Authentification** | Inscription, connexion, JWT, profil, guards | 🔲 |
+| 1 | **Authentification** | Inscription, connexion, JWT, profil, guards | ✅ |
 | 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | 🔲 |
 | 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | 🔲 |
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | 🔲 |
@@ -49,14 +49,21 @@
 
 **Résultat :** `npm run dev` affiche l'application Angular, qui appelle `/api/health` (vérifié dans le navigateur, sur ordinateur et sur téléphone) ; `npm test` (49 tests), `npm run lint` et `npm run build` passent.
 
-## 🔲 Étape 1 — Authentification
+## ✅ Étape 1 — Authentification (2026-11-29, branche `feature/01-authentication`)
 
-- [ ] Modèle `User`, hash bcrypt, mapper
-- [ ] `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/users/me`
-- [ ] `requireAuth`, `requireRole`, limitation des tentatives
-- [ ] Angular : `AuthStore`, `authInterceptor`, `authGuard`, `guestGuard`, `errorInterceptor`
-- [ ] Pages Connexion, Inscription, Mon profil ; bandeau « Réveil du serveur… »
-- [ ] Tests : inscription (succès, doublons, validations), connexion (succès, échec), routes protégées, guards, interceptors
+- [x] Types et règles partagés (`user.types.ts`, `user.constants.ts`)
+- [x] Modèle `User`, hash bcrypt (`bcryptjs`), mapper sans données sensibles (ADR-020)
+- [x] `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/users/me`
+- [x] `requireAuth`, `requireRole`, limitation des tentatives (`express-rate-limit`)
+- [x] Configuration : `JWT_SECRET`, `JWT_EXPIRES_IN`, `BCRYPT_ROUNDS` ; fabrique de données de test (`tests/factories.ts`)
+- [x] Angular : `TokenStorage`, `AuthStore`, `authInterceptor`, `errorInterceptor`, `authGuard`, `guestGuard`, `NotificationService` (ADR-021)
+- [x] Pages Connexion, Inscription, Mon profil ; menu du compte dans la barre du haut ; bandeau « Réveil du serveur… » ; salutation sur l'accueil
+- [x] Tests : 48 nouveaux côté serveur, 81 côté client (inscription, connexion, jetons, routes protégées, rôles, profil, guards, interceptors, pages)
+- [x] Vérification dans le navigateur (parcours complet, ordinateur et téléphone)
+
+**Résultat :** un visiteur est renvoyé vers la connexion ; il peut créer un compte, se connecter, rester connecté après un rechargement, modifier son profil et se déconnecter. `npm test` (179 tests), `npm run lint` et `npm run build` passent.
+
+**Reporté :** `role.guard.ts` côté Angular (étape 7, avec la modération).
 
 ## 🔲 Étape 2 — Fiches et fichiers
 

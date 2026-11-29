@@ -8,10 +8,10 @@
 
 | Page | Adresse | Accès | État |
 |---|---|---|---|
-| [Inscription](#inscription) | `/register` | Visiteur | 🔲 |
-| [Connexion](#connexion) | `/login` | Visiteur | 🔲 |
-| [Structure commune](#structure-commune-à-toutes-les-pages) | — | Connecté | 🔄 barre du haut et menu (Accueil seul) |
-| [Accueil](#accueil) | `/` | Connecté | 🔄 version de l'étape 0 |
+| [Inscription](#inscription) | `/register` | Visiteur | ✅ |
+| [Connexion](#connexion) | `/login` | Visiteur | ✅ |
+| [Structure commune](#structure-commune-à-toutes-les-pages) | — | Connecté | 🔄 barre du haut, menu du compte, menu latéral (Accueil seul) |
+| [Accueil](#accueil) | `/` | Connecté | 🔄 salutation et état du serveur |
 | [Recherche](#recherche) | `/search` | Connecté | 🔲 |
 | [Mes fiches](#mes-fiches) | `/my-sheets` | Connecté | 🔲 |
 | [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | 🔲 |
@@ -20,7 +20,9 @@
 | [Amis](#amis) | `/friends` | Connecté | 🔲 |
 | [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | 🔲 |
 | [Modération](#modération) | `/moderation` | Modérateur | 🔲 |
-| [Profil](#profil) | `/profile` | Connecté | 🔲 |
+| [Profil](#profil) | `/profile` | Connecté | ✅ mon profil · 🔲 profil des autres (étape 4) |
+
+**Visiteur non connecté :** toute adresse autre que `/login` et `/register` le renvoie vers la page de connexion. Après connexion, il arrive sur la page qu'il voulait ouvrir.
 
 ---
 
@@ -31,16 +33,17 @@
 **Ce que je vois :** un formulaire avec nom d'utilisateur, e-mail, mot de passe et confirmation, et un lien vers la connexion.
 
 **Comment ça marche :**
-1. Je remplis le formulaire. Les erreurs s'affichent sous chaque champ dès que je le quitte.
-2. Je clique sur **Créer mon compte**.
+1. Je remplis le formulaire. Une aide sous le nom d'utilisateur et le mot de passe rappelle les règles ; les erreurs s'affichent sous chaque champ dès que je le quitte.
+2. Je clique sur **Créer mon compte**. Le bouton est désactivé, avec un indicateur de chargement, le temps de la réponse.
 3. Si tout est correct, je suis connecté automatiquement et j'arrive sur l'accueil.
 
 **Règles :**
-- Nom d'utilisateur : 3 à 30 caractères, lettres minuscules, chiffres, `.`, `_` ou `-`, unique.
-- E-mail valide et unique.
-- Mot de passe : au moins 8 caractères, avec au moins une lettre et un chiffre.
+- Nom d'utilisateur : 3 à 30 caractères, lettres sans accent, chiffres, `.`, `_` ou `-`, unique. Il est enregistré en minuscules (« Lea.Martin » devient « lea.martin »).
+- E-mail valide et unique (sans tenir compte des majuscules).
+- Mot de passe : 8 à 64 caractères, avec au moins une lettre et un chiffre.
+- Pas plus de 10 inscriptions par heure depuis une même adresse.
 
-**Messages possibles :** « Ce nom d'utilisateur est déjà pris », « Un compte existe déjà avec cet e-mail », « Les mots de passe ne correspondent pas ».
+**Messages possibles :** « Ce nom d'utilisateur est déjà pris » et « Un compte existe déjà avec cet e-mail » (sous le champ concerné), « Les mots de passe ne correspondent pas », « Au moins une lettre et un chiffre », « Inscription impossible pour le moment. Réessayez. » (serveur injoignable).
 
 ## Connexion
 
@@ -49,11 +52,11 @@
 **Comment ça marche :**
 1. Je saisis mon e-mail et mon mot de passe, puis je clique sur **Se connecter**.
 2. J'arrive sur la page que je voulais ouvrir, ou sur l'accueil.
-3. Je reste connecté jusqu'à ce que je me déconnecte ou que ma session expire (7 jours).
+3. Je reste connecté, même en rechargeant la page ou en fermant le navigateur, jusqu'à ce que je me déconnecte ou que ma session expire (7 jours). À l'expiration, je suis renvoyé vers la connexion avec le message « Votre session a expiré. Reconnectez-vous. ».
 
-**Messages possibles :** « E-mail ou mot de passe incorrect » (volontairement sans préciser lequel des deux).
+**Messages possibles :** « E-mail ou mot de passe incorrect. » (volontairement sans préciser lequel des deux), « Trop de tentatives de connexion. Réessayez dans 15 minutes. » (après 10 essais), « Connexion impossible pour le moment. Réessayez. » (serveur injoignable).
 
-**Cas particulier :** si le serveur était en veille, un message « Réveil du serveur… » s'affiche pendant quelques secondes.
+**Cas particulier :** si le serveur était en veille, un bandeau **« Réveil du serveur… »** apparaît en haut de l'écran après 2 secondes d'attente et disparaît dès que le serveur répond (cela peut prendre jusqu'à une minute).
 
 ## Structure commune à toutes les pages
 
@@ -63,13 +66,15 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
+> **Disponible aujourd'hui (étape 1) :** la barre du haut avec le logo et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seule l'icône du compte reste visible) ; le menu latéral avec **Accueil** ; les messages temporaires (erreurs du serveur, profil enregistré). La recherche rapide, le bouton **+ Nouvelle fiche** et les autres entrées du menu arrivent avec leurs étapes.
+
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
 ## Accueil
 
 **Objectif :** voir d'un coup d'œil ce qui est nouveau pour moi.
 
-> **Disponible aujourd'hui (étape 0) :** un message de bienvenue et une carte **« État du serveur »**. Elle affiche « Connexion au serveur… » pendant la vérification, puis « Le serveur répond. » ou « Le serveur ne répond pas. » avec un bouton **Réessayer**. La page est accessible sans connexion tant que l'authentification (étape 1) n'existe pas. Sur téléphone, le menu se replie derrière le bouton ☰.
+> **Disponible aujourd'hui (étape 1) :** « Bonjour *mon nom*, bienvenue sur StudyShare » et une carte **« État du serveur »**. Elle affiche « Connexion au serveur… » pendant la vérification, puis « Le serveur répond. » ou « Le serveur ne répond pas. » avec un bouton **Réessayer**. La page est réservée aux utilisateurs connectés. Sur téléphone, le menu se replie derrière le bouton ☰.
 
 **Ce que je verrai, en trois sections :**
 1. **Récemment ajoutées** : les dernières fiches publiques publiées sur la plateforme.
@@ -211,6 +216,18 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 
 **Objectif :** gérer mes informations.
 
-**Ce que je peux faire :** modifier ma filière, mon niveau et une courte présentation ; voir mon espace de stockage utilisé ; me déconnecter.
+**Accès :** menu du compte (mon nom en haut à droite) → **Mon profil**, ou l'adresse `/profile`.
 
-**Le profil d'un autre utilisateur** (`/users/:id`, depuis le nom d'un auteur) montre son nom, sa filière, son niveau, ses fiches publiques et un bouton **Inviter** si nous ne sommes pas encore amis.
+**Ce que je vois :**
+- une carte **compte** : mon nom d'utilisateur, mon e-mail, ma date d'inscription, l'espace de stockage utilisé (par exemple « 0,0 Mo ») et, si c'est le cas, mon rôle de modérateur ;
+- un formulaire **Mes informations**, visibles par les autres étudiants : **filière** (texte libre, 60 caractères au maximum), **niveau** (liste : Non renseigné, Licence 1 à Master 2, Autre) et **présentation** (300 caractères au maximum, avec un compteur).
+
+**Comment ça marche :**
+1. Je modifie un ou plusieurs champs. Le bouton **Enregistrer** ne s'active qu'à partir d'une modification.
+2. Je clique sur **Enregistrer** : le message « Profil enregistré. » confirme, et mon profil est à jour partout dans l'application.
+3. Vider un champ efface l'information correspondante.
+4. Le bouton **Se déconnecter**, en bas de page, ferme ma session (comme le menu du compte).
+
+**Ce que je ne peux pas changer :** mon nom d'utilisateur, mon e-mail et mon rôle.
+
+**Le profil d'un autre utilisateur** (étape 4) (`/users/:id`, depuis le nom d'un auteur) montre son nom, sa filière, son niveau, ses fiches publiques et un bouton **Inviter** si nous ne sommes pas encore amis.

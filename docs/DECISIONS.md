@@ -26,6 +26,8 @@
 | [017](#adr-017--versions-de-référence--node-26-angular-22-typescript-60) | Versions de référence : Node 26, Angular 22, TypeScript 6.0 | 2026-11-04 | Acceptée |
 | [018](#adr-018--modules-es-et-paquet-partagé-compilé) | Modules ES et paquet partagé compilé | 2026-11-04 | Acceptée |
 | [019](#adr-019--mongodb-en-mémoire-pour-les-tests-et-le-développement) | MongoDB en mémoire pour les tests et le développement | 2026-11-04 | Acceptée |
+| [020](#adr-020--bibliothèques-dauthentification--bcryptjs-jsonwebtoken-express-rate-limit) | Bibliothèques d'authentification : bcryptjs, jsonwebtoken, express-rate-limit | 2026-11-29 | Acceptée |
+| [021](#adr-021--session-côté-angular--restauration-non-bloquante-et-pages-dauthentification-hors-structure) | Session côté Angular : restauration non bloquante, pages d'authentification hors structure | 2026-11-29 | Acceptée |
 
 ---
 
@@ -162,3 +164,17 @@
 - **Contexte :** les tests ne doivent dépendre d'aucun service externe, et le projet doit pouvoir démarrer sans compte MongoDB Atlas.
 - **Décision :** **`mongodb-memory-server`**. Pour les tests : une seule instance pour toute la suite (`tests/global-setup.ts`), une base distincte par fichier, vidée entre deux tests (`tests/setup.ts`). En développement : si `MONGODB_URI` est absente, `server.ts` démarre une base en mémoire. En production, `MONGODB_URI` est obligatoire (vérifié par `config/env.ts`).
 - **Conséquences :** `npm install` puis `npm run dev` suffisent pour lancer le projet. Le premier lancement télécharge le binaire MongoDB (environ 100 Mo, mis en cache). En développement, les données sont perdues à chaque arrêt du serveur : utiliser une vraie base pour garder des données.
+
+## ADR-020 — Bibliothèques d'authentification : bcryptjs, jsonwebtoken, express-rate-limit
+
+- **Contexte :** l'étape 1 met en œuvre ADR-008 (JWT Bearer) et le hachage bcrypt prévu dans [SECURITE.md](SECURITE.md). npm 11 ne lance plus les scripts d'installation des dépendances : une bibliothèque qui doit compiler du code natif (`bcrypt`, `argon2`) n'est pas installable sans réglage supplémentaire, ni sur le poste ni sur Render.
+- **Options :** `bcrypt` (natif) ; **`bcryptjs`** (même algorithme, en JavaScript) ; `scrypt` de Node.js (sans dépendance, mais autre algorithme que prévu). Pour les jetons : **`jsonwebtoken`** ou `jose`. Pour la limitation : **`express-rate-limit`**.
+- **Décision :** **`bcryptjs`** (coût configurable par `BCRYPT_ROUNDS`, 12 par défaut, 4 dans les tests), **`jsonwebtoken`** (HS256 seul accepté), **`express-rate-limit`**. Sans `JWT_SECRET` hors production, un secret aléatoire est généré au démarrage.
+- **Conséquences :** aucune compilation native ; hachage un peu plus lent que la version native, sans importance à cette échelle. Les tests restent rapides grâce au coût réduit. Le routeur d'authentification est créé par une fonction (`createAuthRouter()`) pour que chaque application de test ait ses propres compteurs de tentatives.
+
+## ADR-021 — Session côté Angular : restauration non bloquante et pages d'authentification hors structure
+
+- **Contexte :** au rechargement de la page, Angular doit retrouver l'utilisateur à partir du jeton enregistré (`GET /api/auth/me`). Sur l'offre gratuite de Render, l'API peut mettre une minute à se réveiller.
+- **Options :** bloquer le démarrage de l'application jusqu'à la réponse (`provideAppInitializer`) ; **laisser l'application s'afficher et faire attendre les guards**.
+- **Décision :** `AuthStore.restoreSession()` n'est appelée qu'une fois, par les guards (`authGuard`, `guestGuard`), qui l'attendent avant de décider. Pendant ce temps, le bandeau « Réveil du serveur… » est visible. Un jeton refusé (401) est oublié ; une autre erreur (serveur injoignable) le conserve. Les pages `/login` et `/register` s'affichent en plein écran, hors de la structure (barre + menu), elle-même chargée à la demande.
+- **Conséquences :** pas d'écran blanc pendant le réveil du serveur ; la page de connexion reste légère (bundle initial sous la limite de 500 Ko). Les chemins `/login` et `/register` sont déclarés directement dans `app.routes.ts` (voir [ARCHITECTURE.md](ARCHITECTURE.md#4-front-end--organisation)).

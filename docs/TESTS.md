@@ -33,10 +33,12 @@ Le paquet `shared` ne contient pour l'instant que des types et des constantes : 
 - `vitest.config.ts` fixe les variables d'environnement de test (`NODE_ENV=test`, `STORAGE_DRIVER=memory`…). Le fichier `server/.env` n'est jamais chargé pendant les tests.
 - `tests/global-setup.ts` démarre **une seule** base MongoDB en mémoire pour toute la suite. Le premier lancement télécharge le binaire MongoDB (mis en cache ensuite).
 - `tests/setup.ts` connecte chaque fichier de test à **sa propre base**, vidée après chaque test et supprimée à la fin.
+- `tests/factories.ts` crée les données : `createUser({ role: 'moderator' })` renvoie l'utilisateur, son mot de passe et un jeton ; `authHeader(token)` prépare l'en-tête pour Supertest.
+- Le coût bcrypt est réduit à 4 (`BCRYPT_ROUNDS`) et le secret JWT est fixé dans `vitest.config.ts` : les tests restent rapides et reproductibles.
 
 ### Fonctionnement côté client
 
-`ng test` utilise le constructeur de tests d'Angular avec **Vitest** et **jsdom** (pas de navigateur à installer).
+`ng test` utilise le constructeur de tests d'Angular avec **Vitest** et **jsdom** (pas de navigateur à installer). Les données communes (utilisateur, jeton) sont dans `client/src/testing/fixtures.ts` ; les services sont remplacés par des doublures (`{ provide: AuthStore, useValue: … }`) et les appels HTTP par `HttpTestingController`.
 
 ## 3. Ce qu'on teste, et à quel niveau
 
@@ -98,9 +100,38 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-29 | 1 | server (11 fichiers) | 87 | 87 | 0 | 93,4 % (instructions 92,0 %) | Authentification, profil, middlewares |
+| 2026-11-29 | 1 | client (20 fichiers) | 92 | 92 | 0 | 97,7 % (instructions 97,0 %) | Session, guards, interceptors, pages |
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 1
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/config/env.spec.ts` (13, dont 4 nouveaux) | Secret JWT aléatoire hors production, secret trop court, durée de session mal écrite, coût bcrypt hors limites, `JWT_SECRET` obligatoire en production |
+| `server/src/modules/auth/auth.service.spec.ts` (13) | Mot de passe haché (jamais en clair), valeurs par défaut du compte, jeton valide, nom ou e-mail déjà pris ; connexion réussie, mauvais mot de passe, e-mail inconnu ; jetons modifié, expiré, signé avec un autre secret ou sans algorithme refusés |
+| `server/src/modules/auth/auth.routes.spec.ts` (16) | Inscription 201 (nom et e-mail en minuscules), aucun mot de passe ni hash renvoyé, validations (mot de passe sans chiffre, nom ou e-mail invalides), e-mail déjà pris quelle que soit la casse, 429 après 10 inscriptions ; connexion, réponse identique pour un mauvais mot de passe et un e-mail inconnu, champ manquant, 429 après 10 tentatives ; `/me` avec et sans jeton, en-tête mal formé, jeton invalide, compte supprimé |
+| `server/src/core/middlewares/auth.middleware.spec.ts` (6) | Accès avec jeton, « bearer » en minuscules, 401 sans jeton, 403 sans le rôle demandé, accès avec le rôle, 401 si `requireAuth` est oublié |
+| `server/src/modules/users/user.routes.spec.ts` (7) | Mise à jour du profil, seuls les champs envoyés changent, effacement par chaîne vide ou `null`, **refus de modifier le rôle ou l'e-mail**, niveau inconnu, présentation trop longue, connexion exigée |
+| `server/src/modules/users/user.mapper.spec.ts` (2) | Le profil public ne révèle ni e-mail ni rôle ; le hash n'est jamais renvoyé |
+| `client/src/app/app.routes.spec.ts` (3) | Un visiteur est renvoyé de `/` vers la connexion, accès à l'inscription, adresse inconnue |
+| `client/src/app/core/auth/token.storage.spec.ts` (4) | Lecture, écriture, effacement, stockage du navigateur indisponible |
+| `client/src/app/core/auth/auth.api.spec.ts` (3) | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
+| `client/src/app/core/auth/auth.store.spec.ts` (9) | État initial, connexion, inscription, déconnexion, mise à jour du profil ; restauration : sans jeton, une seule fois, jeton refusé (401) oublié, jeton conservé si le serveur est injoignable |
+| `client/src/app/core/auth/auth.interceptor.spec.ts` (3) | Jeton ajouté vers l'API, jamais vers un autre site, rien sans connexion |
+| `client/src/app/core/auth/auth.guard.spec.ts` (3) / `guest.guard.spec.ts` (2) | Attente de la restauration, accès accordé, redirection avec `returnUrl` ; visiteur accepté, utilisateur connecté renvoyé à l'accueil |
+| `client/src/app/core/http/error.interceptor.spec.ts` (5) | Session expirée → déconnexion et message, 401 sans jeton laissé à la page, serveur injoignable, erreur 500, erreur métier laissée à la page |
+| `client/src/app/core/notifications/notification.service.spec.ts` (2) | Messages de réussite et d'erreur |
+| `client/src/app/core/layout/server-wakeup/server-wakeup.component.spec.ts` (3) | Rien si le serveur répond vite ; bandeau après 2 s, retiré à la réponse ou à l'erreur |
+| `client/src/app/shared/utils/form-errors.spec.ts` (19) / `api-errors.spec.ts` (3) | Messages en français, validateurs du nom, du mot de passe et de la confirmation ; lecture des erreurs de l'API |
+| `client/src/app/features/auth/pages/login/login.page.spec.ts` (7) | Formulaire incomplet, connexion puis accueil, retour à la page demandée, adresse de retour externe refusée, identifiants incorrects, serveur injoignable, lien vers l'inscription |
+| `client/src/app/features/auth/pages/register/register.page.spec.ts` (6) | Inscription puis accueil, mots de passe différents, mot de passe trop simple, nom invalide, nom déjà pris affiché sous le champ, erreur générale |
+| `client/src/app/features/profile/data/users.api.spec.ts` (1) / `pages/my-profile/my-profile.page.spec.ts` (6) | `PATCH /users/me` ; informations du compte, formulaire prérempli, bouton désactivé sans modification, enregistrement, échec, déconnexion |
+| `client/src/app/core/layout/shell/shell.component.spec.ts` (6, dont 2 nouveaux) | Nom de l'utilisateur dans la barre, menu « Mon profil » / « Se déconnecter » |
+
+**Vérification manuelle dans le navigateur (2026-11-29) :** visiteur renvoyé vers la connexion, inscription (erreur de confirmation puis succès), accueil avec salutation, rechargement de la page (session conservée), profil enregistré, déconnexion par le menu, connexion refusée avec un mauvais mot de passe puis acceptée, affichage sur téléphone.
 
 ### Détail de l'étape 0
 
