@@ -25,7 +25,7 @@ erDiagram
 | Collection | Rôle | État |
 |---|---|---|
 | `users` | Comptes utilisateurs | ✅ étape 1 |
-| `sheets` | Fiches, avec leurs fichiers (sous-documents) | 🔲 |
+| `sheets` | Fiches, avec leurs fichiers (sous-documents) | ✅ |
 | `friendships` | Invitations et liens d'amitié | 🔲 |
 | `groups` | Groupes de révision | 🔲 |
 | `shares` | Partages d'une fiche avec un ami ou un groupe | 🔲 |
@@ -48,7 +48,7 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 | `program` | string \| null | Filière (ex. « MIAGE »), 60 caractères au maximum, défaut `null` |
 | `level` | `Level` \| null | Voir les valeurs plus bas, défaut `null` |
 | `bio` | string \| null | 300 caractères au maximum, défaut `null` |
-| `storageUsed` | number | Octets utilisés, ≥ 0, défaut 0. Mis à jour avec `$inc` à chaque ajout ou suppression de fichier (étape 2) |
+| `storageUsed` | number | Octets utilisés, ≥ 0, défaut 0. Réservé de façon atomique avant chaque envoi (`findOneAndUpdate` sous condition `storageUsed ≤ USER_QUOTA_BYTES − taille`, 50 Mo), libéré à chaque suppression sans jamais descendre sous 0 |
 | `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose |
 
 **Index :** `username` (unique), `email` (unique). Si deux inscriptions simultanées passent la vérification préalable, c'est l'index unique qui tranche (erreur MongoDB `11000` traduite en `409`).
@@ -72,7 +72,8 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 | `archivedByModerator` | boolean | Défaut `false`. Si `true`, le propriétaire ne peut pas republier |
 | `files` | `SheetFile[]` | 1 à 5 éléments |
 | `downloadsCount` | number | Défaut 0 |
-| `publishedAt` | Date | Renseignée à chaque publication |
+| `publishedAt` | Date | null | Renseignée à chaque publication, défaut `null` |
+| `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose |
 
 ### Sous-document `SheetFile`
 

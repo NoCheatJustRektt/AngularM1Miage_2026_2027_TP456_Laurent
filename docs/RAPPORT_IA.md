@@ -366,3 +366,31 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop`, fusionner `develop` dans `main` et pousser `main` : actions de l'utilisateur (ou push de `develop` sur demande).
 - Étape 2 (fiches et fichiers) à démarrer.
+
+---
+
+## Prompt n°10 — 2026-11-30 00:03:44
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+_À compléter par Claude à la fin de la réponse._
+
+---
+
+## Prompt n°11 — 2026-11-30 00:09:38
+
+### Prompt
+
+````text
+Oui, lance-la
+````
+
+### Compte rendu de la réponse
+
+_À compléter par Claude à la fin de la réponse._

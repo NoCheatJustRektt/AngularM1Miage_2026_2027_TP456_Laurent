@@ -13,9 +13,9 @@
 | [Structure commune](#structure-commune-à-toutes-les-pages) | — | Connecté | 🔄 barre du haut, menu du compte, menu latéral (Accueil seul) |
 | [Accueil](#accueil) | `/` | Connecté | 🔄 salutation et état du serveur |
 | [Recherche](#recherche) | `/search` | Connecté | 🔲 |
-| [Mes fiches](#mes-fiches) | `/my-sheets` | Connecté | 🔲 |
-| [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | 🔲 |
-| [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | 🔲 |
+| [Mes fiches](#mes-fiches) | `/my-sheets` | Connecté | ✅ |
+| [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | ✅ |
+| [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | ✅ propriétaire et fiches publiques · 🔲 fiches partagées (étape 5) |
 | [Fenêtre de partage](#fenêtre-de-partage) | (dans le détail) | Propriétaire | 🔲 |
 | [Amis](#amis) | `/friends` | Connecté | 🔲 |
 | [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | 🔲 |
@@ -66,7 +66,7 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
-> **Disponible aujourd'hui (étape 1) :** la barre du haut avec le logo et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seule l'icône du compte reste visible) ; le menu latéral avec **Accueil** ; les messages temporaires (erreurs du serveur, profil enregistré). La recherche rapide, le bouton **+ Nouvelle fiche** et les autres entrées du menu arrivent avec leurs étapes.
+> **Disponible aujourd'hui (étape 2) :** la barre du haut avec le logo, le bouton **+ Nouvelle fiche** (sur téléphone, seule l'icône reste visible) et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** ; le menu latéral avec **Accueil** et **Mes fiches** ; les messages temporaires (erreurs du serveur, profil enregistré, fiche publiée…). La recherche rapide et les autres entrées du menu arrivent avec leurs étapes.
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
@@ -118,6 +118,8 @@ Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, a
 
 Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orange et le message « En cours de vérification par un modérateur » ; elle ne peut pas être modifiée en attendant.
 
+> **Disponible aujourd'hui (étape 2) :** les trois onglets avec leur compteur, l’indication « Espace utilisé : X sur 50 Mo », les cartes (12 par page, avec pagination) et, sur chaque carte, les boutons ci-dessus selon l'état. La suppression demande une confirmation, puis libère l'espace de stockage. Un onglet vide affiche un message et, pour les brouillons, un bouton **Créer ma première fiche**. Le signalement lui-même arrive à l'étape 7.
+
 ## Créer ou modifier une fiche
 
 **Objectif :** déposer une nouvelle fiche ou corriger une fiche existante.
@@ -135,7 +137,9 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 - Le **contenu réel** du fichier est vérifié : un fichier renommé en `.pdf` qui n'en est pas un est refusé.
 - Le total de mes fichiers ne doit pas dépasser mon quota de 50 Mo.
 
-**Messages possibles :** « Ce type de fichier n'est pas accepté », « Le fichier dépasse 20 Mo », « Espace de stockage insuffisant : il vous reste 4 Mo ».
+**Messages possibles :** « Ce type de fichier n'est pas accepté », « Le fichier dépasse 20 Mo », « Espace de stockage insuffisant : il vous reste 4,0 Mo ».
+
+> **Disponible aujourd'hui (étape 2) :** le formulaire complet. Les mots-clés se saisissent comme des puces (Entrée ou virgule). La zone de dépôt vérifie le type, la taille et le nombre de fichiers **avant** l'envoi, puis affiche une barre de progression. **Publier** crée la fiche puis la publie. En modification, le formulaire est prérempli ; je peux retirer un fichier existant (pas le dernier) ou en ajouter. Une fiche signalée s'affiche en lecture seule.
 
 ## Détail d'une fiche
 
@@ -149,6 +153,8 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 - **Si c'est ma fiche** : la modifier, changer son état, la supprimer et ouvrir la **fenêtre de partage**.
 
 **Si je n'ai pas accès** (fiche privée non partagée avec moi, brouillon d'un autre, partage arrêté) : la page affiche « Fiche introuvable », exactement comme si elle n'existait pas.
+
+> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (sans lien : les profils des autres arrivent à l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Le partage arrive à l'étape 5, le signalement à l'étape 7.
 
 ## Fenêtre de partage
 

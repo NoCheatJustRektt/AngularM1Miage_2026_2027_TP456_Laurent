@@ -11,7 +11,7 @@
 | Adresse de base | `/api` (développement : `http://localhost:3000/api`) |
 | Format | JSON (`Content-Type: application/json`), sauf envoi de fichiers (`multipart/form-data`) |
 | Authentification | En-tête `Authorization: Bearer <jeton JWT>`. **Toutes les routes l'exigent**, sauf celles marquées « Public » |
-| Identifiants | Chaînes de 24 caractères hexadécimaux (ObjectId). Un identifiant mal formé renvoie `400 INVALID_ID` |
+| Identifiants | Chaînes de 24 caractères hexadécimaux (ObjectId). Un identifiant mal formé renvoie `400 VALIDATION_ERROR` (le champ fautif est indiqué dans `details`) |
 | Dates | Format ISO 8601 (`2026-11-04T18:30:00.000Z`) |
 | Pagination | Paramètres `page` (défaut 1) et `limit` (défaut 20, maximum 50). Réponse : `{ "items": [...], "page": 1, "limit": 20, "total": 134 }` |
 | Fiche invisible | Une fiche que l'utilisateur n'a pas le droit de voir renvoie `404 SHEET_NOT_FOUND`, comme si elle n'existait pas |
@@ -35,7 +35,6 @@
 | 400 | `VALIDATION_ERROR` | Contenu de la requête invalide (`details` liste les champs) |
 | 400 | `INVALID_JSON` | Corps de requête qui n'est pas un JSON valide |
 | 413 | `PAYLOAD_TOO_LARGE` | Corps JSON de plus de 100 Ko |
-| 400 | `INVALID_ID` | Identifiant mal formé |
 | 401 | `UNAUTHENTICATED` | Jeton absent, invalide ou expiré |
 | 403 | `FORBIDDEN` | Connecté mais pas le droit (rôle, propriétaire) |
 | 404 | `ROUTE_NOT_FOUND` | Route inexistante |
@@ -118,7 +117,7 @@
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
 | ✅ | PATCH | `/api/users/me` | Connecté | 1 |
-| 🔲 | GET | `/api/users/me/quota` | Connecté | 2 |
+| ✅ | GET | `/api/users/me/quota` | Connecté | 2 |
 | 🔲 | GET | `/api/users/search` | Connecté | 4 |
 | 🔲 | GET | `/api/users/:userId` | Connecté | 4 |
 
@@ -136,7 +135,8 @@
 
 ### `GET /api/users/me/quota`
 
-- **200** `{ "used": 12582912, "limit": 52428800 }` (en octets)
+- **200** `{ "used": 12582912, "limit": 52428800 }` (en octets ; la limite vaut 50 Mo)
+- **Remarque :** le quota est réservé de façon atomique à chaque envoi : deux envois simultanés ne peuvent pas le dépasser.
 
 ### `GET /api/users/search?q=lea`
 
@@ -154,60 +154,69 @@
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | POST | `/api/sheets` | Connecté | 2 |
-| 🔲 | GET | `/api/sheets/mine` | Connecté | 2 |
-| 🔲 | GET | `/api/sheets/:sheetId` | Règle d'accès | 2 |
-| 🔲 | PATCH | `/api/sheets/:sheetId` | Propriétaire | 2 |
-| 🔲 | DELETE | `/api/sheets/:sheetId` | Propriétaire | 2 |
-| 🔲 | PATCH | `/api/sheets/:sheetId/status` | Propriétaire | 2 |
-| 🔲 | POST | `/api/sheets/:sheetId/files` | Propriétaire | 2 |
-| 🔲 | DELETE | `/api/sheets/:sheetId/files/:fileId` | Propriétaire | 2 |
-| 🔲 | GET | `/api/sheets/:sheetId/files/:fileId/download` | Règle d'accès | 2 |
+| ✅ | POST | `/api/sheets` | Connecté | 2 |
+| ✅ | GET | `/api/sheets/mine` | Connecté | 2 |
+| ✅ | GET | `/api/sheets/:sheetId` | Règle d'accès | 2 |
+| ✅ | PATCH | `/api/sheets/:sheetId` | Propriétaire | 2 |
+| ✅ | DELETE | `/api/sheets/:sheetId` | Propriétaire | 2 |
+| ✅ | PATCH | `/api/sheets/:sheetId/status` | Propriétaire | 2 |
+| ✅ | POST | `/api/sheets/:sheetId/files` | Propriétaire | 2 |
+| ✅ | DELETE | `/api/sheets/:sheetId/files/:fileId` | Propriétaire | 2 |
+| ✅ | GET | `/api/sheets/:sheetId/files/:fileId/download` | Règle d'accès | 2 |
+| ✅ | GET | `/api/storage/memory/:key` | Public, lien signé | 2 (développement et tests uniquement) |
 | 🔲 | GET | `/api/sheets/recent` | Connecté | 3 |
 | 🔲 | GET | `/api/sheets/search` | Connecté | 3 |
 | 🔲 | GET | `/api/sheets/shared-with-me` | Connecté | 5 |
 | 🔲 | GET | `/api/users/:userId/sheets` | Connecté | 4 |
 
+Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de recevoir le moindre fichier. Les chemins fixes (`/mine`, `/recent`…) sont déclarés avant `/:sheetId`.
+
 ### `POST /api/sheets`
 
 - **Corps (`multipart/form-data`) :**
-  - `title` (requis), `description`, `subject` (requis), `level` (requis), `visibility` (`public` | `private`, défaut `private`) ;
-  - `tags` : tableau JSON en texte, par exemple `["sql","jointures"]` ;
+  - `title` (requis, 3 à 120 caractères), `description` (2 000 caractères au maximum ; vide = aucune), `subject` (requis), `level` (requis), `visibility` (`public` | `private`, défaut `private`) ;
+  - `tags` : tableau JSON en texte (`["sql","jointures"]`) ou liste séparée par des virgules (`sql, jointures`) ; 10 au maximum, 2 à 30 caractères chacun, mis en minuscules, sans doublon ;
   - `files` : 1 à 5 fichiers PDF, PNG ou JPG, 20 Mo au maximum chacun.
-- **Conditions :** contenu réel des fichiers vérifié ; quota de l'utilisateur non dépassé. La fiche est créée à l'état `draft`.
-- **201** `Sheet`
-- **Erreurs :** `400 NO_FILE`, `400 TOO_MANY_FILES`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`, `403 QUOTA_EXCEEDED`
+- **Conditions :**
+  - aucun autre champ n'est accepté (`owner`, `status`…) ;
+  - le **contenu réel** de chaque fichier est vérifié (premiers octets) : un texte renommé en `.pdf` est refusé ;
+  - le quota de 50 Mo de l'utilisateur ne doit pas être dépassé ;
+  - les fichiers sont rangés sous `users/{userId}/{uuid}.{ext}` ; si l'enregistrement échoue, ils sont supprimés et le quota est libéré.
+- **201** `Sheet` — à l'état `draft`.
+- **Erreurs :** `400 VALIDATION_ERROR`, `400 NO_FILE`, `400 TOO_MANY_FILES`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`, `403 QUOTA_EXCEEDED`
 
-### `GET /api/sheets/mine?status=draft&page=1`
+### `GET /api/sheets/mine?status=published,reported&page=1&limit=12`
 
-- **Paramètres :** `status` facultatif (`draft`, `published`, `reported`, `archived`) ; pagination.
-- **200** `Paginated<SheetSummary>` — mes fiches, triées par dernière modification.
+- **Paramètres :** `status` facultatif, un ou plusieurs états séparés par des virgules (`draft`, `published`, `reported`, `archived`) ; pagination.
+- **200** `{ "items": SheetSummary[], "page", "limit", "total", "counts": { "draft": 1, "published": 2, "reported": 0, "archived": 0 } }` — mes fiches, les plus récemment modifiées d'abord ; `counts` donne le nombre de fiches de chaque état (pour les onglets de « Mes fiches »).
 
 ### `GET /api/sheets/:sheetId`
 
-- **Conditions :** `canViewSheet` (propriétaire ; modérateur si signalée ; publiée et publique ; publiée et partagée avec moi ou un de mes groupes).
-- **200** `Sheet`
+- **Conditions :** `canViewSheet` (propriétaire ; modérateur si signalée ; publiée et publique ; publiée et partagée avec moi ou un de mes groupes — partages à l'étape 5).
+- **200** `Sheet` (l'auteur est renvoyé en `PublicUser`, sans e-mail)
 - **Erreurs :** `404 SHEET_NOT_FOUND`
 
 ### `PATCH /api/sheets/:sheetId`
 
-- **Corps (tout facultatif) :** `title`, `description`, `subject`, `level`, `tags`, `visibility`
+- **Corps (tout facultatif) :** `title`, `description`, `subject`, `level`, `tags`, `visibility` (JSON ; mêmes règles que la création, aucun autre champ accepté)
 - **Conditions :** propriétaire ; fiche pas à l'état `reported`.
 - **200** `Sheet`
-- **Erreurs :** `404 SHEET_NOT_FOUND`, `403 FORBIDDEN`, `409 SHEET_LOCKED`
+- **Erreurs :** `404 SHEET_NOT_FOUND` (fiche invisible), `403 FORBIDDEN` (fiche visible mais pas à moi), `409 SHEET_LOCKED`
 
 ### `DELETE /api/sheets/:sheetId`
 
 - **Conditions :** propriétaire.
-- **Effets :** supprime les fichiers dans Supabase, les partages, signalements, activités et favoris liés ; libère le quota.
+- **Effets :** supprime la fiche, ses fichiers dans le stockage, et libère le quota. Les partages, signalements, activités et favoris liés seront supprimés aussi quand ils existeront (étapes 5 à 8).
 - **204** (pas de contenu)
+- **Erreurs :** `404 SHEET_NOT_FOUND`, `403 FORBIDDEN`
 
 ### `PATCH /api/sheets/:sheetId/status`
 
 - **Corps :** `{ "status": "published" }`
 - **Conditions :** propriétaire ; transition autorisée par `sheet.state.ts` (`draft → published`, `published → draft`, `published → archived`, `archived → published` si pas archivée par un modérateur).
+- **Effets :** une publication renseigne `publishedAt`.
 - **200** `Sheet`
-- **Erreurs :** `409 INVALID_TRANSITION`, `409 ARCHIVED_BY_MODERATOR`
+- **Erreurs :** `400 VALIDATION_ERROR` (état inconnu), `403 FORBIDDEN`, `404 SHEET_NOT_FOUND`, `409 INVALID_TRANSITION`, `409 ARCHIVED_BY_MODERATOR`
 
 ### `POST /api/sheets/:sheetId/files`
 
@@ -218,16 +227,25 @@
 
 ### `DELETE /api/sheets/:sheetId/files/:fileId`
 
-- **Conditions :** propriétaire ; il doit rester au moins un fichier.
+- **Conditions :** propriétaire ; il doit rester au moins un fichier ; fiche pas à l'état `reported`.
+- **Effets :** le fichier est supprimé du stockage et son espace est libéré.
 - **200** `Sheet`
-- **Erreurs :** `404 FILE_NOT_FOUND`, `409 LAST_FILE`
+- **Erreurs :** `404 FILE_NOT_FOUND`, `409 LAST_FILE`, `409 SHEET_LOCKED`
 
 ### `GET /api/sheets/:sheetId/files/:fileId/download`
 
 - **Conditions :** `canViewSheet`.
 - **Effets :** incrémente `downloadsCount` (sauf pour le propriétaire).
-- **302** redirection vers une URL Supabase signée, valable 5 minutes, qui télécharge le fichier sous son nom d'origine.
+- **200** `{ "url": "…", "expiresAt": "2026-11-30T00:05:00.000Z" }` — lien signé, valable **5 minutes**, qui télécharge le fichier sous son nom d'origine (`Content-Disposition: attachment`). Le client ouvre ce lien lui-même.
+- **Pourquoi pas une redirection 302 :** le navigateur n'envoie pas l'en-tête `Authorization` quand on clique sur un lien ; Angular demande donc le lien avec son jeton, puis l'ouvre (voir [DECISIONS.md](DECISIONS.md), ADR-022).
 - **Erreurs :** `404 SHEET_NOT_FOUND`, `404 FILE_NOT_FOUND`
+
+### `GET /api/storage/memory/:key?download=…&expires=…&signature=…`
+
+- **Uniquement quand `STORAGE_DRIVER=memory`** (développement, tests) : sert un fichier du stockage en mémoire, comme le ferait Supabase. En production (Supabase), cette route n'existe pas.
+- **Conditions :** signature HMAC valide (clé, nom proposé et date d'expiration) et lien non expiré.
+- **200** le fichier, avec son type et `Content-Disposition: attachment`.
+- **Erreurs :** `403 INVALID_DOWNLOAD_LINK` (lien modifié ou expiré)
 
 ### `GET /api/sheets/recent?limit=12`
 
