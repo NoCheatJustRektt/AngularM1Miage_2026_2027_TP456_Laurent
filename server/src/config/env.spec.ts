@@ -5,6 +5,8 @@ import { parseEnv } from './env.js';
 // Jamais d'identifiants dans une URI de test, même factices : les scanners de secrets
 // (GitHub secret scanning) les signalent comme de vraies fuites. Domaine réservé example.net.
 const FAKE_ATLAS_URI = 'mongodb+srv://cluster0.example.net/studyshare';
+// Valeur de test volontairement sans allure de vrai secret.
+const TEST_JWT_SECRET = 'x'.repeat(40);
 
 describe('parseEnv', () => {
   it('applique les valeurs par défaut en développement', () => {
@@ -15,7 +17,18 @@ describe('parseEnv', () => {
       PORT: 3000,
       CORS_ORIGIN: 'http://localhost:4200',
       STORAGE_DRIVER: 'memory',
+      JWT_SECRET: expect.any(String),
+      JWT_EXPIRES_IN: '7d',
+      BCRYPT_ROUNDS: 12,
     });
+  });
+
+  it('génère un secret JWT aléatoire hors production quand il est absent', () => {
+    const first = parseEnv({}).JWT_SECRET;
+    const second = parseEnv({}).JWT_SECRET;
+
+    expect(first.length).toBeGreaterThanOrEqual(32);
+    expect(first).not.toBe(second);
   });
 
   it('convertit le port en nombre', () => {
@@ -44,8 +57,22 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ STORAGE_DRIVER: 'ftp' })).toThrow(/STORAGE_DRIVER/);
   });
 
-  it('exige MONGODB_URI et CORS_ORIGIN en production', () => {
-    expect(() => parseEnv({ NODE_ENV: 'production' })).toThrow(/MONGODB_URI[\s\S]*CORS_ORIGIN/);
+  it('refuse un secret JWT trop court', () => {
+    expect(() => parseEnv({ JWT_SECRET: 'court' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('refuse une durée de session mal écrite', () => {
+    expect(() => parseEnv({ JWT_EXPIRES_IN: 'une semaine' })).toThrow(/JWT_EXPIRES_IN/);
+  });
+
+  it('refuse un coût bcrypt hors limites', () => {
+    expect(() => parseEnv({ BCRYPT_ROUNDS: '30' })).toThrow(/BCRYPT_ROUNDS/);
+  });
+
+  it('exige MONGODB_URI, CORS_ORIGIN et JWT_SECRET en production', () => {
+    expect(() => parseEnv({ NODE_ENV: 'production' })).toThrow(
+      /MONGODB_URI[\s\S]*CORS_ORIGIN[\s\S]*JWT_SECRET/,
+    );
   });
 
   it('accepte une configuration de production complète', () => {
@@ -53,8 +80,10 @@ describe('parseEnv', () => {
       NODE_ENV: 'production',
       MONGODB_URI: FAKE_ATLAS_URI,
       CORS_ORIGIN: 'https://studyshare.onrender.com',
+      JWT_SECRET: TEST_JWT_SECRET,
     });
 
     expect(env.CORS_ORIGIN).toBe('https://studyshare.onrender.com');
+    expect(env.JWT_SECRET).toBe(TEST_JWT_SECRET);
   });
 });
