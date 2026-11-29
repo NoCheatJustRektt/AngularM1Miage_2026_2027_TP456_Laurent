@@ -1,11 +1,53 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
-import { BIO_MAX_LENGTH } from '@studyshare/shared';
+import { BIO_MAX_LENGTH, USER_QUOTA_BYTES } from '@studyshare/shared';
 
 import { createApp } from '../../app.js';
-import { authHeader, createUser } from '../../tests/factories.js';
+import { authHeader, createSheet, createUser } from '../../tests/factories.js';
+import { PDF_BYTES } from '../../tests/fixtures.js';
 import { UserModel } from './user.model.js';
+import { releaseStorage, reserveStorage } from './user.service.js';
+
+describe('GET /api/users/me/quota', () => {
+  it("renvoie l'espace utilisé par mes fichiers et la limite", async () => {
+    const { user, token } = await createUser();
+    await createSheet(user, { fileCount: 2 });
+
+    const response = await request(createApp()).get('/api/users/me/quota').set(authHeader(token));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ used: 2 * PDF_BYTES.length, limit: USER_QUOTA_BYTES });
+  });
+
+  it('exige une connexion', async () => {
+    expect((await request(createApp()).get('/api/users/me/quota')).status).toBe(401);
+  });
+});
+
+describe('réservation du quota', () => {
+  it('refuse deux réservations simultanées qui dépasseraient le quota', async () => {
+    const { user } = await createUser();
+    const half = USER_QUOTA_BYTES / 2 + 1;
+
+    const results = await Promise.allSettled([
+      reserveStorage(user.id, half),
+      reserveStorage(user.id, half),
+    ]);
+
+    expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+    expect((await UserModel.findById(user.id))?.storageUsed).toBe(half);
+  });
+
+  it('ne descend jamais sous zéro en libérant de l’espace', async () => {
+    const { user } = await createUser();
+    await reserveStorage(user.id, 100);
+
+    await releaseStorage(user.id, 500);
+
+    expect((await UserModel.findById(user.id))?.storageUsed).toBe(0);
+  });
+});
 
 describe('PATCH /api/users/me', () => {
   it('met à jour la filière, le niveau et la présentation', async () => {

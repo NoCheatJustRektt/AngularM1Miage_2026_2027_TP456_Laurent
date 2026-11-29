@@ -7,7 +7,11 @@ import { errorHandler } from './core/middlewares/error-handler.middleware.js';
 import { notFound } from './core/middlewares/not-found.middleware.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { sheetsRouter } from './modules/sheets/sheet.routes.js';
 import { usersRouter } from './modules/users/user.routes.js';
+import { getStorage } from './storage/index.js';
+import { createMemoryDownloadRouter } from './storage/memory-download.routes.js';
+import { MEMORY_DOWNLOAD_PATH, MemoryStorage } from './storage/memory.storage.js';
 
 /** Crée l'application Express sans la démarrer (utilisée telle quelle par les tests). */
 export function createApp(): Express {
@@ -26,6 +30,13 @@ export function createApp(): Express {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', createAuthRouter());
   app.use('/api/users', usersRouter);
+  app.use('/api/sheets', sheetsRouter);
+
+  // Stockage en mémoire (développement, tests) : l'API sert elle-même les liens signés.
+  const storage = getStorage();
+  if (storage instanceof MemoryStorage) {
+    app.use(MEMORY_DOWNLOAD_PATH, createMemoryDownloadRouter(storage));
+  }
 
   app.use(notFound);
   app.use(errorHandler);

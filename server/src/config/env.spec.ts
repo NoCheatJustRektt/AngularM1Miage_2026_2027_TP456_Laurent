@@ -17,6 +17,7 @@ describe('parseEnv', () => {
       PORT: 3000,
       CORS_ORIGIN: 'http://localhost:4200',
       STORAGE_DRIVER: 'memory',
+      SUPABASE_BUCKET: 'studyshare-files',
       JWT_SECRET: expect.any(String),
       JWT_EXPIRES_IN: '7d',
       BCRYPT_ROUNDS: 12,
@@ -69,9 +70,15 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ BCRYPT_ROUNDS: '30' })).toThrow(/BCRYPT_ROUNDS/);
   });
 
-  it('exige MONGODB_URI, CORS_ORIGIN et JWT_SECRET en production', () => {
+  it('exige MONGODB_URI, CORS_ORIGIN, JWT_SECRET et le stockage Supabase en production', () => {
     expect(() => parseEnv({ NODE_ENV: 'production' })).toThrow(
-      /MONGODB_URI[\s\S]*CORS_ORIGIN[\s\S]*JWT_SECRET/,
+      /MONGODB_URI[\s\S]*CORS_ORIGIN[\s\S]*JWT_SECRET[\s\S]*STORAGE_DRIVER/,
+    );
+  });
+
+  it("exige l'adresse et la clé Supabase avec STORAGE_DRIVER=supabase", () => {
+    expect(() => parseEnv({ STORAGE_DRIVER: 'supabase' })).toThrow(
+      /SUPABASE_URL[\s\S]*SUPABASE_SERVICE_ROLE_KEY/,
     );
   });
 
@@ -81,9 +88,13 @@ describe('parseEnv', () => {
       MONGODB_URI: FAKE_ATLAS_URI,
       CORS_ORIGIN: 'https://studyshare.onrender.com',
       JWT_SECRET: TEST_JWT_SECRET,
+      STORAGE_DRIVER: 'supabase',
+      SUPABASE_URL: 'https://projet.example.net',
+      SUPABASE_SERVICE_ROLE_KEY: 'cle-de-test',
     });
 
     expect(env.CORS_ORIGIN).toBe('https://studyshare.onrender.com');
     expect(env.JWT_SECRET).toBe(TEST_JWT_SECRET);
+    expect(env.SUPABASE_BUCKET).toBe('studyshare-files');
   });
 });

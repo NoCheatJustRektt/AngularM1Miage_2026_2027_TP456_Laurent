@@ -12,3 +12,7 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
   const user = await userService.updateProfile(currentUser.id, changes);
   res.json(toUser(user));
 }
+
+export function getMyQuota(req: Request, res: Response): void {
+  res.json(userService.getQuota(getAuthenticatedUser(req)));
+}

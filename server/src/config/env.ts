@@ -16,7 +16,11 @@ const envSchema = z
       .regex(/^mongodb(\+srv)?:\/\//, 'Doit commencer par mongodb:// ou mongodb+srv://')
       .optional(),
     CORS_ORIGIN: z.url().optional(),
-    STORAGE_DRIVER: z.enum(['memory']).default('memory'),
+    STORAGE_DRIVER: z.enum(['memory', 'supabase']).default('memory'),
+    SUPABASE_URL: z.url().optional(),
+    // Clé « service_role » : tous les droits sur le stockage, uniquement côté serveur.
+    SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+    SUPABASE_BUCKET: z.string().min(1).default('studyshare-files'),
     JWT_SECRET: z
       .string()
       .min(JWT_SECRET_MIN_LENGTH, `Au moins ${JWT_SECRET_MIN_LENGTH} caractères`)
@@ -29,6 +33,17 @@ const envSchema = z
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
   })
   .superRefine((values, context) => {
+    if (values.STORAGE_DRIVER === 'supabase') {
+      for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const) {
+        if (!values[key]) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'Obligatoire avec STORAGE_DRIVER=supabase',
+          });
+        }
+      }
+    }
     if (values.NODE_ENV !== 'production') {
       return;
     }
@@ -36,6 +51,14 @@ const envSchema = z
       if (!values[key]) {
         context.addIssue({ code: 'custom', path: [key], message: 'Obligatoire en production' });
       }
+    }
+    // En mémoire, les fichiers seraient perdus à chaque redémarrage du serveur.
+    if (values.STORAGE_DRIVER !== 'supabase') {
+      context.addIssue({
+        code: 'custom',
+        path: ['STORAGE_DRIVER'],
+        message: 'Doit valoir supabase en production',
+      });
     }
   })
   .transform((values) => ({
