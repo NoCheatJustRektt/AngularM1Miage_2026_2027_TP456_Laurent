@@ -44,7 +44,8 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │
 ├── .github/                                    ✅
 │   └── workflows/
-│       └── ci.yml                              ✅ lint + tests + build à chaque push (appel planifié de /api/health?deep=1 : 🔲 étape 8)
+│       ├── ci.yml                              ✅ lint + tests + build à chaque push
+│       └── keep-alive.yml                      ✅ étape 8 — appel de /api/health?deep=1 le lundi et le jeudi (variable du dépôt API_URL)
 │
 ├── docs/                                       ✅ documentation du projet
 │   ├── PRESENTATION.md                         ✅ ce qu'est StudyShare
@@ -354,7 +355,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 ├── tsconfig.base.json                          ✅ options TypeScript communes à shared et server (strict, NodeNext)
 ├── package.json                                ✅ workspaces shared, server, client ; scripts globaux
 ├── package-lock.json                           ✅ versions exactes des dépendances
-├── render.yaml                                 🔲 étape 8 — déclaration des services Render
+├── render.yaml                                 ✅ étape 8 — Blueprint Render : API (Web Service) et site Angular (Static Site)
 ├── CLAUDE.md                                   ✅ règles de l'assistant IA
 ├── README.md                                   ✅ présentation et installation
 └── REPORT.md                                   ✅ rapport du projet (exigé par le sujet)
@@ -471,7 +472,7 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 
 | Élément | Service Render | Détail |
 |---|---|---|
-| Angular | **Static Site** | Commande : `npm ci && npm run build -w client` ; dossier publié : `client/dist/client/browser` ; réécriture `/*` → `/index.html` |
-| Express | **Web Service** (offre gratuite) | Commande : `npm ci && npm run build -w server` ; démarrage : `npm run start -w server` ; vérification de santé : `/api/health` |
+| Angular (`studyshare`) | **Static Site** | Commande : `npm ci && npm run build -w shared && npm run build -w client` ; dossier publié : `client/dist/client/browser` ; réécriture `/*` → `/index.html` ; en-têtes de sécurité |
+| Express (`studyshare-api`) | **Web Service** (offre gratuite, Francfort) | Commande : `npm ci --include=dev && npm run build -w shared && npm run build -w server` ; démarrage : `npm run start -w server` ; vérification de santé : `/api/health` |
 
-Les services sont décrits dans `render.yaml`. Guide complet : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+Les deux services suivent la branche `main` et ne se redéploient que si l'intégration continue a réussi (`autoDeployTrigger: checksPass`). Ils sont décrits dans `render.yaml` (ADR-032). Guide complet : [DEPLOIEMENT.md](DEPLOIEMENT.md).
