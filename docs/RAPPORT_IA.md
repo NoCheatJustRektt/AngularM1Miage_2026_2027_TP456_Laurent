@@ -568,3 +568,34 @@ Enchaîne avec l'étape 3
 **Tests :** 22 tests serveur et 28 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 202/202 (lignes 94,1 %), client 188/188 (lignes 89,2 %) ; `npm run build` OK (bundle initial 489,5 Ko).
 
 **Points en suspens :** validation de la fusion de `feature/03-discovery` dans `develop` ; processus de développement restés actifs à arrêter par l'utilisateur.
+
+---
+
+## Prompt n°16 — 2026-11-30 01:47:43
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 3 par l'utilisateur, puis fusion de `feature/03-discovery` dans `develop`.
+
+**Étape :** 3 — Découverte (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/03-discovery` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°16
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 202 tests serveur et 188 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 4 (amis : recherche d'utilisateurs, invitations, liste d'amis, profils) à démarrer.
