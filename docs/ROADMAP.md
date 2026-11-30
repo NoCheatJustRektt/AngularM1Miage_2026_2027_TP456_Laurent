@@ -13,7 +13,7 @@
 | 0 | **Mise en place** | Workspaces, serveur, Angular, outillage, `/api/health` | ✅ |
 | 1 | **Authentification** | Inscription, connexion, JWT, profil, guards | ✅ |
 | 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | ✅ |
-| 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | 🔲 |
+| 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | ✅ |
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | 🔲 |
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | 🔲 |
 | 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | 🔲 |
@@ -80,12 +80,19 @@
 
 **Reporté :** `buildVisibleSheetsFilter` et la recherche (étape 3) ; accès aux fiches partagées (étape 5) ; signalement (étape 7) ; vignettes des images dans le détail (étape 8, si le temps le permet). Le bundle initial (489 Ko) approche la limite d'avertissement de 500 Ko : à surveiller.
 
-## 🔲 Étape 3 — Découverte
+## ✅ Étape 3 — Découverte (2026-11-30, branche `feature/03-discovery`)
 
-- [ ] `buildVisibleSheetsFilter` ; index texte
-- [ ] `GET /api/sheets/recent`, `GET /api/sheets/search` (mots-clés, filtres, tri, pagination)
-- [ ] Angular : page Recherche (filtres dans l'adresse), page d'accueil (section « Récemment ajoutées »)
-- [ ] Tests : une fiche privée, un brouillon ou une fiche signalée n'apparaissent jamais ; filtres ; tri ; pagination
+- [x] `buildVisibleSheetsFilter` (prêt pour les partages de l'étape 5) ; index texte en français
+- [x] `GET /api/sheets/recent`, `GET /api/sheets/search` (mots-clés, matière, niveau, type de fichier, tri, pagination) (ADR-025)
+- [x] Angular : page Recherche (recherche décrite par l'adresse, filtres, tri, pagination), section « Récemment ajoutées » sur l'accueil, recherche rapide dans la barre du haut, entrée « Recherche » du menu
+- [x] Tests : une fiche privée, un brouillon, une fiche archivée ou signalée n'apparaissent jamais ; mots-clés ; filtres ; tri ; pagination ; adresse modifiée à la main
+- [x] Vérification dans le navigateur (ordinateur et téléphone)
+
+**Résultat :** un utilisateur connecté voit les dernières fiches publiques sur l'accueil et retrouve une fiche par mots-clés, matière, niveau ou type de fichier ; la recherche se recharge et se partage par son adresse. `npm test` (390 tests), `npm run lint` et `npm run build` passent.
+
+**Corrigé en passant :** barre du haut trop large sur téléphone ; cache du serveur de développement qui gardait une ancienne version de `shared` (ADR-018).
+
+**Reporté :** affichage des résultats en liste (les cartes suffisent) ; pipe « il y a 3 heures » abandonné (les dates restent au format jj/mm/aaaa).
 
 ## 🔲 Étape 4 — Amis
 

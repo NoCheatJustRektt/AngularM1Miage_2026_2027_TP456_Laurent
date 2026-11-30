@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 3 | server (18 fichiers) | 202 | 202 | 0 | 94,1 % | Fiches récentes, recherche plein texte, règle d'accès des listes |
+| 2026-11-30 | 3 | client (41 fichiers) | 188 | 188 | 0 | 89,2 % (fonctions 75,9 %) | Page Recherche, accueil, recherche rapide |
 | 2026-11-30 | 2 | server (17 fichiers) | 180 | 180 | 0 | 93,7 % | Fiches, envoi de fichiers, stockage, quota, états, règle d'accès |
 | 2026-11-30 | 2 | client (35 fichiers) | 160 | 160 | 0 | 90,8 % (fonctions 74,7 %) | Store et pages des fiches, composants partagés, pipes |
 | 2026-11-29 | 1 | server (11 fichiers) | 87 | 87 | 0 | 93,4 % (instructions 92,0 %) | Authentification, profil, middlewares |
@@ -107,6 +109,22 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 3
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/modules/sheets/sheet-search.service.spec.ts` | **Fiches récentes** : publiques publiées seulement, plus récentes d'abord, limite, auteur supprimé ignoré. **Recherche** : seules mes fiches publiées et les fiches publiques publiées des autres apparaissent (jamais un brouillon, une fiche privée d'un autre, archivée ou signalée, même pour un modérateur, même avec des mots-clés) ; mots-clés dans le titre, les mots-clés et la description, avec les variantes (« jointure » → « Jointures ») ; le titre compte plus que la description ; aucun résultat ; filtres matière, niveau et type de fichier ; tri par date sans mots-clés, par téléchargements ; pagination et total |
+| `server/src/modules/sheets/sheet.routes.spec.ts` (nouveaux cas) | `GET /recent` : résumés sans chemin de stockage, limite hors bornes (400), connexion exigée ; `GET /search` : page de résultats, paramètres vides ignorés, tri inconnu ou mots-clés trop longs (400), connexion exigée |
+| `server/src/modules/sheets/sheet.policy.spec.ts` (nouveaux cas) | Forme du filtre `buildVisibleSheetsFilter`, branche des fiches partagées ajoutée seulement s'il y en a |
+| `client/src/app/features/search/data/search-params.spec.ts` | Lecture de l'adresse (mots-clés, filtres, tri, page), valeurs inconnues ignorées, mots-clés coupés à 100 caractères ; écriture des seuls paramètres utiles ; relecture identique |
+| `client/src/app/features/search/data/search.api.spec.ts` / `search.store.spec.ts` | Paramètres envoyés ; résultats et total, chargement, message d'erreur, réponse d'une recherche remplacée ignorée |
+| `client/src/app/features/search/components/search-filters/search-filters.component.spec.ts` | Valeurs affichées, tri par défaut selon les mots-clés, filtre émis (ou retiré), bouton « Effacer les filtres » |
+| `client/src/app/features/search/pages/search/search.page.spec.ts` | Recherche lancée depuis l'adresse, relancée quand l'adresse change ; mots-clés et filtres écrits dans l'adresse (retour à la page 1) ; résultats, nombre, pagination ; « aucun résultat » et « aucune fiche publiée » ; erreur |
+| `client/src/app/features/home/data/home.api.spec.ts` / `pages/home/home.page.spec.ts` (nouveaux cas) | Les 12 dernières fiches ; cartes et lien « Voir tout » ; invitation quand il n'y a rien ; erreur de chargement |
+| `client/src/app/core/layout/shell/shell.component.spec.ts`, `app.routes.spec.ts` (nouveaux cas) | Entrée « Recherche » du menu ; recherche rapide qui ouvre la page Recherche puis se vide ; loupe sur téléphone ; `/search?q=sql` réservé aux utilisateurs connectés, adresse conservée |
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** avec deux comptes de test et sept fiches (dont une privée et un brouillon d'un autre compte) : accueil avec les quatre fiches publiques, recherche rapide « jointure » (titre et description trouvés, tri par pertinence), filtre matière ajouté à l'adresse, « Effacer les filtres », effacement des mots-clés (tri par date), adresse rechargée avec `fileType=image`, adresse invalide (`sort=title&page=abc`) sans erreur, « Aucune fiche ne correspond », affichage sur téléphone. Un défilement horizontal de 32 px sur téléphone a été repéré puis corrigé.
 
 ### Détail de l'étape 2
 

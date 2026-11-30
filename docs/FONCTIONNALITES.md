@@ -12,7 +12,7 @@
 | [Connexion](#connexion) | `/login` | Visiteur | ✅ |
 | [Structure commune](#structure-commune-à-toutes-les-pages) | — | Connecté | 🔄 barre du haut, menu du compte, menu latéral (Accueil seul) |
 | [Accueil](#accueil) | `/` | Connecté | 🔄 salutation et état du serveur |
-| [Recherche](#recherche) | `/search` | Connecté | 🔲 |
+| [Recherche](#recherche) | `/search` | Connecté | ✅ |
 | [Mes fiches](#mes-fiches) | `/my-sheets` | Connecté | ✅ |
 | [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | ✅ |
 | [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | ✅ propriétaire et fiches publiques · 🔲 fiches partagées (étape 5) |
@@ -66,7 +66,7 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
-> **Disponible aujourd'hui (étape 2) :** la barre du haut avec le logo, le bouton **+ Nouvelle fiche** (sur téléphone, seule l'icône reste visible) et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** ; le menu latéral avec **Accueil** et **Mes fiches** ; les messages temporaires (erreurs du serveur, profil enregistré, fiche publiée…). La recherche rapide et les autres entrées du menu arrivent avec leurs étapes.
+> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche** et **Mes fiches** ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
@@ -74,7 +74,7 @@ Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, a
 
 **Objectif :** voir d'un coup d'œil ce qui est nouveau pour moi.
 
-> **Disponible aujourd'hui (étape 1) :** « Bonjour *mon nom*, bienvenue sur StudyShare » et une carte **« État du serveur »**. Elle affiche « Connexion au serveur… » pendant la vérification, puis « Le serveur répond. » ou « Le serveur ne répond pas. » avec un bouton **Réessayer**. La page est réservée aux utilisateurs connectés. Sur téléphone, le menu se replie derrière le bouton ☰.
+> **Disponible aujourd'hui (étape 3) :** « Bonjour *mon nom*, bienvenue sur StudyShare », la section **Récemment ajoutées** (les 12 dernières fiches publiques, en cartes, avec **Voir tout** qui ouvre la recherche triée par date ; si aucune fiche publique n'existe, un bouton invite à partager la première) et une carte **« État du serveur »** (« Le serveur répond. » ou « Le serveur ne répond pas. » avec **Réessayer**). « Partagées avec moi » arrive à l'étape 5, l'activité des amis à l'étape 6.
 
 **Ce que je verrai, en trois sections :**
 1. **Récemment ajoutées** : les dernières fiches publiques publiées sur la plateforme.
@@ -98,6 +98,8 @@ Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, a
 4. Les résultats sont paginés (20 par page). L'adresse de la page garde ma recherche : je peux la recharger ou la partager.
 
 **Ce que la recherche montre :** les fiches publiées **publiques**, les fiches publiées **partagées avec moi**, et mes propres fiches publiées. Elle ne montre jamais les brouillons des autres, les fiches privées non partagées, ni les fiches signalées.
+
+> **Disponible aujourd'hui (étape 3) :** tout ce qui précède, sauf les fiches partagées (étape 5) et l'affichage en liste : les résultats sont toujours en cartes. Les mots-clés trouvent les mots entiers et leurs variantes (« jointure » trouve « jointures »), pas les débuts de mots. Le tri **Pertinence** n'est proposé qu'avec des mots-clés ; sans mots-clés, les fiches les plus récentes viennent d'abord. Un bouton **Effacer les filtres** apparaît dès qu'un filtre est choisi. Sur téléphone, les filtres passent au-dessus des résultats. Si rien ne correspond : « Aucune fiche ne correspond à votre recherche. »
 
 ## Mes fiches
 
