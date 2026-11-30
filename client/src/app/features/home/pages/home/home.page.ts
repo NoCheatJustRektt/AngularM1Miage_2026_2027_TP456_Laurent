@@ -13,6 +13,7 @@ import { AuthStore } from '../../../../core/auth/auth.store';
 import { HealthApi } from '../../../../core/health/health.api';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { SheetCardComponent } from '../../../../shared/ui/sheet-card/sheet-card.component';
+import { ActivityFeedComponent } from '../../../activity/components/activity-feed/activity-feed.component';
 import { HomeApi } from '../../data/home.api';
 
 type ApiStatus = 'checking' | 'online' | 'offline';
@@ -26,12 +27,13 @@ type RecentSheets =
   { state: 'loading' } | { state: 'loaded'; sheets: SheetSummary[] } | { state: 'error' };
 
 /**
- * Page d'accueil : les fiches récemment ajoutées, celles partagées avec moi
- * (activité des amis à l'étape 6) et l'état du serveur.
+ * Page d'accueil : les fiches récemment ajoutées, celles partagées avec moi, l'activité
+ * de mes amis et l'état du serveur.
  */
 @Component({
   selector: 'app-home-page',
   imports: [
+    ActivityFeedComponent,
     EmptyStateComponent,
     MatButtonModule,
     MatCardModule,
