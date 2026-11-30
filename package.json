@@ -19,7 +19,8 @@
     "test": "npm run build:shared && npm test -w server && npm test -w client",
     "test:coverage": "npm run build:shared && npm run test:coverage -w server && npm run test:coverage -w client",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "make-moderator": "npm run make-moderator -w server --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

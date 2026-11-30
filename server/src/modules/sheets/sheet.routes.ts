@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { requireAuth } from '../../core/middlewares/auth.middleware.js';
 import { uploadFiles } from '../../core/middlewares/upload.middleware.js';
 import { validate } from '../../core/middlewares/validate.middleware.js';
+import { reportsRouter } from '../moderation/moderation.routes.js';
 import { sharesRouter } from '../shares/share.routes.js';
 import * as sheetController from './sheet.controller.js';
 import {
@@ -80,3 +81,6 @@ sheetsRouter.get(
 
 // Partages d'une fiche (propriétaire) : /api/sheets/:sheetId/shares.
 sheetsRouter.use('/:sheetId/shares', sharesRouter);
+
+// Signalement d'une fiche : /api/sheets/:sheetId/reports.
+sheetsRouter.use('/:sheetId/reports', reportsRouter);

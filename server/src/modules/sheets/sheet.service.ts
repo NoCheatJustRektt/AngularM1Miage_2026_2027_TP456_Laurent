@@ -113,7 +113,10 @@ async function toSheetResponse(sheet: SheetDocument, currentUser: UserDocument):
 }
 
 /** La fiche, si l'utilisateur a le droit de la voir ; sinon 404, sans révéler qu'elle existe. */
-async function findVisibleSheet(user: UserDocument, sheetId: string): Promise<SheetDocument> {
+export async function findVisibleSheet(
+  user: UserDocument,
+  sheetId: string,
+): Promise<SheetDocument> {
   const sheet = await SheetModel.findById(sheetId);
   if (!sheet) {
     throw sheetNotFound();
