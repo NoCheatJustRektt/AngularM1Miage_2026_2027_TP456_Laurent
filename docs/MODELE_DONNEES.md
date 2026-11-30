@@ -30,7 +30,7 @@ erDiagram
 | `groups` | Groupes de révision | ✅ |
 | `shares` | Partages d'une fiche avec un ami ou un groupe | ✅ |
 | `reports` | Signalements | 🔲 |
-| `activities` | Événements du fil d'activité | 🔲 |
+| `activities` | Événements du fil d'activité | ✅ |
 | `favorites` | Fiches mises en favori (bonus) | 🔲 |
 
 Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` et `updatedAt` (option `timestamps` de Mongoose). Dans l'API, `_id` est renvoyé sous le nom `id`.
@@ -169,9 +169,16 @@ Un partage arrêté n'est **pas supprimé** : `revokedAt` est renseigné, ce qui
 | `friendship.accepted` | `actor` et `targetUser` sont devenus amis | `targetUser` |
 | `group.member_added` | `actor` a ajouté `targetUser` au groupe `group` | `targetUser`, `group` |
 
-**Index :** `{ actor: 1, createdAt: -1 }`, et un index TTL qui supprime les activités de plus de 90 jours.
+**Index :** `{ actor: 1, createdAt: -1 }`, et un index TTL qui supprime les activités de plus de 90 jours (`ACTIVITY_RETENTION_DAYS`).
 
-Le fil n'affiche une activité `sheet.published` que si la fiche est **visible** par le lecteur (règle d'accès ci-dessous).
+Les champs qui ne servent pas à un type valent `null`.
+
+**Ce que le fil montre** (`activity.service.ts`), parmi les activités des 90 derniers jours :
+- `sheet.published` d'un ami, seulement si la fiche m'est **visible** aujourd'hui (règle d'accès ci-dessous, partages compris) ;
+- `friendship.accepted` dont l'un des deux est mon ami (pas celle que j'ai moi-même acceptée) ;
+- `group.member_added` par un ami, seulement si **je fais partie du groupe** (la composition des autres groupes reste privée).
+
+**Tenue à jour** (écouteurs du bus d'événements) : une seule activité `sheet.published` par fiche (une republication remplace la précédente) ; supprimer une fiche supprime ses activités ; retirer un ami supprime l'activité « sont maintenant amis » ; supprimer un groupe supprime ses activités.
 
 ## `favorites` (bonus)
 

@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 6 | server (25 fichiers) | 288 | 288 | 0 | 96,4 % | Bus d'événements, fil d'activité |
+| 2026-11-30 | 6 | client (57 fichiers) | 264 | 264 | 0 | 78,4 % (fonctions 75,4 %) | Fil d'activité sur l'accueil |
 | 2026-11-30 | — (compte de démonstration) | server (23 fichiers) | 274 | 274 | 0 | 96,2 % | `demo-account.spec.ts` : création, connexion, pas de doublon, mot de passe haché |
 | 2026-11-30 | — (compte de démonstration) | client (55 fichiers) | 256 | 256 | 0 | 79,3 % | Inchangé |
 | 2026-11-30 | 5 | server (22 fichiers) | 271 | 271 | 0 | 96,2 % | Groupes, partages, règle d'accès avec partages, cascades, « partagées avec moi » |
@@ -115,6 +117,18 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 6
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/core/events.spec.ts` (3) | Écouteurs attendus dans l'ordre ; l'échec d'un écouteur ne fait pas échouer `emit` et n'empêche pas les suivants ; désabonnement |
+| `server/src/modules/activity/activity.routes.spec.ts` (11) | Activités créées par les **vraies routes** : fiche publique d'un ami (pas celle d'un inconnu), fiche privée cachée puis visible une fois partagée, cachée de nouveau après l'arrêt du partage ; une seule activité après une republication, aucune pendant l'archivage ; suppression de la fiche ; nouvelle amitié d'un ami, oubliée s'ils ne sont plus amis ; amitié par invitation croisée ; ajout à un groupe visible seulement pour ses membres, retiré à la suppression du groupe ; pas mes propres activités ; plus de 90 jours exclues, tri du plus récent au plus ancien ; pagination ; connexion exigée |
+| `client/src/app/features/activity/data/activity.store.spec.ts` | Première page puis suivante mises bout à bout, « Voir plus » tant qu'il en reste, message d'erreur |
+| `client/src/app/features/activity/components/activity-feed/activity-feed.component.spec.ts` | Phrase en français pour chaque type, « vous » quand l'activité me concerne, liens vers les profils, la fiche et le groupe, date, « Voir plus », fil vide |
+| `client/src/app/features/home/pages/home/home.page.spec.ts` (nouveau cas) | Section « Activité de mes amis » |
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** compte de démonstration et deux comptes de test ; fil de l'accueil avec la fiche publique publiée par une amie (sa fiche privée absente), la nouvelle amitié entre cette amie et un tiers, les deux ajouts au groupe commun (« vous a ajouté » pour moi) ; affichage sur téléphone sans défilement horizontal.
 
 ### Compte de démonstration (2026-11-30)
 

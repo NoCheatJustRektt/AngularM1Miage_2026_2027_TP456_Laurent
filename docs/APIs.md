@@ -53,7 +53,7 @@
 | `Share` | `id`, `targetType`, `target` (`PublicUser` ou `{ id, name }` du groupe), `createdAt` |
 | `SharedSheet` | `SheetSummary` avec `sharedBy` (`PublicUser`), `sharedVia` (`"direct"` ou `{ id, name }` du groupe) et `sharedAt` |
 | `Group` | `id`, `name`, `description`, `owner` (`PublicUser`), `members` (`PublicUser[]`), `createdAt` |
-| `Activity` | `id`, `type`, `actor` (`PublicUser`), `sheet` (`SheetSummary`), `targetUser`, `group`, `createdAt` |
+| `Activity` | `id`, `type`, `actor` (`PublicUser`), `sheet` (`SheetSummary` ou `null`), `targetUser` (`PublicUser` ou `null`), `group` (`{ id, name }` ou `null`), `createdAt` |
 
 ---
 
@@ -210,7 +210,7 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 ### `DELETE /api/sheets/:sheetId`
 
 - **Conditions :** propriétaire.
-- **Effets :** supprime la fiche, ses fichiers dans le stockage, ses partages, et libère le quota. Les signalements, activités et favoris liés seront supprimés aussi quand ils existeront (étapes 6 à 8).
+- **Effets :** supprime la fiche, ses fichiers dans le stockage, ses partages et ses activités, et libère le quota. Les signalements et favoris liés seront supprimés aussi quand ils existeront (étapes 7 et 8).
 - **204** (pas de contenu)
 - **Erreurs :** `404 SHEET_NOT_FOUND`, `403 FORBIDDEN`
 
@@ -218,7 +218,7 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 
 - **Corps :** `{ "status": "published" }`
 - **Conditions :** propriétaire ; transition autorisée par `sheet.state.ts` (`draft → published`, `published → draft`, `published → archived`, `archived → published` si pas archivée par un modérateur).
-- **Effets :** une publication renseigne `publishedAt`.
+- **Effets :** une publication renseigne `publishedAt` et crée (ou remplace) l'activité `sheet.published`.
 - **200** `Sheet`
 - **Erreurs :** `400 VALIDATION_ERROR` (état inconnu), `403 FORBIDDEN`, `404 SHEET_NOT_FOUND`, `409 INVALID_TRANSITION`, `409 ARCHIVED_BY_MODERATOR`
 
@@ -344,7 +344,7 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 
 - **Corps :** `{ "action": "accept" }` ou `{ "action": "decline" }`
 - **Conditions :** je suis le destinataire ; invitation en attente.
-- **Effets :** `accept` créera l'activité `friendship.accepted` (étape 6).
+- **Effets :** `accept` crée l'activité `friendship.accepted`.
 - **200** `{ "id", "status" }`
 - **Erreurs :** `400 VALIDATION_ERROR` (action inconnue), `404 REQUEST_NOT_FOUND` (inconnue, déjà traitée, ou je n'en suis pas le destinataire)
 
@@ -400,7 +400,7 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 
 - **Corps :** `{ "userId": "…" }`
 - **Conditions :** je suis le créateur ; l'utilisateur est mon ami ; pas déjà membre ; 50 membres au maximum.
-- **Effets :** créera l'activité `group.member_added` (étape 6).
+- **Effets :** crée l'activité `group.member_added`.
 - **201** `Group`
 - **Erreurs :** `400 NOT_A_FRIEND`, `403 FORBIDDEN` (pas le créateur), `409 ALREADY_MEMBER`, `409 GROUP_FULL`
 
@@ -422,12 +422,14 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | GET | `/api/activity/feed` | Connecté | 6 |
+| ✅ | GET | `/api/activity/feed` | Connecté | 6 |
 
 ### `GET /api/activity/feed?page=1`
 
-- **Conditions :** activités de mes amis, des 90 derniers jours, plus récentes d'abord. Une activité `sheet.published` n'apparaît que si la fiche m'est visible.
+- **Conditions :** activités de mes amis, des 90 derniers jours, plus récentes d'abord. Une activité `sheet.published` n'apparaît que si la fiche m'est visible (règle d'accès, partages compris). Une activité `friendship.accepted` apparaît si l'un des deux est mon ami. Une activité `group.member_added` n'apparaît que si je fais partie du groupe. Mes propres activités n'y sont pas. Pagination `page` et `limit` (défaut 20).
+- **Origine :** les activités sont enregistrées par le bus d'événements lors d'une publication (`PATCH /api/sheets/:sheetId/status`), d'une amitié acceptée (réponse à une invitation, ou invitation croisée) et d'un ajout à un groupe.
 - **200** `Paginated<Activity>`
+- **Erreurs :** `400 VALIDATION_ERROR` (pagination invalide), `401 UNAUTHENTICATED`
 
 ---
 

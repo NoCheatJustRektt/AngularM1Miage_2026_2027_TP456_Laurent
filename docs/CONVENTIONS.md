@@ -116,6 +116,7 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Texte tapé dans une expression régulière :** toujours échappé avant (`$regex`).
 - **Agrégations MongoDB :** `sanitizeFilter` ne s'y applique pas ; les identifiants y sont convertis en `ObjectId` à la main, et aucune valeur venue de la requête n'y entre telle quelle.
 - **Cascades :** les effets sur les partages (arrêt, suppression) passent par `shares/share-access.ts`, qui n'importe aucun service.
+- **Événements :** un service annonce ce qui s'est passé avec `await emit('nom', données)` (`core/events.ts`), **après** l'enregistrement de l'action ; il n'appelle jamais le module d'activité directement. Chaque événement est déclaré et typé dans `AppEvents`. Un écouteur ne doit jamais faire échouer l'action : `emit` journalise ses erreurs.
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).
