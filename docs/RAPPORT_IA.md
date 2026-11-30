@@ -1162,3 +1162,32 @@ Vu que je n'ai pas merge dans main, Render pourra pas créer les deux services n
 **Tests :** aucun.
 
 **Points en suspens :** accord de l'utilisateur pour préparer `render.yaml` et le code de déploiement.
+
+---
+
+## Prompt n°35 — 2026-11-30 19:42:59
+
+### Prompt
+
+````text
+Pas maintenant
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'utilisateur reporte la préparation du code de déploiement. Aucune modification du projet en dehors de ce journal.
+
+**Étape :** 8 — Déploiement et finitions (en attente).
+
+**Actions réalisées :**
+- Prise en compte de la réponse : `render.yaml` et les réglages de déploiement ne sont pas préparés pour l'instant.
+- La branche `feature/08-deployment` reste ouverte (elle ne contient que les comptes rendus du journal).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°35
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur (préparation de `render.yaml`, puis comptes MongoDB Atlas, Supabase et Render).
