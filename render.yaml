@@ -32,7 +32,7 @@ services:
         value: '12'
       # Adresse exacte du site Angular ci-dessous (à corriger si Render lui donne un autre nom).
       - key: CORS_ORIGIN
-        value: https://studyshare.onrender.com
+        value: https://studyshare-veld.onrender.com
       - key: STORAGE_DRIVER
         value: supabase
       - key: SUPABASE_URL

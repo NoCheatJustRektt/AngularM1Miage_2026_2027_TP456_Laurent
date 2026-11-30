@@ -82,7 +82,10 @@ Tout le travail se fait sur une branche créée depuis `develop`. Chaque fusion 
 
 ## Site en ligne
 
-_À venir._ Le déploiement est prêt (`render.yaml`, Blueprint Render) : il sera fait depuis `main`, en suivant [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
+- **Site :** https://studyshare-veld.onrender.com
+- **API :** https://studyshare-api-6vw7.onrender.com/api (santé : `/api/health`)
+
+Hébergement Render, offre gratuite : l'API se met en veille après environ 15 minutes sans requête, et la première visite peut attendre 30 à 60 secondes. Détails : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Documentation
 

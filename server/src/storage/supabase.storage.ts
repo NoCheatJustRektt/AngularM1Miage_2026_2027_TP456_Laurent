@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+import { logger } from '../core/logger.js';
 import type { StorageService } from './storage.js';
 
 /** La seule partie du client Supabase utilisée ici (remplaçable dans les tests). */
@@ -61,8 +62,14 @@ export class SupabaseStorage implements StorageService {
   async isHealthy(): Promise<boolean> {
     try {
       const { error } = await this.client.storage.getBucket(this.bucket);
-      return !error;
-    } catch {
+      if (error) {
+        // Le message de Supabase (bucket absent, clé refusée…) ne contient aucun secret.
+        logger.warn(`Stockage Supabase indisponible (bucket « ${this.bucket} ») :`, error.message);
+        return false;
+      }
+      return true;
+    } catch (error) {
+      logger.warn('Stockage Supabase injoignable :', (error as Error).message);
       return false;
     }
   }
