@@ -1,0 +1,13 @@
+.banner {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+  text-align: center;
+
+  p {
+    margin: 0;
+    padding: 8px 16px;
+  }
+}

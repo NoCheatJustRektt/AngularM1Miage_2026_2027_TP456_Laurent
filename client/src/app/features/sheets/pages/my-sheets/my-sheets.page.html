@@ -1,0 +1,66 @@
+<header class="header">
+  <h1>Mes fiches</h1>
+  <a mat-flat-button routerLink="/sheets/new">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Nouvelle fiche
+  </a>
+</header>
+
+@if (store.quota(); as quota) {
+  <section class="quota" aria-label="Espace de stockage">
+    <span>Espace utilisé : {{ quota.used | fileSize }} sur {{ quota.limit | fileSize }}</span>
+    <mat-progress-bar
+      mode="determinate"
+      [value]="quotaPercent()"
+      [attr.aria-label]="'Espace utilisé : ' + quotaPercent() + ' %'"
+    />
+  </section>
+}
+
+<mat-tab-group
+  [selectedIndex]="selectedTabIndex()"
+  (selectedIndexChange)="selectTab($event)"
+  mat-stretch-tabs="false"
+>
+  @for (tab of tabs; track tab.key) {
+    <mat-tab [label]="tab.label + ' (' + countFor(tab.key) + ')'" />
+  }
+</mat-tab-group>
+
+<section class="content" aria-live="polite">
+  @if (store.isLoadingMySheets()) {
+    <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement" />
+  } @else if (store.mySheetsError(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  } @else if (store.mySheets().length === 0) {
+    <app-empty-state icon="description" [message]="currentTab().emptyMessage">
+      @if (currentTab().key === 'drafts') {
+        <a mat-stroked-button routerLink="/sheets/new">Créer ma première fiche</a>
+      }
+    </app-empty-state>
+  } @else {
+    <ul class="grid">
+      @for (sheet of store.mySheets(); track sheet.id) {
+        <li>
+          <app-sheet-card [sheet]="sheet" [showStatus]="true">
+            <app-status-actions
+              [sheet]="sheet"
+              (statusChange)="changeStatus(sheet, $event)"
+              (deleteRequest)="delete(sheet)"
+            />
+          </app-sheet-card>
+        </li>
+      }
+    </ul>
+    @if (store.myTotal() > pageSize) {
+      <mat-paginator
+        [length]="store.myTotal()"
+        [pageSize]="pageSize"
+        [pageIndex]="store.myPage() - 1"
+        [hidePageSize]="true"
+        aria-label="Pages de mes fiches"
+        (page)="changePage($event)"
+      />
+    }
+  }
+</section>

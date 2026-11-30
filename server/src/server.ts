@@ -2,6 +2,12 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './core/db.js';
 import { logger } from './core/logger.js';
+import {
+  DEMO_ACCOUNT,
+  DEMO_MODERATOR,
+  ensureDemoAccount,
+  ensureDemoModerator,
+} from './dev/demo-account.js';
 
 async function resolveMongoUri(): Promise<string> {
   if (env.MONGODB_URI) {
@@ -18,6 +24,16 @@ async function resolveMongoUri(): Promise<string> {
 
 async function start(): Promise<void> {
   await connectDatabase(await resolveMongoUri());
+
+  // Base en mémoire (développement) : un compte de démonstration permet de se connecter tout de suite.
+  if (!env.MONGODB_URI) {
+    await ensureDemoAccount();
+    await ensureDemoModerator();
+    // Le mot de passe n'est jamais écrit dans les journaux : il est dans README.md.
+    logger.info(
+      `Comptes de démonstration : ${DEMO_ACCOUNT.email} et ${DEMO_MODERATOR.email} (modérateur) (mot de passe dans README.md, « Comptes de démonstration »).`,
+    );
+  }
 
   const server = createApp().listen(env.PORT, () => {
     logger.info(`API StudyShare démarrée sur http://localhost:${env.PORT}/api`);

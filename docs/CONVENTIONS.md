@@ -67,6 +67,9 @@ Shared : `.types`, `.constants`.
 
 - Collections au pluriel, en minuscules (nom par défaut de Mongoose) : `users`, `sheets`.
 - Modèles Mongoose : `UserModel`, `SheetModel` ; types des documents : `UserDocument`, `SheetDocument`.
+- `sanitizeFilter` est actif : un opérateur `$` écrit par le code dans un filtre s'enveloppe dans `mongoose.trusted({...})`, avec un commentaire qui dit pourquoi. Jamais autour d'une valeur venue de la requête.
+- Une mise à jour en pipeline (tableau d'étapes) passe l'option `{ updatePipeline: true }`.
+- Un sous-document s'identifie avec `_id.toString()`.
 
 ## 3. TypeScript
 
@@ -105,7 +108,15 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Les services ne connaissent pas `req` ni `res`.** Ils reçoivent des données typées et renvoient des données ou lèvent une erreur.
 - **Erreurs :** toujours `throw new AppError(status, 'CODE', 'Message en français')`. Jamais de `res.status(...)` dans un service. Le middleware d'erreurs fait la réponse.
 - **Validation :** toute entrée (`body`, `query`, `params`) passe par un schéma Zod dans `*.schemas.ts` et le middleware `validate`. Dans le controller, les valeurs validées se lisent avec `validated(schema, req.query)`, qui leur donne le bon type.
-- **Accès aux fiches :** toujours via `sheet.policy.ts`. Une requête de liste utilise `buildVisibleSheetsFilter`.
+- **Accès aux fiches :** toujours via `sheet.policy.ts`. Une fiche se lit avec `findVisibleSheet` (404) ou `findEditableSheet` (403) ; une requête de liste utilise `buildVisibleSheetsFilter` (étape 3).
+- **Routes :** un chemin fixe (`/mine`) se déclare **avant** un chemin paramétré (`/:sheetId`). Les paramètres d'une route d'envoi sont validés **avant** Multer.
+- **Fichiers envoyés :** toujours via `uploadFiles()` et `getUploadedFiles(req)`, jamais `req.files` directement.
+- **Listes paginées :** toujours un dernier critère de tri unique (`_id`), pour que l'ordre reste stable d'une page à l'autre.
+- **Dépendances entre modules :** un service utilisé par les autres modules (`user.service.ts`) n'importe pas leurs services ; ce qui combine plusieurs modules va dans un fichier à part (`user-directory.service.ts`). Pas d'import circulaire.
+- **Texte tapé dans une expression régulière :** toujours échappé avant (`$regex`).
+- **Agrégations MongoDB :** `sanitizeFilter` ne s'y applique pas ; les identifiants y sont convertis en `ObjectId` à la main, et aucune valeur venue de la requête n'y entre telle quelle.
+- **Cascades :** les effets sur les partages (arrêt, suppression) passent par `shares/share-access.ts`, qui n'importe aucun service.
+- **Événements :** un service annonce ce qui s'est passé avec `await emit('nom', données)` (`core/events.ts`), **après** l'enregistrement de l'action ; il n'appelle jamais le module d'activité directement. Chaque événement est déclaré et typé dans `AppEvents`. Un écouteur ne doit jamais faire échouer l'action : `emit` journalise ses erreurs.
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).
@@ -126,6 +137,12 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Pas de `innerHTML` avec du contenu venant de l'utilisateur.
 - Composants Angular Material plutôt que des composants faits main quand ils existent.
 - Accessibilité : chaque champ a un libellé, chaque bouton icône a un `aria-label`.
+- Messages d'erreur des formulaires : toujours via `getErrorMessage()` de `shared/utils/form-errors.ts` ; les erreurs de l'API se lisent avec `getApiError()` de `shared/utils/api-errors.ts`. Une erreur du serveur liée à un champ s'affiche sous ce champ (`setErrors({ server: message })`).
+- Les règles de validation (longueurs, formats) viennent de `@studyshare/shared`, jamais recopiées à la main.
+- Un champ avec une indication (`mat-hint`) qui peut tenir sur deux lignes prend `subscriptSizing="dynamic"`.
+- Routes : pas de route vide (`path: ''`) chargée avec `loadChildren` à côté d'une autre route vide (elle capturerait `/` sans rien afficher) ; déclarer les chemins explicitement. Chaque nouvelle page a un `title` (« Nom · StudyShare »).
+- Une page qui exige une connexion est placée sous la route protégée par `authGuard` ; ce n'est qu'un confort, l'API vérifie toujours le jeton.
+- Styles (ADR-031) : pas de couleur codée en dur dans un composant. Utiliser les rôles Material (`var(--mat-sys-primary)`, `--mat-sys-surface-container`…), les couleurs de marque (`--uca-blue`, `--uca-blue-dark`, `--uca-amber`, `--uca-raspberry`) et les variables communes (`--app-radius`, `--app-shadow`, `--app-shadow-hover`, `--app-transition`). Une couleur propre à un composant s'écrit avec `light-dark(clair, sombre)` pour rester lisible en mode sombre. Les animations restent courtes (moins de 300 ms).
 
 ## 7. Tests
 
@@ -137,7 +154,10 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Tester les **cas d'erreur** autant que les cas normaux (droits, validations, transitions interdites).
 - Aucun test ne dépend d'internet ni d'un compte cloud : MongoDB en mémoire, stockage `memory`.
 - **Aucune valeur qui ressemble à un secret dans le code, même factice** (tests, exemples, documentation) : pas d'URI avec identifiants (`mongodb+srv://utilisateur:motdepasse@…`), pas de clé ou de jeton d'apparence réelle. Les scanners de secrets de GitHub les signalent comme de vraies fuites. Utiliser des URI sans identifiants sur le domaine réservé `example.net` (`mongodb+srv://cluster0.example.net/studyshare`) ou des emplacements entre chevrons (`<mot-de-passe>`).
-- Les données de test sont créées avec `server/src/tests/factories.ts`.
+- Les données de test sont créées avec `server/src/tests/factories.ts` (serveur) et `client/src/testing/fixtures.ts` (client).
+- Une route protégée est testée avec un jeton (`authHeader(token)`) **et** sans jeton (401).
+- Un test qui utilise la recherche plein texte ou un index unique attend sa construction (`SheetModel.init()`, `ShareModel.init()`…) dans `beforeAll`.
+- Côté Angular, un store fourni par la page (`providers: [XxxStore]`) se remplace avec `TestBed.overrideComponent`. Un composant qui importe `MatDialogModule` fournit son propre `MatDialog` : le remplacer au même niveau. Les onglets Material se changent avec `MatTabGroupHarness`, animation désactivée (`MAT_TABS_CONFIG`).
 - Détail de la stratégie : [TESTS.md](TESTS.md).
 
 ## 8. Git

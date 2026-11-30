@@ -1,0 +1,83 @@
+@if (store.isLoadingSheet()) {
+  <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement de la fiche" />
+} @else if (store.currentSheetError(); as error) {
+  <section class="not-found">
+    <h1>{{ error }}</h1>
+    <p>Elle n'existe pas, ou vous n'avez pas le droit de la voir.</p>
+    <a mat-stroked-button routerLink="/">Retour à l'accueil</a>
+  </section>
+} @else if (sheet(); as current) {
+  <header class="header">
+    <div class="title-line">
+      <h1>{{ current.title }}</h1>
+      <app-visibility-icon [visibility]="current.visibility" />
+      @if (isOwner()) {
+        <app-status-badge [status]="current.status" />
+      }
+    </div>
+    <p class="meta">
+      {{ current.subject | subjectLabel }} · {{ current.level | levelLabel }} · par
+      <a class="author" [routerLink]="['/users', current.owner.id]">{{ current.owner.username }}</a>
+      @if (current.publishedAt) {
+        · publiée le {{ current.publishedAt | date: 'dd/MM/yyyy' }}
+      }
+      · {{ current.downloadsCount }} téléchargement{{ current.downloadsCount > 1 ? 's' : '' }}
+    </p>
+    @if (current.tags.length > 0) {
+      <mat-chip-set aria-label="Mots-clés">
+        @for (tag of current.tags; track tag) {
+          <mat-chip disabled>{{ tag }}</mat-chip>
+        }
+      </mat-chip-set>
+    }
+  </header>
+
+  @if (isOwner()) {
+    <div class="owner-actions" aria-label="Actions sur la fiche">
+      <button mat-flat-button type="button" (click)="openSharing()">
+        <mat-icon aria-hidden="true">share</mat-icon>
+        Partager
+      </button>
+      <app-status-actions
+        [sheet]="current"
+        (statusChange)="changeStatus($event)"
+        (deleteRequest)="delete()"
+      />
+    </div>
+  } @else if (current.status === 'published') {
+    <div class="viewer-actions">
+      <button mat-button type="button" (click)="report()">
+        <mat-icon aria-hidden="true">flag</mat-icon>
+        Signaler
+      </button>
+    </div>
+  }
+
+  @if (current.description) {
+    <section>
+      <h2>Description</h2>
+      <p class="description">{{ current.description }}</p>
+    </section>
+  }
+
+  <section>
+    <h2>Fichiers</h2>
+    <mat-card appearance="outlined">
+      <ul class="files">
+        @for (file of current.files; track file.id) {
+          <li>
+            <mat-icon aria-hidden="true">{{
+              file.mimeType === 'application/pdf' ? 'picture_as_pdf' : 'image'
+            }}</mat-icon>
+            <span class="name">{{ file.originalName }}</span>
+            <span class="size">{{ file.size | fileSize }}</span>
+            <button mat-stroked-button type="button" (click)="download(file.id)">
+              <mat-icon aria-hidden="true">download</mat-icon>
+              Télécharger
+            </button>
+          </li>
+        }
+      </ul>
+    </mat-card>
+  </section>
+}

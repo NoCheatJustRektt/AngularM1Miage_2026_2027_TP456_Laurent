@@ -1,10 +1,118 @@
-.welcome h1 {
-  margin: 0 0 8px;
-  font: var(--mat-sys-headline-medium);
+// Bandeau d'accueil aux couleurs UCA : dégradé bleu, accent orangé.
+.welcome {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  padding: 32px;
+  border-radius: var(--app-radius);
+  background:
+    radial-gradient(circle at 90% 10%, rgb(249 176 84 / 35%), transparent 40%),
+    linear-gradient(135deg, var(--uca-blue-dark), var(--uca-blue) 60%, #0a6185);
+  color: #ffffff;
+  box-shadow: var(--app-shadow);
+
+  h1 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-headline-medium);
+    font-weight: 600;
+    color: inherit;
+  }
+
+  p {
+    margin: 0;
+    max-width: 60ch;
+    opacity: 0.9;
+  }
 }
 
-.notice {
+.eyebrow {
+  margin-bottom: 8px !important;
+  color: var(--uca-amber);
+  font: var(--mat-sys-label-large);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 1 !important;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cta {
+  --mat-button-filled-container-color: var(--uca-amber);
+  --mat-button-filled-label-text-color: var(--uca-blue-dark);
+}
+
+.secondary-cta {
+  --mat-button-outlined-label-text-color: #ffffff;
+  --mat-button-outlined-outline-color: rgb(255 255 255 / 50%);
+}
+
+@media (max-width: 599px) {
+  .welcome {
+    padding: 24px 20px;
+  }
+}
+
+.recent,
+.shared,
+.activity {
+  margin-top: 32px;
+}
+
+.shared-by {
   color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  // Titre de section : petit trait orangé UCA devant.
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font: var(--mat-sys-title-large);
+    font-weight: 600;
+    color: var(--mat-sys-primary);
+
+    &::before {
+      content: '';
+      width: 4px;
+      height: 1.1em;
+      border-radius: 2px;
+      background: var(--uca-amber);
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+mat-progress-spinner {
+  margin: 32px auto;
 }
 
 .status {

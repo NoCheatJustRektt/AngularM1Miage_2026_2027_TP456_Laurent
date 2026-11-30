@@ -10,10 +10,58 @@
       <mat-icon>menu</mat-icon>
     </button>
   }
-  <a class="brand" routerLink="/">
-    <mat-icon aria-hidden="true">menu_book</mat-icon>
-    <span>StudyShare</span>
+  <a class="brand" routerLink="/" aria-label="StudyShare, accueil">
+    <span class="brand-mark" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+    <span class="brand-text">
+      <span class="brand-name">StudyShare</span>
+      <span class="brand-tagline">MIAGE · Université Côte d'Azur</span>
+    </span>
   </a>
+
+  <span class="spacer"></span>
+  @if (isHandset()) {
+    <a mat-icon-button class="toolbar-action" routerLink="/search" aria-label="Rechercher">
+      <mat-icon>search</mat-icon>
+    </a>
+  } @else {
+    <form class="quick-search" role="search" (submit)="submitQuickSearch($event)">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        aria-label="Rechercher une fiche"
+        placeholder="Rechercher une fiche…"
+        [formControl]="quickSearch"
+        [maxlength]="searchMaxLength"
+      />
+    </form>
+  }
+  <a mat-button class="new-sheet" routerLink="/sheets/new" aria-label="Nouvelle fiche">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    <span class="new-sheet-label">Nouvelle fiche</span>
+  </a>
+
+  @if (user(); as currentUser) {
+    <button
+      mat-button
+      type="button"
+      class="user-button"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Menu du compte"
+    >
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      <span class="username">{{ currentUser.username }}</span>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>Mon profil</span>
+      </a>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>Se déconnecter</span>
+      </button>
+    </mat-menu>
+  }
 </mat-toolbar>
 
 <mat-sidenav-container class="container">
@@ -23,22 +71,34 @@
     [opened]="isMenuOpen()"
     (closedStart)="closeMenuOnHandset()"
   >
-    <mat-nav-list aria-label="Menu principal">
-      @for (item of navigationItems; track item.path) {
-        <a
-          mat-list-item
-          [routerLink]="item.path"
-          routerLinkActive
-          #link="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: true }"
-          [activated]="link.isActive"
-          (click)="closeMenuOnHandset()"
-        >
-          <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
-        </a>
+    <div class="sidenav-body">
+      <mat-nav-list class="nav" aria-label="Menu principal">
+        @for (section of navigationSections(); track section.title) {
+          <h2 class="nav-section" matSubheader>{{ section.title }}</h2>
+          @for (item of section.items; track item.path) {
+            <a
+              mat-list-item
+              class="nav-item"
+              [routerLink]="item.path"
+              routerLinkActive
+              #link="routerLinkActive"
+              [routerLinkActiveOptions]="item.activeOptions"
+              [activated]="link.isActive"
+              [attr.aria-current]="link.isActive ? 'page' : null"
+              (click)="closeMenuOnHandset()"
+            >
+              <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        }
+      </mat-nav-list>
+
+      @if (user(); as currentUser) {
+        <app-account-card class="account" [user]="currentUser" (click)="closeMenuOnHandset()" />
       }
-    </mat-nav-list>
+      <p class="sidenav-footer">MIAGE · Université Côte d'Azur</p>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>

@@ -44,7 +44,8 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │
 ├── .github/                                    ✅
 │   └── workflows/
-│       └── ci.yml                              ✅ lint + tests + build à chaque push (appel planifié de /api/health?deep=1 : 🔲 étape 8)
+│       ├── ci.yml                              ✅ lint + tests + build à chaque push
+│       └── keep-alive.yml                      ✅ étape 8 — appel de /api/health?deep=1 le lundi et le jeudi (variable du dépôt API_URL)
 │
 ├── docs/                                       ✅ documentation du projet
 │   ├── PRESENTATION.md                         ✅ ce qu'est StudyShare
@@ -68,53 +69,62 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── index.ts                            ✅ réexporte tout le paquet
 │       ├── constants/
 │       │   ├── files.constants.ts              ✅ types MIME acceptés, tailles maximales, nombre de fichiers, quota
-│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites de longueur, REPORT_THRESHOLD
+│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS, SHEET_SORTS, FILE_TYPE_FILTERS, SEARCH_QUERY_MAX_LENGTH, RECENT_SHEETS_DEFAULT_LIMIT
+│       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
+│       │   ├── friendship.constants.ts         ✅ FRIENDSHIP_STATUSES, actions et sens des invitations, USER_RELATIONS, limites de la recherche d'utilisateurs
+│       │   ├── group.constants.ts              ✅ longueurs du nom et de la description, GROUP_MAX_MEMBERS (50), SHARE_TARGET_TYPES
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
 │           ├── health.types.ts                 ✅ HealthResponse, DeepHealthResponse
-│           ├── user.types.ts                   🔲 étape 1 — User, PublicUser, UserRole, AuthResponse
-│           ├── sheet.types.ts                  🔲 étape 2 — Sheet, SheetFile, SheetSummary, SheetSearchQuery
-│           ├── friendship.types.ts             🔲 étape 4 — Friendship, FriendshipStatus
-│           ├── group.types.ts                  🔲 étape 5 — Group
-│           ├── share.types.ts                  🔲 étape 5 — Share, ShareTargetType
-│           ├── report.types.ts                 🔲 étape 7 — Report, ReportReason, ReportStatus
-│           └── activity.types.ts               🔲 étape 6 — Activity, ActivityType
+│           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
+│           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse, SheetSearchQuery
+│           ├── friendship.types.ts             ✅ UserSearchResult, UserProfile, FriendRequest, FriendRequestResponse, corps des requêtes
+│           ├── group.types.ts                  ✅ Group, GroupRef, Share, SharedSheet, corps des requêtes (groupes et partages)
+│           ├── report.types.ts                 ✅ CreateReportRequest/Response, SheetReport, ModerationSheet, ModerationDecisionRequest (motifs, états et décisions dans constants/report.constants.ts)
+│           └── activity.types.ts               ✅ Activity (avec ACTIVITY_TYPES et ACTIVITY_RETENTION_DAYS dans constants/activity.constants.ts)
 │
 ├── server/                                     ✅ API Express (paquet @studyshare/server)
-│   ├── package.json                            ✅ scripts dev (tsx watch), build (tsc), start, test, test:coverage
+│   ├── package.json                            ✅ scripts dev (tsx watch), build (tsc), start, test, test:coverage, make-moderator
 │   ├── tsconfig.json                           ✅ hérite de tsconfig.base.json (ESM, NodeNext)
 │   ├── tsconfig.build.json                     ✅ compilation de production, sans les tests
 │   ├── vitest.config.ts                        ✅ variables de test, base en mémoire, couverture
 │   ├── .env.example                            ✅ modèle des variables d'environnement (sans secret)
-│   ├── scripts/
-│   │   └── make-moderator.ts                   🔲 étape 7 — donne le rôle modérateur à un utilisateur
 │   └── src/
 │       ├── app.ts                              ✅ crée l'application Express (helmet, CORS, JSON, routes) sans la démarrer
 │       ├── app.spec.ts                         ✅
-│       ├── server.ts                           ✅ connexion MongoDB (en mémoire si MONGODB_URI absente en dev) puis démarrage
+│       ├── server.ts                           ✅ connexion MongoDB (en mémoire si MONGODB_URI absente en dev, avec le compte de démonstration) puis démarrage
+│       ├── scripts/
+│       │   └── make-moderator.ts               ✅ donne le rôle modérateur à un compte (vraie base : MONGODB_URI) ; compilé, donc utilisable sur Render
+│       ├── dev/                                ✅ outils de développement, jamais utilisés avec une vraie base
+│       │   ├── demo-account.ts                 ✅ comptes de démonstration, étudiant et modérateur (créés seulement avec la base en mémoire)
+│       │   └── demo-account.spec.ts            ✅
 │       ├── config/
 │       │   ├── env.ts                          ✅ charge server/.env, valide avec Zod ; seul fichier qui lit process.env
 │       │   └── env.spec.ts                     ✅
 │       ├── core/
 │       │   ├── db.ts                           ✅ connexion, déconnexion, test de santé Mongoose ; sanitizeFilter activé
-│       │   ├── errors.ts                       ✅ classe AppError(status, code, message, details)
-│       │   ├── events.ts                       🔲 étape 6 — bus d'événements interne typé (sheet.published, …)
+│       │   ├── errors.ts                       ✅ classe AppError(status, code, message, details), isDuplicateKeyError()
+│       │   ├── events.ts                       ✅ bus d'événements interne typé : on(), emit() (écouteurs attendus, échecs journalisés) (+ spec)
 │       │   ├── logger.ts                       ✅ journalisation (muette pendant les tests, sans données sensibles)
 │       │   └── middlewares/
-│       │       ├── auth.middleware.ts          🔲 étape 1 — requireAuth, requireRole('moderator')
+│       │       ├── auth.middleware.ts          ✅ requireAuth (jeton + utilisateur relu en base), requireRole(), getAuthenticatedUser()
+│       │       ├── auth.middleware.spec.ts     ✅
 │       │       ├── validate.middleware.ts      ✅ validate({ params, query, body }) avec Zod (messages en français) ; validated()
 │       │       ├── validate.middleware.spec.ts ✅
-│       │       ├── upload.middleware.ts        🔲 étape 2 — Multer en mémoire + vérification du contenu réel (file-type)
-│       │       ├── rate-limit.middleware.ts    🔲 étape 1 — limite le nombre de tentatives de connexion
+│       │       ├── upload.middleware.ts        ✅ uploadFiles() : Multer en mémoire, limites, contenu réel (file-type), noms nettoyés ; getUploadedFiles()
+│       │       ├── upload.middleware.spec.ts   ✅
+│       │       ├── rate-limit.middleware.ts    ✅ createRateLimit() : nombre de requêtes par IP, 429 au-delà
 │       │       ├── not-found.middleware.ts     ✅ 404 ROUTE_NOT_FOUND
 │       │       ├── error-handler.middleware.ts ✅ transforme toute erreur en JSON { error: { code, message, details } }
 │       │       └── error-handler.middleware.spec.ts ✅ (couvre aussi not-found)
 │       ├── storage/
 │       │   ├── storage.ts                      ✅ interface StorageService (upload, getDownloadUrl, delete, isHealthy)
-│       │   ├── supabase.storage.ts             🔲 étape 2 — implémentation Supabase (@supabase/supabase-js)
-│       │   ├── memory.storage.ts               ✅ implémentation en mémoire (tests, développement)
+│       │   ├── supabase.storage.ts             ✅ implémentation Supabase (@supabase/supabase-js) : bucket privé, liens signés
+│       │   ├── supabase.storage.spec.ts        ✅ (client Supabase simulé)
+│       │   ├── memory.storage.ts               ✅ implémentation en mémoire (tests, développement), liens signés HMAC
 │       │   ├── memory.storage.spec.ts          ✅
+│       │   ├── memory-download.routes.ts       ✅ GET /api/storage/memory/:key : sert les liens signés (monté seulement en mémoire)
 │       │   └── index.ts                        ✅ getStorage() : choisit l'implémentation selon STORAGE_DRIVER
 │       ├── modules/
 │       │   ├── health/                         ✅ étape 0
@@ -123,86 +133,85 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── health.service.ts           état simple et vérification de MongoDB et du stockage
 │       │   │   ├── health.schemas.ts           paramètre deep
 │       │   │   └── health.routes.spec.ts
-│       │   ├── auth/                           🔲 étape 1
-│       │   │   ├── auth.routes.ts
+│       │   ├── auth/                           ✅ étape 1
+│       │   │   ├── auth.routes.ts              createAuthRouter() : un compteur de tentatives par application
 │       │   │   ├── auth.controller.ts
-│       │   │   ├── auth.service.ts             inscription, connexion, création et vérification du JWT
-│       │   │   ├── auth.schemas.ts
+│       │   │   ├── auth.service.ts             inscription, connexion (bcrypt), création et vérification du JWT
+│       │   │   ├── auth.schemas.ts             registerSchema, loginSchema
 │       │   │   ├── auth.service.spec.ts
 │       │   │   └── auth.routes.spec.ts
-│       │   ├── users/                          🔲 étape 1
-│       │   │   ├── user.model.ts
+│       │   ├── users/                          ✅ étape 1 (profil), étape 2 (quota), étape 4 (recherche, profils)
+│       │   │   ├── user.model.ts               schéma, index uniques, passwordHash masqué par défaut
 │       │   │   ├── user.routes.ts
 │       │   │   ├── user.controller.ts
-│       │   │   ├── user.service.ts             profil, recherche d'utilisateurs, quota
-│       │   │   ├── user.schemas.ts
+│       │   │   ├── user.service.ts             findUserById, findUsersByIds, updateProfile, quota (utilisé par les autres modules)
+│       │   │   ├── user-directory.service.ts   ✅ searchUsers, getUserProfile (dépend des amis et des fiches : fichier séparé pour éviter un import circulaire)
+│       │   │   ├── user.schemas.ts             updateProfileSchema (strict), recherche, paramètres, fiches d'un utilisateur
 │       │   │   ├── user.mapper.ts              document Mongoose → User / PublicUser (sans passwordHash)
-│       │   │   ├── user.service.spec.ts
-│       │   │   └── user.routes.spec.ts
-│       │   ├── sheets/                         🔲 étapes 2 et 3
-│       │   │   ├── sheet.model.ts              schéma, sous-document SheetFile, index
-│       │   │   ├── sheet.routes.ts
-│       │   │   ├── sheet.controller.ts
-│       │   │   ├── sheet.service.ts            création, modification, suppression, téléchargement
-│       │   │   ├── sheet-search.service.ts     fiches récentes, recherche, « mes fiches », « partagées avec moi »
-│       │   │   ├── sheet.policy.ts             canViewSheet, canEditSheet, buildVisibleSheetsFilter
-│       │   │   ├── sheet.state.ts              table des transitions, assertTransition
-│       │   │   ├── sheet.schemas.ts
-│       │   │   ├── sheet.mapper.ts
-│       │   │   ├── sheet.policy.spec.ts
-│       │   │   ├── sheet.state.spec.ts
-│       │   │   ├── sheet.service.spec.ts
-│       │   │   ├── sheet-search.service.spec.ts
-│       │   │   └── sheet.routes.spec.ts
-│       │   ├── friends/                        🔲 étape 4
-│       │   │   ├── friendship.model.ts
-│       │   │   ├── friend.routes.ts
-│       │   │   ├── friend.controller.ts
-│       │   │   ├── friend.service.ts
-│       │   │   ├── friend.schemas.ts
-│       │   │   ├── friend.service.spec.ts
-│       │   │   └── friend.routes.spec.ts
-│       │   ├── groups/                         🔲 étape 5
-│       │   │   ├── group.model.ts
-│       │   │   ├── group.routes.ts
-│       │   │   ├── group.controller.ts
-│       │   │   ├── group.service.ts
-│       │   │   ├── group.schemas.ts
-│       │   │   ├── group.service.spec.ts
-│       │   │   └── group.routes.spec.ts
-│       │   ├── shares/                         🔲 étape 5
-│       │   │   ├── share.model.ts
-│       │   │   ├── share.routes.ts             routes imbriquées /api/sheets/:sheetId/shares
-│       │   │   ├── share.controller.ts
-│       │   │   ├── share.service.ts            partager, arrêter un partage, fiches partagées avec un utilisateur
-│       │   │   ├── share.schemas.ts
-│       │   │   ├── share.service.spec.ts
-│       │   │   └── share.routes.spec.ts
-│       │   ├── activity/                       🔲 étape 6
-│       │   │   ├── activity.model.ts
-│       │   │   ├── activity.listeners.ts       écoute le bus d'événements et enregistre les activités
-│       │   │   ├── activity.routes.ts
-│       │   │   ├── activity.controller.ts
-│       │   │   ├── activity.service.ts
-│       │   │   ├── activity.service.spec.ts
-│       │   │   └── activity.routes.spec.ts
-│       │   └── moderation/                     🔲 étape 7
-│       │       ├── report.model.ts
-│       │       ├── moderation.routes.ts
-│       │       ├── moderation.controller.ts
-│       │       ├── moderation.service.ts       signaler, seuil, décisions des modérateurs
-│       │       ├── moderation.schemas.ts
-│       │       ├── moderation.service.spec.ts
-│       │       └── moderation.routes.spec.ts
+│       │   │   ├── user.mapper.spec.ts
+│       │   │   └── user.routes.spec.ts         ✅ profil, quota, recherche d'utilisateurs, profil et fiches d'un autre
+│       │   ├── sheets/                         ✅ étapes 2 et 3
+│       │   │   ├── sheet.model.ts              ✅ schéma, sous-document SheetFile, index (dont recherche plein texte)
+│       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes (/mine, /recent, /search) avant /:sheetId
+│       │   │   ├── sheet.controller.ts         ✅
+│       │   │   ├── sheet.service.ts            ✅ création (quota, stockage, nettoyage), « mes fiches », modification, état, fichiers, suppression, lien de téléchargement
+│       │   │   ├── sheet-search.service.ts     ✅ fiches récentes, recherche plein texte, fiches d'un utilisateur, « partagées avec moi », fiches d'un groupe
+│       │   │   ├── sheet.policy.ts             ✅ canViewSheet, canEditSheet, isSheetOwner, isSheetLocked, buildVisibleSheetsFilter
+│       │   │   ├── sheet.state.ts              ✅ table des transitions, canTransition, assertTransition
+│       │   │   ├── sheet.schemas.ts            ✅ création (multipart), modification, état, « mes fiches », fiches récentes, recherche, paramètres
+│       │   │   ├── sheet.mapper.ts             ✅ toSheet, toSheetSummary, toSheetFile (sans storageKey)
+│       │   │   ├── sheet.policy.spec.ts        ✅
+│       │   │   ├── sheet.state.spec.ts         ✅
+│       │   │   ├── sheet.service.spec.ts       ✅ aucun fichier orphelin
+│       │   │   ├── sheet-search.service.spec.ts ✅ règle d'accès des listes, mots-clés, filtres, tri, pagination
+│       │   │   └── sheet.routes.spec.ts        ✅
+│       │   ├── friends/                        ✅ étape 4
+│       │   │   ├── friendship.model.ts         ✅ schéma, pairKey unique, toPairKey()
+│       │   │   ├── friend.routes.ts            ✅ requireAuth ; /requests avant /:userId
+│       │   │   ├── friend.controller.ts        ✅
+│       │   │   ├── friend.service.ts           ✅ invitations (acceptation croisée), réponses, annulation, liste, retrait, getRelations
+│       │   │   ├── friend.schemas.ts           ✅
+│       │   │   ├── friend.service.spec.ts      ✅ pairKey, invitations simultanées, liens
+│       │   │   └── friend.routes.spec.ts       ✅
+│       │   ├── groups/                         ✅ étape 5
+│       │   │   ├── group.model.ts              ✅ nom, description, créateur, membres (index members)
+│       │   │   ├── group.routes.ts             ✅ requireAuth
+│       │   │   ├── group.controller.ts         ✅
+│       │   │   ├── group.service.ts            ✅ mes groupes, CRUD (créateur), membres (amis, 50 au plus), départ, fiches du groupe
+│       │   │   ├── group.schemas.ts            ✅
+│       │   │   └── group.routes.spec.ts        ✅
+│       │   ├── shares/                         ✅ étape 5
+│       │   │   ├── share.model.ts              ✅ index unique partiel (un seul partage actif identique), index d'accès
+│       │   │   ├── share-access.ts             ✅ hasActiveShare, findSharedSheetIds, listSharedSheetRefs (agrégation), cascades ; n'importe aucun service
+│       │   │   ├── share.routes.ts             ✅ routes imbriquées /api/sheets/:sheetId/shares (mergeParams)
+│       │   │   ├── share.controller.ts         ✅
+│       │   │   ├── share.service.ts            ✅ lister, partager (ami ou groupe dont je suis membre), arrêter un partage (propriétaire)
+│       │   │   ├── share.schemas.ts            ✅
+│       │   │   └── share.routes.spec.ts        ✅ règle d'accès avec partages, arrêt effectif, cascades
+│       │   ├── activity/                       ✅ étape 6
+│       │   │   ├── activity.model.ts           ✅ index TTL (90 jours), index { actor, createdAt }
+│       │   │   ├── activity.listeners.ts       ✅ écoute le bus (abonné par createApp) : enregistre et retire les activités
+│       │   │   ├── activity.routes.ts          ✅ GET /api/activity/feed
+│       │   │   ├── activity.controller.ts      ✅
+│       │   │   ├── activity.service.ts         ✅ fil : activités de mes amis, filtrées par la règle d'accès
+│       │   │   └── activity.routes.spec.ts     ✅ événements émis par les vraies routes, règles du fil
+│       │   └── moderation/                     ✅ étape 7
+│       │       ├── report.model.ts             ✅ un signalement par personne et par fiche (index unique)
+│       │       ├── moderation.routes.ts        ✅ /api/moderation/* (requireRole('moderator')) et routes imbriquées /api/sheets/:sheetId/reports
+│       │       ├── moderation.controller.ts    ✅
+│       │       ├── moderation.service.ts       ✅ signaler, seuil (3 signalements ouverts), file, décisions
+│       │       ├── moderation.listeners.ts     ✅ supprime les signalements d'une fiche supprimée
+│       │       ├── moderation.schemas.ts       ✅
+│       │       └── moderation.routes.spec.ts   ✅
 │       └── tests/
 │           ├── global-setup.ts                 ✅ démarre une seule base MongoDB en mémoire pour toute la suite
 │           ├── setup.ts                        ✅ une base par fichier de test, vidée entre deux tests
-│           ├── factories.ts                    🔲 étape 1 — crée des utilisateurs, fiches, amitiés… de test
-│           └── fixtures/                       🔲 étape 2 — petits fichiers de test (PDF, PNG, faux PDF)
+│           ├── factories.ts                    ✅ createUser() (utilisateur + mot de passe + jeton), authHeader(), createSheet() (état, visibilité, type de fichier, date, téléchargements…) ; amitiés… aux étapes suivantes
+│           └── fixtures.ts                     ✅ petits fichiers de test construits en mémoire (PDF, PNG, JPG, faux PDF)
 │
 ├── client/                                     ✅ application Angular 22 (paquet @studyshare/client)
 │   ├── package.json                            ✅ scripts start, build, test, test:coverage
-│   ├── angular.json                            ✅ proxy en dev, remplacement d'environnement, schémas OnPush
+│   ├── angular.json                            ✅ proxy en dev, `@studyshare/shared` exclu du pré-assemblage (ADR-018), remplacement d'environnement, schémas OnPush
 │   ├── tsconfig.json                           ✅ configuration TypeScript générée par Angular (stricte)
 │   ├── tsconfig.app.json                       ✅
 │   ├── tsconfig.spec.json                      ✅
@@ -210,116 +219,132 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │   ├── public/
 │   │   └── favicon.ico                         ✅
 │   └── src/
-│       ├── index.html                          ✅ langue fr, polices Roboto et Material Icons
+│       ├── index.html                          ✅ langue fr, polices Inter, Outfit et Material Icons
 │       ├── main.ts                             ✅
-│       ├── styles.scss                         ✅ thème Angular Material 3, styles globaux
+│       ├── styles.scss                         ✅ thème Material 3 aux couleurs de l'université (ADR-031), variables --uca-* et --app-*, styles globaux
+│       ├── theme/
+│       │   └── _theme-colors.scss              ✅ palettes Material générées (bleu #004864, orangé #F9B054)
 │       ├── environments/
 │       │   ├── environment.ts                  ✅ production : apiUrl = adresse de l'API sur Render (à confirmer étape 8)
 │       │   └── environment.development.ts      ✅ développement : apiUrl = /api (proxy)
+│       ├── testing/
+│       │   └── fixtures.ts                     ✅ données communes aux tests (utilisateur, jeton, fiches, faux fichiers)
 │       └── app/
-│           ├── app.component.ts                ✅ composant racine (affiche app-shell)
+│           ├── app.component.ts                ✅ composant racine : bandeau de réveil + <router-outlet>
 │           ├── app.component.spec.ts           ✅
-│           ├── app.config.ts                   ✅ providers : routeur, HttpClient (interceptors : 🔲 étape 1)
-│           ├── app.routes.ts                   ✅ routes principales, chargement à la demande des fonctionnalités
+│           ├── app.config.ts                   ✅ providers : routeur (liaison des entrées, transitions de page), HttpClient avec authInterceptor et errorInterceptor
+│           ├── app.routes.ts                   ✅ /login et /register hors structure ; le reste dans le shell, protégé par authGuard
+│           ├── app.routes.spec.ts              ✅ redirections d'un visiteur (dont /search avec ses paramètres)
 │           ├── core/                           services uniques pour toute l'application
 │           │   ├── health/                     ✅
 │           │   │   ├── health.api.ts           appel GET /api/health
 │           │   │   └── health.api.spec.ts
-│           │   ├── auth/                       🔲 étape 1
+│           │   ├── auth/                       ✅ étape 1
 │           │   │   ├── auth.api.ts             appels /api/auth/*
-│           │   │   ├── auth.store.ts           utilisateur connecté, jeton, isAuthenticated (signals)
-│           │   │   ├── auth.interceptor.ts     ajoute « Authorization: Bearer » aux requêtes /api uniquement
-│           │   │   ├── auth.guard.ts           redirige vers /login si non connecté
+│           │   │   ├── auth.store.ts           utilisateur connecté (signals), connexion, inscription, restauration de session
+│           │   │   ├── auth.interceptor.ts     ajoute « Authorization: Bearer » aux requêtes vers l'API uniquement
+│           │   │   ├── auth.guard.ts           attend la restauration de session ; sinon /login?returnUrl=…
 │           │   │   ├── guest.guard.ts          redirige vers / si déjà connecté (pages login, register)
-│           │   │   ├── role.guard.ts           réserve une route à un rôle (modérateur)
-│           │   │   ├── token.storage.ts        lecture et écriture du jeton dans localStorage
+│           │   │   ├── role.guard.ts           ✅ roleGuard('moderator') : les autres repartent vers l'accueil
+│           │   │   ├── token.storage.ts        lecture et écriture du jeton dans localStorage (sans planter)
 │           │   │   └── *.spec.ts               un test par fichier ci-dessus
-│           │   ├── http/                       🔲 étape 1
-│           │   │   ├── error.interceptor.ts    affiche les erreurs ; 401 → déconnexion
+│           │   ├── http/                       ✅ étape 1
+│           │   │   ├── error.interceptor.ts    serveur injoignable, erreur 5xx, session expirée (401 → déconnexion)
 │           │   │   └── error.interceptor.spec.ts
-│           │   ├── notifications/              🔲 étape 1
-│           │   │   └── notification.service.ts messages temporaires (MatSnackBar)
+│           │   ├── notifications/              ✅ étape 1
+│           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
+│           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut + menu latéral (replié sur téléphone) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral en sections (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
-│           │       └── server-wakeup/          🔲 étape 1 — bandeau « Réveil du serveur… »
+│           │       ├── account-card/           ✅ carte du compte en bas du menu latéral (initiale, nom, formation ou rôle, lien vers le profil)
+│           │       │   ├── account-card.component.ts | .html | .scss | .spec.ts
+│           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
-│           ├── shared/                         🔲 étape 2 — composants réutilisables, sans logique métier
-│           │   ├── ui/
-│           │   │   ├── sheet-card/             carte d'une fiche
-│           │   │   ├── status-badge/           pastille d'état
-│           │   │   ├── visibility-icon/        🔒 / 🌐
-│           │   │   ├── file-dropzone/          glisser-déposer, liste et progression des fichiers
-│           │   │   ├── user-avatar/
-│           │   │   ├── confirm-dialog/
-│           │   │   └── empty-state/            message quand une liste est vide
-│           │   │       (chaque dossier : <nom>.component.ts | .html | .scss | .spec.ts)
-│           │   ├── pipes/
-│           │   │   ├── file-size.pipe.ts       1048576 → « 1 Mo »
-│           │   │   ├── relative-time.pipe.ts   date → « il y a 3 heures »
-│           │   │   ├── subject-label.pipe.ts   computer-science → « Informatique »
+│           ├── shared/                         réutilisable, sans logique métier
+│           │   ├── ui/                         ✅ étape 2
+│           │   │   ├── sheet-card/             ✅ carte d'une fiche (actions projetées dans la carte)
+│           │   │   ├── status-badge/           ✅ pastille d'état
+│           │   │   ├── visibility-icon/        ✅ cadenas / globe
+│           │   │   ├── file-dropzone/          ✅ glisser-déposer, vérification type/taille/nombre, progression
+│           │   │   ├── relation-button/        ✅ Inviter / Accepter l'invitation / Invitation envoyée / Ami
+│           │   │   ├── confirm-dialog/         ✅ fenêtre de confirmation + openConfirmDialog()
+│           │   │   └── empty-state/            ✅ message quand une liste est vide
+│           │   │       (chaque dossier : <nom>.component.ts (+ .html | .scss) | .spec.ts)
+│           │   ├── pipes/                      ✅ étape 2
+│           │   │   ├── file-size.pipe.ts       ✅ 1572864 → « 1,5 Mo »
+│           │   │   ├── label.pipes.ts          ✅ subjectLabel, levelLabel, statusLabel
 │           │   │   └── *.spec.ts
-│           │   └── utils/
-│           │       └── form-errors.ts          messages d'erreur des formulaires en français
+│           │   └── utils/                      ✅ étapes 1 et 2
+│           │       ├── form-errors.ts          messages d'erreur des formulaires en français, validateurs communs
+│           │       ├── api-errors.ts           lecture de { error: { code, message } } renvoyé par l'API
+│           │       ├── labels.ts               libellés français (niveaux, matières, états, visibilité, tris, types de fichier) ; describeStudies() → « MIAGE · Master 1 »
+│           │       ├── download.ts             triggerDownload(url) : ouvre un lien signé de téléchargement
+│           │       └── *.spec.ts
 │           └── features/                       une fonctionnalité = un dossier, chargé à la demande
-│               ├── auth/                       🔲 étape 1
-│               │   ├── auth.routes.ts
+│               ├── auth/                       ✅ étape 1
+│               │   ├── auth.routes.ts          /login et /register (guestGuard), intégrées à app.routes.ts
 │               │   └── pages/
-│               │       ├── login/              login.page.ts | .html | .scss | .spec.ts
-│               │       └── register/           register.page.ts | .html | .scss | .spec.ts
-│               ├── home/                       ✅ étape 0 (présentation + état du serveur) ; contenu aux étapes 3 et 6
+│               │       ├── auth-page.scss      mise en page commune (carte centrée)
+│               │       ├── login/              login.page.ts | .html | .spec.ts
+│               │       └── register/           register.page.ts | .html | .spec.ts
+│               ├── home/                       ✅ salutation, « Récemment ajoutées », « Partagées avec moi », « Activité de mes amis », état du serveur
 │               │   ├── home.routes.ts
+│               │   ├── data/home.api.ts        ✅ GET /api/sheets/recent, GET /api/sheets/shared-with-me (+ spec)
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
-│               ├── sheets/                     🔲 étapes 2 et 5
-│               │   ├── sheets.routes.ts
+│               ├── sheets/                     ✅ étapes 2 et 5
+│               │   ├── sheets.routes.ts        ✅ MY_SHEETS_ROUTES (/my-sheets), SHEETS_ROUTES (/sheets/new, /sheets/:id, /sheets/:id/edit)
 │               │   ├── data/
-│               │   │   ├── sheets.api.ts       appels HTTP /api/sheets/*
-│               │   │   ├── sheets.store.ts     état des listes et de la fiche ouverte (signals)
-│               │   │   ├── shares.api.ts       appels HTTP /api/sheets/:id/shares
+│               │   │   ├── sheets.api.ts       ✅ appels HTTP /api/sheets/* et /api/users/me/quota (envoi avec progression)
+│               │   │   ├── sheets.store.ts     ✅ « mes fiches », quota, fiche ouverte (signals)
+│               │   │   ├── shares.api.ts       ✅ /api/sheets/:id/shares, mes amis et mes groupes (destinataires)
+│               │   │   ├── shares.store.ts     ✅ partages de la fiche et destinataires possibles (fourni par la fenêtre)
 │               │   │   └── *.spec.ts
 │               │   ├── pages/
-│               │   │   ├── my-sheets/          my-sheets.page.*
-│               │   │   ├── sheet-detail/       sheet-detail.page.*
-│               │   │   └── sheet-form/         sheet-form.page.* (création et modification)
+│               │   │   ├── my-sheets/          ✅ my-sheets.page.* (onglets par état, quota, pagination)
+│               │   │   ├── sheet-detail/       ✅ sheet-detail.page.* (fichiers, téléchargement, actions du propriétaire dont « Partager »)
+│               │   │   └── sheet-form/         ✅ sheet-form.page.* (création et modification)
 │               │   └── components/
-│               │       ├── share-dialog/       fenêtre de partage
-│               │       ├── sheet-files-list/   liste des fichiers, téléchargement
-│               │       ├── status-actions/     boutons publier / archiver / …
-│               │       └── report-dialog/      🔲 étape 7 — fenêtre de signalement
-│               ├── search/                     🔲 étape 3
-│               │   ├── search.routes.ts
-│               │   ├── data/search.store.ts    filtres synchronisés avec l'adresse de la page
-│               │   ├── pages/search/           search.page.*
-│               │   └── components/search-filters/
-│               ├── friends/                    🔲 étape 4
-│               │   ├── friends.routes.ts
-│               │   ├── data/                   friends.api.ts, friends.store.ts
-│               │   ├── pages/friends/          friends.page.*
+│               │       ├── status-actions/     ✅ boutons publier / archiver / restaurer / supprimer selon l'état
+│               │       ├── share-dialog/       ✅ fenêtre de partage : qui a accès (✕ pour arrêter), ajout d'un ami ou d'un groupe
+│               │       └── report-dialog/      ✅ fenêtre de signalement (motif, commentaire)
+│               ├── search/                     ✅ étape 3
+│               │   ├── search.routes.ts        /search
+│               │   ├── data/
+│               │   │   ├── search-params.ts    lecture et écriture de la recherche dans l'adresse (?q=…&subject=…&page=…)
+│               │   │   ├── search.api.ts       GET /api/sheets/search
+│               │   │   ├── search.store.ts     résultats (signals) ; fourni par la page ; une recherche annule la précédente
+│               │   │   └── *.spec.ts
+│               │   ├── pages/search/           search.page.* (l'adresse est la seule source de la recherche)
+│               │   └── components/search-filters/ matière, niveau, type de fichier, tri
+│               ├── friends/                    ✅ étape 4
+│               │   ├── friends.routes.ts       /friends
+│               │   ├── data/                   friends.api.ts (amis + recherche d'utilisateurs), friends.store.ts (fourni par la page) (+ specs)
+│               │   ├── pages/friends/          friends.page.* (recherche, onglets Mes amis / reçues / envoyées)
 │               │   └── components/
-│               │       ├── friend-request-card/
-│               │       └── user-search/
-│               ├── groups/                     🔲 étape 5
-│               │   ├── groups.routes.ts
-│               │   ├── data/                   groups.api.ts, groups.store.ts
+│               │       └── user-search/        champ avec attente de 300 ms, résultats et bouton d'invitation
+│               ├── groups/                     ✅ étape 5
+│               │   ├── groups.routes.ts        /groups, /groups/:groupId
+│               │   ├── data/                   groups.api.ts, groups.store.ts (fourni par la page) (+ specs)
 │               │   ├── pages/
-│               │   │   ├── groups-list/        groups-list.page.*
-│               │   │   └── group-detail/       group-detail.page.*
+│               │   │   ├── groups-list/        ✅ groups-list.page.* (mes groupes, création)
+│               │   │   └── group-detail/       ✅ group-detail.page.* (membres, fiches partagées, actions du créateur, départ)
 │               │   └── components/
-│               │       ├── group-form-dialog/
-│               │       └── member-picker/
-│               ├── activity/                   🔲 étape 6
-│               │   ├── data/activity.api.ts
-│               │   └── components/activity-feed/   utilisé dans la page d'accueil
-│               ├── moderation/                 🔲 étape 7
-│               │   ├── moderation.routes.ts
-│               │   ├── data/moderation.api.ts
-│               │   └── pages/moderation-queue/ moderation-queue.page.*
-│               └── profile/                    🔲 étape 1 (mon profil) et 4 (profil des autres)
-│                   ├── profile.routes.ts
-│                   ├── data/users.api.ts
+│               │       ├── group-form-dialog/  ✅ création et modification (nom, description)
+│               │       └── member-picker/      ✅ ajout d'un ami qui n'est pas encore membre
+│               ├── activity/                   ✅ étape 6
+│               │   ├── data/                   activity.api.ts, activity.store.ts (pages mises bout à bout ; fourni par le composant) (+ spec)
+│               │   └── components/activity-feed/   ✅ fil sur la page d'accueil, « Voir plus »
+│               ├── moderation/                 ✅ étape 7
+│               │   ├── moderation.routes.ts    /moderation (roleGuard('moderator'))
+│               │   ├── data/                   moderation.api.ts, moderation.store.ts (fourni par la page) (+ spec)
+│               │   └── pages/moderation-queue/ ✅ moderation-queue.page.* (fiches signalées, motifs, Republier / Archiver)
+│               └── profile/                    ✅ étape 1 (mon profil) ; étape 4 (profil des autres)
+│                   ├── profile.routes.ts       PROFILE_ROUTES (/profile), USER_ROUTES (/users/:userId)
+│                   ├── data/users.api.ts       ✅ PATCH /users/me, profil et fiches d'un utilisateur, invitation depuis un profil (+ spec)
 │                   └── pages/
-│                       ├── my-profile/         my-profile.page.*
-│                       └── user-profile/       user-profile.page.*
+│                       ├── my-profile/         ✅ my-profile.page.*
+│                       └── user-profile/       ✅ user-profile.page.* (informations, lien, fiches paginées)
 │
 ├── .editorconfig                               ✅ indentation, fins de ligne
 ├── .gitattributes                              ✅ fins de ligne LF dans le dépôt, quel que soit le système
@@ -330,7 +355,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 ├── tsconfig.base.json                          ✅ options TypeScript communes à shared et server (strict, NodeNext)
 ├── package.json                                ✅ workspaces shared, server, client ; scripts globaux
 ├── package-lock.json                           ✅ versions exactes des dépendances
-├── render.yaml                                 🔲 étape 8 — déclaration des services Render
+├── render.yaml                                 ✅ étape 8 — Blueprint Render : API (Web Service) et site Angular (Static Site)
 ├── CLAUDE.md                                   ✅ règles de l'assistant IA
 ├── README.md                                   ✅ présentation et installation
 └── REPORT.md                                   ✅ rapport du projet (exigé par le sujet)
@@ -355,33 +380,43 @@ Chaque module de `server/src/modules/` suit le même découpage :
 
 ```
 Requête HTTP
-  → app.ts : helmet, cors, express.json, rate-limit
-  → *.routes.ts : requireAuth → validate(schema) → [upload]
+  → app.ts : helmet, cors, express.json
+  → *.routes.ts : [rate-limit] → requireAuth → validate(schema) → [upload]
   → *.controller.ts
   → *.service.ts ──→ *.policy.ts / *.state.ts (règles)
                  ──→ *.model.ts (MongoDB)
                  ──→ storage (Supabase)
-                 ──→ events.emit('sheet.published', …) ──→ activity.listeners.ts
+                 ──→ events.emit('sheet.published', …) ──→ activity.listeners.ts (attendus avant la réponse)
   ← réponse JSON (via *.mapper.ts)
 
 Toute erreur levée ──→ error-handler.middleware.ts ──→ { "error": { "code", "message" } }
 ```
 
+### Authentification d'une requête
+
+1. Le client envoie `Authorization: Bearer <jeton>`.
+2. `requireAuth` vérifie la signature et l'expiration du jeton (`auth.service.ts`, `verifyToken`), puis **relit l'utilisateur en base** : un compte supprimé perd l'accès immédiatement.
+3. L'utilisateur est placé dans `req.user` ; le controller le lit avec `getAuthenticatedUser(req)`.
+4. `requireRole('moderator')` se place après `requireAuth` (routes `/api/moderation/*`).
+
 Le bus d'événements est **synchrone du point de vue de la requête** : les écouteurs sont attendus (`await`) avant d'envoyer la réponse, pour que l'activité soit enregistrée même si le serveur se met en veille juste après.
 
 ### Envoi d'un fichier
 
-1. `upload.middleware.ts` reçoit le formulaire multipart, garde les fichiers **en mémoire** (20 Mo max chacun, 5 max).
-2. Il vérifie le **contenu réel** de chaque fichier (bibliothèque `file-type`) et refuse ce qui n'est pas PDF, PNG ou JPG.
-3. `sheet.service.ts` vérifie le **quota**, génère un chemin `users/{userId}/{uuid}.{ext}` et envoie chaque fichier à `storage.upload`.
-4. Il enregistre la fiche dans MongoDB et incrémente `storageUsed`.
-5. **Si l'enregistrement échoue**, les fichiers déjà envoyés sont supprimés de Supabase (aucun fichier orphelin).
+1. `upload.middleware.ts` reçoit le formulaire multipart et garde les fichiers **en mémoire** (20 Mo maximum chacun, 5 au plus). Il nettoie leur nom d'origine.
+2. Il vérifie le **contenu réel** de chaque fichier (bibliothèque `file-type`) et refuse tout ce qui n'est pas PDF, PNG ou JPG (415).
+3. `sheet.service.ts` **réserve le quota** de façon atomique (`reserveStorage` : la mise à jour ne passe que si `storageUsed + taille ≤ storageQuota`, sinon 403 `QUOTA_EXCEEDED`).
+4. Il génère un chemin `users/{userId}/{uuid}.{ext}` et envoie chaque fichier à `storage.upload`.
+5. Il enregistre la fiche dans MongoDB.
+6. **Si l'envoi ou l'enregistrement échoue**, il supprime du stockage les fichiers déjà envoyés et libère le quota réservé : aucun fichier orphelin.
 
 ### Téléchargement d'un fichier
 
-1. `GET /api/sheets/:sheetId/files/:fileId/download` → `sheet.service.ts` vérifie `canViewSheet`.
-2. Il incrémente `downloadsCount` et demande à `storage.getDownloadUrl` une URL signée valable **5 minutes**, avec le nom d'origine.
-3. L'API répond `302` vers cette URL. Le fichier ne transite pas par Render.
+1. `GET /api/sheets/:sheetId/files/:fileId/download` → `sheet.service.ts` vérifie `canViewSheet` (404 sinon).
+2. Si l'utilisateur n'est pas le propriétaire, il incrémente `downloadsCount`.
+3. Il demande à `storage.getDownloadUrl` une URL signée valable **5 minutes**, qui porte le nom d'origine.
+4. L'API répond **`200 { url, expiresAt }`** et le client ouvre l'URL (`triggerDownload`). Une redirection `302` est écartée : le navigateur n'enverrait pas le jeton en suivant un simple lien (ADR-022). Le fichier ne transite pas par Render.
+5. En développement et en test (`STORAGE_DRIVER=memory`), l'URL signée pointe vers `/api/storage/memory/:key`, une route qui vérifie la signature HMAC et l'expiration (ADR-023).
 
 ## 4. Front-end : organisation
 
@@ -396,10 +431,32 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 
 **Choix Angular :** composants *standalone*, *signals*, `inject()`, contrôle de flux `@if` / `@for`, détection de changement `OnPush`, formulaires réactifs typés, Angular Material.
 
+**Routes et session :**
+
+```
+/login, /register        → pages plein écran (guestGuard : un utilisateur connecté repart vers /)
+/  (ShellComponent)      → authGuard → barre du haut + menu + page demandée
+   ├── ''                → accueil
+   ├── search            → recherche
+   ├── my-sheets         → mes fiches
+   ├── sheets/…          → créer, voir, modifier une fiche
+   ├── friends           → amis
+   ├── groups, groups/:groupId → groupes
+   ├── users/:userId     → profil d'un autre utilisateur
+   ├── moderation        → file de modération (roleGuard : modérateurs)
+   └── profile           → mon profil
+**                       → /
+```
+
+- Au chargement, rien ne bloque l'affichage : `authGuard` et `guestGuard` attendent `AuthStore.restoreSession()`, qui relit l'utilisateur avec `GET /api/auth/me` si un jeton est enregistré. Pendant ce temps, le bandeau « Réveil du serveur… » peut s'afficher.
+- La structure (`ShellComponent`) et chaque page sont chargées à la demande : la page de connexion reste légère.
+- Les chemins `/login` et `/register` sont déclarés directement dans `app.routes.ts` : une route vide (`path: ''`) chargée à la demande à côté d'une autre route vide capturerait l'adresse `/` sans rien afficher.
+
 **Communication avec l'API :**
 - en développement, `proxy.conf.json` redirige `/api` vers `localhost:3000` ;
 - en production, `environment.apiUrl` pointe vers l'API Render (CORS autorisé seulement pour l'adresse du front) ;
 - `auth.interceptor.ts` ajoute le jeton **seulement** aux requêtes vers `apiUrl` ;
+- `error.interceptor.ts` gère les erreurs communes (serveur injoignable, 5xx, session expirée) ; les erreurs métier sont affichées par les pages ;
 - un envoi de fichier utilise `reportProgress` pour afficher la barre de progression.
 
 ## 5. Environnements
@@ -415,7 +472,7 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 
 | Élément | Service Render | Détail |
 |---|---|---|
-| Angular | **Static Site** | Commande : `npm ci && npm run build -w client` ; dossier publié : `client/dist/client/browser` ; réécriture `/*` → `/index.html` |
-| Express | **Web Service** (offre gratuite) | Commande : `npm ci && npm run build -w server` ; démarrage : `npm run start -w server` ; vérification de santé : `/api/health` |
+| Angular (`studyshare`) | **Static Site** | Commande : `npm ci && npm run build -w shared && npm run build -w client` ; dossier publié : `client/dist/client/browser` ; réécriture `/*` → `/index.html` ; en-têtes de sécurité |
+| Express (`studyshare-api`) | **Web Service** (offre gratuite, Francfort) | Commande : `npm ci --include=dev && npm run build -w shared && npm run build -w server` ; démarrage : `npm run start -w server` ; vérification de santé : `/api/health` |
 
-Les services sont décrits dans `render.yaml`. Guide complet : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+Les deux services suivent la branche `main` et ne se redéploient que si l'intégration continue a réussi (`autoDeployTrigger: checksPass`). Ils sont décrits dans `render.yaml` (ADR-032). Guide complet : [DEPLOIEMENT.md](DEPLOIEMENT.md).

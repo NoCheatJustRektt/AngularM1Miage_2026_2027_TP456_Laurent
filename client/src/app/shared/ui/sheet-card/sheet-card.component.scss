@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Carte d'une fiche : liseré bleu UCA à gauche, qui passe à l'orangé et se soulève au survol.
+.card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--mat-sys-primary);
+    transition: background-color var(--app-transition);
+  }
+
+  &:hover,
+  &:focus-within {
+    box-shadow: var(--app-shadow-hover);
+    transform: translateY(-2px);
+
+    &::before {
+      background: var(--uca-amber);
+    }
+  }
+}
+
+.title {
+  font-family: var(--mat-sys-title-large-font);
+  font-weight: 600;
+  color: var(--mat-sys-primary);
+}
+
+.title,
+.author {
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.author {
+  color: inherit;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tags {
+  margin-top: 8px;
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 4px;
+
+  &:empty {
+    display: none;
+  }
+}

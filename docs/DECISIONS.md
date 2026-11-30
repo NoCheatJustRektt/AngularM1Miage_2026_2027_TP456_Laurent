@@ -26,6 +26,8 @@
 | [017](#adr-017--versions-de-référence--node-26-angular-22-typescript-60) | Versions de référence : Node 26, Angular 22, TypeScript 6.0 | 2026-11-04 | Acceptée |
 | [018](#adr-018--modules-es-et-paquet-partagé-compilé) | Modules ES et paquet partagé compilé | 2026-11-04 | Acceptée |
 | [019](#adr-019--mongodb-en-mémoire-pour-les-tests-et-le-développement) | MongoDB en mémoire pour les tests et le développement | 2026-11-04 | Acceptée |
+| [020](#adr-020--bibliothèques-dauthentification--bcryptjs-jsonwebtoken-express-rate-limit) | Bibliothèques d'authentification : bcryptjs, jsonwebtoken, express-rate-limit | 2026-11-29 | Acceptée |
+| [021](#adr-021--session-côté-angular--restauration-non-bloquante-et-pages-dauthentification-hors-structure) | Session côté Angular : restauration non bloquante, pages d'authentification hors structure | 2026-11-29 | Acceptée |
 
 ---
 
@@ -155,10 +157,116 @@
 - **Contexte :** `shared` doit être utilisable par le serveur (Node.js) et par Angular.
 - **Options :** importer directement les sources TypeScript de `shared` (alias de chemins, fragile à l'exécution) ; **compiler `shared` en JavaScript ES dans `shared/dist`**.
 - **Décision :** `shared` et `server` sont des paquets **ESM** (`"type": "module"`, `module: NodeNext`) ; `shared` est compilé par `npm run build:shared`, lancé automatiquement par `dev`, `test` et `build`.
-- **Conséquences :** le même code tourne en développement (`tsx`), en test (Vitest) et en production (`node dist/server.js`). Les imports relatifs du serveur portent l'extension `.js` (voir [CONVENTIONS.md](CONVENTIONS.md)). Après une modification de `shared` pendant `npm run dev`, relancer `npm run build:shared`.
+- **Conséquences :** le même code tourne en développement (`tsx`), en test (Vitest) et en production (`node dist/server.js`). Les imports relatifs du serveur portent l'extension `.js` (voir [CONVENTIONS.md](CONVENTIONS.md)). Après une modification de `shared` pendant `npm run dev`, relancer `npm run build:shared`. Le serveur de développement d'Angular **ne pré-assemble pas** `@studyshare/shared` (`prebundle.exclude` dans `angular.json`, ajouté à l'étape 3) : sinon Vite garde en cache une ancienne version du paquet, même après un redémarrage, et la page reste blanche (« does not provide an export named … »).
 
 ## ADR-019 — MongoDB en mémoire pour les tests et le développement
 
 - **Contexte :** les tests ne doivent dépendre d'aucun service externe, et le projet doit pouvoir démarrer sans compte MongoDB Atlas.
 - **Décision :** **`mongodb-memory-server`**. Pour les tests : une seule instance pour toute la suite (`tests/global-setup.ts`), une base distincte par fichier, vidée entre deux tests (`tests/setup.ts`). En développement : si `MONGODB_URI` est absente, `server.ts` démarre une base en mémoire. En production, `MONGODB_URI` est obligatoire (vérifié par `config/env.ts`).
 - **Conséquences :** `npm install` puis `npm run dev` suffisent pour lancer le projet. Le premier lancement télécharge le binaire MongoDB (environ 100 Mo, mis en cache). En développement, les données sont perdues à chaque arrêt du serveur : utiliser une vraie base pour garder des données.
+
+## ADR-020 — Bibliothèques d'authentification : bcryptjs, jsonwebtoken, express-rate-limit
+
+- **Contexte :** l'étape 1 met en œuvre ADR-008 (JWT Bearer) et le hachage bcrypt prévu dans [SECURITE.md](SECURITE.md). npm 11 ne lance plus les scripts d'installation des dépendances : une bibliothèque qui doit compiler du code natif (`bcrypt`, `argon2`) n'est pas installable sans réglage supplémentaire, ni sur le poste ni sur Render.
+- **Options :** `bcrypt` (natif) ; **`bcryptjs`** (même algorithme, en JavaScript) ; `scrypt` de Node.js (sans dépendance, mais autre algorithme que prévu). Pour les jetons : **`jsonwebtoken`** ou `jose`. Pour la limitation : **`express-rate-limit`**.
+- **Décision :** **`bcryptjs`** (coût configurable par `BCRYPT_ROUNDS`, 12 par défaut, 4 dans les tests), **`jsonwebtoken`** (HS256 seul accepté), **`express-rate-limit`**. Sans `JWT_SECRET` hors production, un secret aléatoire est généré au démarrage.
+- **Conséquences :** aucune compilation native ; hachage un peu plus lent que la version native, sans importance à cette échelle. Les tests restent rapides grâce au coût réduit. Le routeur d'authentification est créé par une fonction (`createAuthRouter()`) pour que chaque application de test ait ses propres compteurs de tentatives.
+
+## ADR-021 — Session côté Angular : restauration non bloquante et pages d'authentification hors structure
+
+- **Contexte :** au rechargement de la page, Angular doit retrouver l'utilisateur à partir du jeton enregistré (`GET /api/auth/me`). Sur l'offre gratuite de Render, l'API peut mettre une minute à se réveiller.
+- **Options :** bloquer le démarrage de l'application jusqu'à la réponse (`provideAppInitializer`) ; **laisser l'application s'afficher et faire attendre les guards**.
+- **Décision :** `AuthStore.restoreSession()` n'est appelée qu'une fois, par les guards (`authGuard`, `guestGuard`), qui l'attendent avant de décider. Pendant ce temps, le bandeau « Réveil du serveur… » est visible. Un jeton refusé (401) est oublié ; une autre erreur (serveur injoignable) le conserve. Les pages `/login` et `/register` s'affichent en plein écran, hors de la structure (barre + menu), elle-même chargée à la demande.
+- **Conséquences :** pas d'écran blanc pendant le réveil du serveur ; la page de connexion reste légère (bundle initial sous la limite de 500 Ko). Les chemins `/login` et `/register` sont déclarés directement dans `app.routes.ts` (voir [ARCHITECTURE.md](ARCHITECTURE.md#4-front-end--organisation)).
+
+## ADR-022 — Lien de téléchargement renvoyé en JSON plutôt qu'une redirection 302
+
+- **Contexte :** l'API est protégée par un jeton envoyé dans l'en-tête `Authorization` (ADR-008). Un lien `<a href>` ou `window.location` ne transmet pas cet en-tête : une route qui répond `302` vers l'URL signée serait refusée (401) si on l'ouvrait directement.
+- **Options :** redirection `302` avec le jeton dans l'adresse (fuite dans l'historique et les journaux) ; télécharger le fichier par `HttpClient` puis créer un `Blob` (le fichier passe par Render et par la mémoire du navigateur) ; **renvoyer l'URL signée en JSON**.
+- **Décision :** `GET /api/sheets/:sheetId/files/:fileId/download` vérifie l'accès, compte le téléchargement (sauf pour le propriétaire) et répond `200 { url, expiresAt }`. Le client ouvre cette URL avec `triggerDownload`, qui crée un lien caché.
+- **Conséquences :** le jeton ne quitte jamais l'en-tête ; le fichier va directement de Supabase au navigateur. L'URL n'est valable que 5 minutes (`DOWNLOAD_LINK_TTL_SECONDS`).
+
+## ADR-023 — Stockage en mémoire avec liens signés servis par l'API
+
+- **Contexte :** les tests et le développement ne doivent pas dépendre de Supabase (comme MongoDB, ADR-019), mais le parcours de téléchargement doit rester le même qu'en production.
+- **Décision :** `STORAGE_DRIVER=memory|supabase` choisit l'implémentation de `StorageService` dans `storage/index.ts` ; `supabase` est **obligatoire en production** (vérifié par `config/env.ts`). `MemoryStorage` génère des liens `/api/storage/memory/:key?download=…&expires=…&signature=…`, signés par HMAC avec une clé aléatoire tirée au démarrage ; la route qui les sert n'est montée que si le stockage en mémoire est actif. `SupabaseStorage` est testé avec un faux client.
+- **Conséquences :** le client ne voit aucune différence entre les deux stockages. Les fichiers du stockage en mémoire sont perdus à l'arrêt du serveur ; les tests le vident après chaque test.
+
+## ADR-024 — Opérateurs MongoDB marqués `trusted` et réservation atomique du quota
+
+- **Contexte :** l'option `sanitizeFilter` de Mongoose (voir [SECURITE.md](SECURITE.md#6-protection-de-lapplication-web)) neutralise tout opérateur `$` dans un filtre, y compris ceux écrits par le code. Le quota doit rester juste même si deux envois arrivent en même temps.
+- **Décision :** un opérateur voulu par le code est enveloppé dans `mongoose.trusted({...})`, avec un commentaire. Le quota est réservé **avant** l'envoi par un `findOneAndUpdate` conditionnel (`storageUsed ≤ quota − taille`, puis `$inc`), et libéré par une mise à jour en pipeline (`$max: [0, …]`, option `updatePipeline: true`, exigée par Mongoose 9).
+- **Conséquences :** pas de dépassement du quota en cas de concurrence (testé avec deux envois simultanés) ; en cas d'échec, l'espace réservé est rendu.
+
+## ADR-025 — Recherche plein texte MongoDB (`$text`) et recherche décrite par l'adresse
+
+- **Contexte :** le sujet demande une recherche de fichiers. Les fiches ont un titre, des mots-clés et une description en français. Le projet tourne sur l'offre gratuite d'Atlas et doit se tester sans connexion.
+- **Options :** expressions régulières (`$regex`, trouvent les débuts de mots mais ignorent les variantes et parcourent toute la collection) ; **index texte MongoDB (`$text`)** ; Atlas Search (plus riche, mais indisponible dans `mongodb-memory-server` et à configurer à part).
+- **Décision :** `$text` sur l'index texte déjà prévu (titre 10, mots-clés 5, description 1, langue française), tri par score pour « Pertinence ». La règle d'accès est appliquée dans la même requête (`buildVisibleSheetsFilter`). Côté Angular, l'**adresse de la page** (`/search?q=…&subject=…&page=…`) est la seule source de la recherche : chaque action modifie l'adresse, qui relance la recherche. Le store de la recherche est fourni par la page, et une nouvelle recherche annule la précédente (`switchMap`).
+- **Conséquences :** « jointure » trouve « jointures », mais un début de mot (« join ») ne trouve rien. La recherche se recharge, se partage et suit les boutons Précédent et Suivant du navigateur. Les tests de recherche tournent sur la base en mémoire (`SheetModel.init()` attend la construction de l'index).
+
+## ADR-026 — Amitiés : un lien par paire, invitation croisée acceptée, lien calculé
+
+- **Contexte :** le sujet demande le partage entre amis. Il faut des invitations (envoyer, accepter, refuser, annuler), éviter les doublons même si deux personnes s'invitent en même temps, et afficher partout (recherche, profil) où en est la relation.
+- **Options :** deux documents par amitié (un par sens) ; **un seul document par paire**, identifié par `pairKey` (les deux identifiants triés) ; stocker la relation sur chaque utilisateur.
+- **Décision :** un document `friendships` par paire, avec un index unique sur `pairKey`. Une invitation vers quelqu'un qui m'a déjà invité **accepte** l'amitié ; si deux créations se croisent, l'index refuse la seconde, qui est rejouée et devient une acceptation. Un refus garde le document (`declined`) pour permettre une nouvelle invitation. La relation (`self`, `none`, `friend`, `request_sent`, `request_received`) est **calculée** à la demande en une requête (`getRelations`). La recherche d'utilisateurs cherche les noms qui contiennent le texte (expression régulière échappée), 20 résultats au maximum. La recherche et les profils sont dans `user-directory.service.ts`, séparé de `user.service.ts`, pour éviter un import circulaire entre utilisateurs, amis et fiches.
+- **Conséquences :** pas de doublon possible, même en cas de concurrence (testé). Un seul bouton « Inviter / Accepter l'invitation » suffit côté Angular (`RelationButtonComponent`), sur la page Amis comme sur un profil. La recherche par expression régulière parcourt la collection des utilisateurs : suffisant à l'échelle du projet.
+
+## ADR-027 — Partages : accès recalculé à chaque requête, historique gardé, cascades centralisées
+
+- **Contexte :** le sujet exige le partage entre amis **et l'arrêt du partage**. Un partage peut viser un ami ou un groupe ; retirer un ami, quitter ou supprimer un groupe doit retirer l'accès. Les fiches, les amis et les groupes ont tous besoin des partages, et les partages ont besoin des fiches (vérifier le propriétaire) : risque d'imports circulaires.
+- **Options :** copier les droits d'accès sur la fiche (liste de lecteurs à tenir à jour) ; **recalculer l'accès à partir des partages actifs** à chaque requête.
+- **Décision :** l'accès est recalculé à chaque requête : `canViewSheet` reçoit `hasActiveShare`, que le service ne cherche que si la réponse en dépend (fiche publiée et privée d'un autre) ; les listes utilisent `buildVisibleSheetsFilter` avec les fiches partagées. Arrêter un partage renseigne `revokedAt` (historique gardé) ; un index unique **partiel** empêche deux partages actifs identiques. Les requêtes d'accès et les cascades (retrait d'un ami, départ d'un membre — ses partages vers le groupe sont arrêtés —, suppression d'un groupe ou d'une fiche) sont dans `shares/share-access.ts`, qui n'importe aucun service ; les opérations du propriétaire sont dans `share.service.ts`. « Partagées avec moi » et les fiches d'un groupe sont calculées par une agrégation MongoDB (une fiche n'apparaît qu'une fois, avec son partage le plus récent ; pagination exacte).
+- **Conséquences :** l'arrêt d'un partage est effectif à la requête suivante, téléchargement compris (les liens déjà délivrés expirent en 5 minutes). Pas d'import circulaire. Chaque lecture d'une fiche privée d'un autre coûte deux petites requêtes (groupes, puis partage), sans importance à cette échelle.
+
+## ADR-028 — Compte de démonstration avec la base en mémoire
+
+- **Contexte :** tant que MongoDB Atlas n'est pas branché, l'API utilise une base en mémoire (ADR-019), vidée à chaque redémarrage : il fallait recréer un compte à chaque lancement pour essayer l'application.
+- **Options :** un script `npm run seed` à lancer à la main (inutile : la base en mémoire disparaît avec le processus qui l'a créée) ; **créer le compte au démarrage de l'API** quand elle utilise la base en mémoire ; un compte codé en dur dans l'authentification (refusé : contournerait les règles).
+- **Décision :** `server.ts` appelle `ensureDemoAccount()` (`src/dev/demo-account.ts`) seulement si `MONGODB_URI` est absente. Le compte passe par le service d'inscription (mot de passe haché, règles habituelles) et reçoit un profil. Ses identifiants sont publics, dans `README.md` ; les journaux n'affichent que l'e-mail.
+- **Conséquences :** on se connecte dès le lancement de `npm run dev`. Le compte n'existe jamais avec une vraie base ni en production (où `MONGODB_URI` est obligatoire). Il ne crée ni amis ni fiches : les autres données restent à créer à la main, et sont perdues au redémarrage.
+
+## ADR-029 — Fil d'activité : écouteurs du bus, règle d'accès appliquée à la lecture
+
+- **Contexte :** ADR-011 prévoit un bus d'événements et un fil d'activité des amis. Il reste à décider ce que le fil montre et comment il reste juste quand les fiches, les amitiés et les groupes changent.
+- **Décision :**
+  - `core/events.ts` : bus typé (`AppEvents`), écouteurs **attendus** dans l'ordre ; l'erreur d'un écouteur est journalisée et ne fait jamais échouer l'action. Les écouteurs du fil sont abonnés une seule fois par `createApp()`.
+  - **Visibilité calculée à la lecture** : le fil ne garde que les activités de mes amis, et une fiche publiée seulement si je peux la voir aujourd'hui (`buildVisibleSheetsFilter`, partages compris) ; une fiche dépubliée, archivée ou dont le partage est arrêté disparaît donc du fil sans rien modifier. Un ajout à un groupe n'est visible que par les membres du groupe, pour ne pas dévoiler la composition des autres groupes.
+  - **Tenue à jour à l'écriture** : une seule activité par fiche publiée (une republication remplace la précédente) ; les activités qui deviennent fausses sont supprimées (fiche supprimée, amitié rompue, groupe supprimé). L'index TTL efface le reste après 90 jours.
+- **Conséquences :** le fil respecte la règle d'accès sans la dupliquer. Les modules n'importent pas le module d'activité. Le calcul du fil demande quelques requêtes (amis, groupes, fiches visibles) avant la requête paginée, suffisant à l'échelle du projet.
+
+## ADR-030 — Modération : seuil sur les signalements ouverts, rôle donné hors de l'API
+
+- **Contexte :** le sujet impose des états de fiche ; l'état « signalée » doit protéger la plateforme sans qu'un seul utilisateur puisse retirer une fiche, et le rôle de modérateur ne doit jamais pouvoir s'obtenir par l'API.
+- **Décision :**
+  - Un signalement exige que la fiche soit **visible** et pas à soi ; un seul par personne et par fiche (index unique). Au **3e signalement ouvert**, une fiche publiée passe à « signalée » par une mise à jour atomique (`{ _id, status: 'published' }`), transition « système » de `sheet.state.ts`.
+  - Une décision ferme tous les signalements ouverts : republier les rejette (il en faudra 3 nouveaux), archiver les accepte et pose `archivedByModerator` (le propriétaire ne peut plus republier).
+  - Le rôle est donné par `npm run make-moderator -- <email>` (`src/scripts/make-moderator.ts`, compilé, donc utilisable aussi sur Render). Avec la base en mémoire, que le script ne peut pas joindre, un **compte modérateur de démonstration** est créé au démarrage, comme le compte étudiant (ADR-028).
+  - Côté Angular, `roleGuard('moderator')` protège `/moderation` et l'entrée du menu n'apparaît que pour les modérateurs ; l'API vérifie le rôle de toute façon.
+- **Conséquences :** pas de retrait abusif par une seule personne ; la file ne contient que des fiches réellement signalées. Une personne qui a signalé une fiche republiée ne peut pas la signaler une deuxième fois.
+
+## ADR-031 — Identité visuelle aux couleurs de l'Université Côte d'Azur
+
+- **Contexte :** le thème Material par défaut (palette azur, police Roboto) donnait une interface générique. L'utilisateur a demandé une interface propre et fluide, inspirée des couleurs de la MIAGE de l'Université Côte d'Azur. Aucune charte graphique n'est publiée en ligne.
+- **Options :** recopier des couleurs à la main dans chaque composant ; un thème Material entièrement fait main ; **des palettes Material 3 générées à partir des couleurs de l'université**, complétées par quelques variables CSS de marque.
+- **Décision :**
+  - Couleurs relevées sur univ-cotedazur.fr (variables CSS du site) : bleu `#004864` (primaire), orangé `#F9B054` (tertiaire, accents), framboise `#C10045` (réservée), gris chaud `#F1F0EF` (fond).
+  - Palettes générées par `ng generate @angular/material:theme-color` dans `client/src/theme/_theme-colors.scss`, utilisées par `mat.theme` dans `styles.scss` ; en clair, le primaire est forcé au bleu exact de l'université (`mat.theme-overrides`).
+  - Variables globales `--uca-*` (couleurs de marque) et `--app-*` (fond, rayon, ombres, durée des transitions), utilisées par les composants au lieu de couleurs codées en dur.
+  - Polices **Outfit** (titres) et **Inter** (texte), chargées depuis Google Fonts : la police de l'université (« Brother 1816 ») est commerciale.
+  - **Mode sombre automatique** (`color-scheme: light dark`, `light-dark()`) : le site suit le réglage du système.
+  - Fluidité : transitions de page du navigateur (`withViewTransitions()`), animations courtes (180 ms) et désactivées si le système demande de réduire les animations.
+- **Conséquences :** l'identité tient dans deux fichiers (`theme/_theme-colors.scss`, `styles.scss`) ; changer une couleur ne demande pas de toucher aux composants. La barre du haut et les bandeaux (accueil, connexion) gardent le bleu de l'université en mode sombre. Les navigateurs sans View Transitions changent de page sans fondu.
+
+## ADR-032 — Déploiement par Blueprint Render, sur `main`, après l'intégration continue
+
+- **Contexte :** l'étape 8 met en ligne l'API et le site Angular sur Render (ADR-004), avec MongoDB Atlas et Supabase. Il faut des réglages reproductibles, aucun secret dans Git, et éviter de déployer une version qui ne passe pas les tests. Supabase met en pause un projet gratuit après une semaine sans activité.
+- **Options :** créer les deux services à la main dans le tableau de bord ; **un Blueprint `render.yaml`** versionné avec le code ; un appel de l'API à travers une réécriture du site statique (même origine, sans CORS), écarté car le réveil de l'API (30 à 60 s) dépasse le délai d'un proxy.
+- **Décision :**
+  - `render.yaml` décrit l'API (Web Service gratuit, Francfort, près d'Atlas et de Supabase en Europe) et le site (Static Site). Les deux suivent `main` et ne se redéploient que si l'intégration continue a réussi (`autoDeployTrigger: checksPass`).
+  - Build de l'API avec `npm ci --include=dev` : `NODE_ENV=production` exclurait TypeScript, nécessaire à la compilation.
+  - Secrets : `JWT_SECRET` généré par Render (`generateValue`) ; `MONGODB_URI`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` en `sync: false`, saisies dans Render.
+  - Le site appelle l'API directement (`apiUrl` dans `environment.ts`), autorisée par `CORS_ORIGIN` ; en-têtes de sécurité ajoutés sur le site statique.
+  - `keep-alive.yml` appelle `/api/health?deep=1` deux fois par semaine (variable du dépôt `API_URL`), pour que Supabase et Atlas voient une activité.
+  - Le Shell de Render n'existe pas avec l'offre gratuite : le rôle de modérateur se donne en lançant `make-moderator` en local avec l'URI de production (ADR-030 le prévoyait aussi sur Render).
+- **Conséquences :** recréer l'environnement se fait en un clic, et une version qui échoue aux tests n'est jamais déployée. Les noms `*.onrender.com` étant uniques, un nom déjà pris oblige à corriger `apiUrl` et `CORS_ORIGIN` (procédure dans DEPLOIEMENT.md). Pas encore de `Content-Security-Policy` sur le site.

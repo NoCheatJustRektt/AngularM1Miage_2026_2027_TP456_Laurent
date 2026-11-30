@@ -1,0 +1,119 @@
+<h1>Amis</h1>
+
+<mat-card appearance="outlined" class="search">
+  <mat-card-content>
+    <app-user-search
+      [results]="store.searchResults()"
+      [isSearching]="store.isSearching()"
+      [busyUserId]="busyId()"
+      (queryChange)="store.search($event)"
+      (invite)="invite($event)"
+    />
+  </mat-card-content>
+</mat-card>
+
+@if (store.isLoading()) {
+  <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement de vos amis" />
+} @else if (store.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else {
+  <mat-tab-group mat-stretch-tabs="false">
+    <mat-tab [label]="'Mes amis (' + store.friends().length + ')'">
+      @if (store.friends().length === 0) {
+        <app-empty-state
+          icon="group_add"
+          message="Vous n'avez pas encore d'amis. Cherchez un étudiant ci-dessus pour l'inviter."
+        />
+      } @else {
+        <ul class="list" aria-label="Mes amis">
+          @for (friend of store.friends(); track friend.id) {
+            <li class="row">
+              <mat-icon class="avatar" aria-hidden="true">account_circle</mat-icon>
+              <div class="identity">
+                <a class="name" [routerLink]="['/users', friend.id]">{{ friend.username }}</a>
+                @if (describe(friend); as details) {
+                  <span class="details">{{ details }}</span>
+                }
+              </div>
+              <button
+                mat-button
+                type="button"
+                [disabled]="busyId() === friend.id"
+                (click)="removeFriend(friend)"
+              >
+                <mat-icon aria-hidden="true">person_remove</mat-icon>
+                Retirer
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </mat-tab>
+
+    <mat-tab [label]="'Invitations reçues (' + store.received().length + ')'">
+      @if (store.received().length === 0) {
+        <app-empty-state icon="mail" message="Aucune invitation en attente." />
+      } @else {
+        <ul class="list" aria-label="Invitations reçues">
+          @for (request of store.received(); track request.id) {
+            <li class="row">
+              <mat-icon class="avatar" aria-hidden="true">account_circle</mat-icon>
+              <div class="identity">
+                <a class="name" [routerLink]="['/users', request.user.id]">{{
+                  request.user.username
+                }}</a>
+                <span class="details">vous invite à devenir amis</span>
+              </div>
+              <div class="actions">
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="busyId() === request.id"
+                  (click)="accept(request)"
+                >
+                  Accepter
+                </button>
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="busyId() === request.id"
+                  (click)="decline(request)"
+                >
+                  Refuser
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </mat-tab>
+
+    <mat-tab [label]="'Invitations envoyées (' + store.sent().length + ')'">
+      @if (store.sent().length === 0) {
+        <app-empty-state icon="outgoing_mail" message="Aucune invitation envoyée en attente." />
+      } @else {
+        <ul class="list" aria-label="Invitations envoyées">
+          @for (request of store.sent(); track request.id) {
+            <li class="row">
+              <mat-icon class="avatar" aria-hidden="true">account_circle</mat-icon>
+              <div class="identity">
+                <a class="name" [routerLink]="['/users', request.user.id]">{{
+                  request.user.username
+                }}</a>
+                <span class="details">n'a pas encore répondu</span>
+              </div>
+              <button
+                mat-button
+                type="button"
+                [disabled]="busyId() === request.id"
+                (click)="cancel(request)"
+              >
+                Annuler
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </mat-tab>
+  </mat-tab-group>
+}

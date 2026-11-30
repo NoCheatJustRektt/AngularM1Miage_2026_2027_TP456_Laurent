@@ -1,0 +1,8 @@
+<a class="account-card" routerLink="/profile" [attr.aria-label]="'Mon profil : ' + user().username">
+  <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+  <span class="text">
+    <span class="name">{{ user().username }}</span>
+    <span class="subtitle">{{ subtitle() }}</span>
+  </span>
+  <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+</a>

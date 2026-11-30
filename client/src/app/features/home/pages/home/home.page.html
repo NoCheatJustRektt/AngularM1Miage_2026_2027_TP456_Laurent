@@ -1,10 +1,97 @@
 <section class="welcome">
-  <h1>Bienvenue sur StudyShare</h1>
-  <p>
-    Partagez vos fiches de révision avec vos amis et vos groupes, et retrouvez celles des autres
-    étudiants.
-  </p>
-  <p class="notice">Le site est en construction : les fonctionnalités arrivent étape par étape.</p>
+  <div class="welcome-text">
+    <p class="eyebrow">MIAGE · Université Côte d'Azur</p>
+    <h1>Bonjour {{ username() }}, bienvenue sur StudyShare</h1>
+    <p>
+      Partagez vos fiches de révision avec vos amis et vos groupes, et retrouvez celles des autres
+      étudiants.
+    </p>
+  </div>
+  <div class="welcome-actions">
+    <a mat-flat-button class="cta" routerLink="/sheets/new">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nouvelle fiche
+    </a>
+    <a mat-stroked-button class="secondary-cta" routerLink="/search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      Rechercher
+    </a>
+  </div>
+</section>
+
+<section class="recent" aria-labelledby="recent-title">
+  <div class="section-header">
+    <h2 id="recent-title">Récemment ajoutées</h2>
+    <a mat-button routerLink="/search" [queryParams]="{ sort: 'recent' }">Voir tout</a>
+  </div>
+  @switch (recent().state) {
+    @case ('loading') {
+      <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement des fiches" />
+    }
+    @case ('error') {
+      <p class="error" role="alert">Les fiches récentes n'ont pas pu être chargées.</p>
+    }
+    @case ('loaded') {
+      @if (recentSheets().length === 0) {
+        <app-empty-state icon="auto_stories" message="Aucune fiche publique pour l'instant.">
+          <a mat-stroked-button routerLink="/sheets/new">Partager la première fiche</a>
+        </app-empty-state>
+      } @else {
+        <ul class="grid">
+          @for (sheet of recentSheets(); track sheet.id) {
+            <li><app-sheet-card [sheet]="sheet" /></li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
+<section class="shared" aria-labelledby="shared-title">
+  <div class="section-header">
+    <h2 id="shared-title">Partagées avec moi</h2>
+  </div>
+  @switch (shared().state) {
+    @case ('loading') {
+      <mat-progress-spinner
+        mode="indeterminate"
+        diameter="40"
+        aria-label="Chargement des fiches partagées"
+      />
+    }
+    @case ('error') {
+      <p class="error" role="alert">Les fiches partagées avec vous n'ont pas pu être chargées.</p>
+    }
+    @case ('loaded') {
+      @if (sharedSheets().length === 0) {
+        <app-empty-state icon="share" message="Aucune fiche partagée avec vous pour l'instant.">
+          <a mat-stroked-button routerLink="/friends">Trouver des amis</a>
+        </app-empty-state>
+      } @else {
+        <ul class="grid">
+          @for (sheet of sharedSheets(); track sheet.id) {
+            <li>
+              <app-sheet-card [sheet]="sheet">
+                <span class="shared-by">
+                  Partagée par {{ sheet.sharedBy.username }}
+                  @if (sheet.sharedVia !== 'direct') {
+                    · groupe {{ sheet.sharedVia.name }}
+                  }
+                </span>
+              </app-sheet-card>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
+<section class="activity" aria-labelledby="activity-title">
+  <div class="section-header">
+    <h2 id="activity-title">Activité de mes amis</h2>
+  </div>
+  <app-activity-feed />
 </section>
 
 <mat-card class="status" appearance="outlined">

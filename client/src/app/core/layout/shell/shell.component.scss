@@ -4,33 +4,270 @@
   height: 100%;
 }
 
+// Barre du haut aux couleurs de l'Université Côte d'Azur : bleu UCA, liseré orangé.
 .toolbar {
   position: relative;
   z-index: 2;
   gap: 8px;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
+  height: 64px;
+  border-bottom: 3px solid var(--uca-amber);
+  background: linear-gradient(90deg, var(--uca-blue-dark), var(--uca-blue));
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: inherit;
   text-decoration: none;
-  font: var(--mat-sys-title-large);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--uca-amber);
+  color: var(--uca-blue-dark);
+  transition: transform var(--app-transition);
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: var(--mat-sys-title-large-font);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user-button,
+.new-sheet,
+.toolbar-action {
+  color: inherit;
+}
+
+.new-sheet {
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+}
+
+.quick-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, 40vw);
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 85%);
+  transition:
+    background-color var(--app-transition),
+    color var(--app-transition);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: var(--mat-sys-body-large);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 70%);
+    }
+  }
+
+  // Au focus, le champ devient blanc pour bien lire ce qu'on tape.
+  &:focus-within {
+    background: #ffffff;
+    color: var(--uca-blue);
+    outline: 2px solid var(--uca-amber);
+
+    input::placeholder {
+      color: #5c5f61;
+    }
+  }
+}
+
+// Sur un écran étroit (téléphone, tablette), seules les icônes restent visibles :
+// la recherche rapide prend la place des libellés.
+@media (max-width: 799px) {
+  .username,
+  .new-sheet-label,
+  .brand-tagline {
+    display: none;
+  }
+
+  // Sans libellé, ces boutons prennent la largeur d'une icône (pas de défilement horizontal).
+  .user-button,
+  .new-sheet {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+
+  .new-sheet {
+    border: none;
+  }
 }
 
 .container {
   flex: 1;
+  background: transparent;
 }
 
+// Menu latéral : sections titrées, entrée active en pastille avec un repère orangé,
+// carte du compte en bas.
 .sidenav {
-  width: 240px;
+  width: 256px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background: linear-gradient(
+    180deg,
+    var(--mat-sys-surface-container-low),
+    var(--mat-sys-surface-container) 100%
+  );
+
+  --mat-list-active-indicator-shape: 12px;
+  --mat-list-active-indicator-color: var(--mat-sys-primary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-surface-variant);
+  --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-primary);
+  --mat-list-list-item-label-text-weight: 500;
+  --mat-list-list-item-one-line-container-height: 44px;
+}
+
+// Le contenu occupe toute la hauteur : la carte du compte reste en bas du menu.
+.sidenav-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 8px 12px 16px;
+}
+
+.nav {
+  padding: 0;
+}
+
+.nav-section {
+  margin: 0;
+  padding: 16px 12px 6px;
+  height: auto;
+  font: var(--mat-sys-label-small);
+  font-family: var(--mat-sys-label-small-font);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.nav-item {
+  position: relative;
+  margin-bottom: 2px;
+  border-radius: 12px;
+  transition: background-color var(--app-transition);
+
+  mat-icon {
+    transition:
+      color var(--app-transition),
+      transform var(--app-transition);
+  }
+
+  &:hover mat-icon {
+    transform: translateX(2px);
+  }
+
+  // Repère orangé à gauche de l'entrée active.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--uca-amber);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition:
+      opacity var(--app-transition),
+      transform var(--app-transition);
+  }
+
+  &.mdc-list-item--activated {
+    --mat-list-list-item-leading-icon-color: var(--mat-sys-on-primary-container);
+    --mat-list-list-item-label-text-color: var(--mat-sys-on-primary-container);
+    --mat-list-list-item-label-text-weight: 600;
+
+    &::after {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+// Carte du compte (AccountCardComponent), poussée en bas du menu.
+.account {
+  margin-top: auto;
+}
+
+.sidenav-footer {
+  margin: 12px 0 0;
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+  opacity: 0.8;
 }
 
 .content {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 28px 24px 48px;
+  animation: page-enter 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 599px) {
+  .content {
+    padding: 20px 16px 40px;
+  }
+}
+
+// Arrivée de la page : léger fondu vers le haut.
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

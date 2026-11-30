@@ -1,0 +1,65 @@
+@if (store.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else if (!store.isLoading() && store.activities().length === 0) {
+  <app-empty-state icon="dynamic_feed" message="Aucune activité récente de vos amis.">
+    <a mat-stroked-button routerLink="/friends">Trouver des amis</a>
+  </app-empty-state>
+} @else {
+  <ul class="feed" aria-label="Activité de mes amis">
+    @for (activity of store.activities(); track activity.id) {
+      <li class="item">
+        <mat-icon class="icon" aria-hidden="true">{{ icons[activity.type] }}</mat-icon>
+        <div class="body">
+          <p class="text">
+            <a [routerLink]="['/users', activity.actor.id]">{{ activity.actor.username }}</a>
+            @switch (activity.type) {
+              @case ('sheet.published') {
+                @if (activity.sheet; as sheet) {
+                  a publié
+                  <a class="sheet" [routerLink]="['/sheets', sheet.id]">« {{ sheet.title }} »</a>
+                }
+              }
+              @case ('friendship.accepted') {
+                @if (activity.targetUser; as friend) {
+                  @if (friend.id === myId()) {
+                    et vous êtes maintenant amis
+                  } @else {
+                    et
+                    <a [routerLink]="['/users', friend.id]">{{ friend.username }}</a>
+                    sont maintenant amis
+                  }
+                }
+              }
+              @case ('group.member_added') {
+                @if (activity.targetUser; as member) {
+                  @if (member.id === myId()) {
+                    vous a ajouté au groupe
+                  } @else {
+                    a ajouté
+                    <a [routerLink]="['/users', member.id]">{{ member.username }}</a>
+                    au groupe
+                  }
+                  @if (activity.group; as group) {
+                    <a [routerLink]="['/groups', group.id]">{{ group.name }}</a>
+                  }
+                }
+              }
+            }
+          </p>
+          <time class="date" [attr.datetime]="activity.createdAt">
+            {{ activity.createdAt | date: "dd/MM/yyyy 'à' HH:mm" }}
+          </time>
+        </div>
+      </li>
+    }
+  </ul>
+  @if (store.isLoading()) {
+    <mat-progress-spinner
+      mode="indeterminate"
+      diameter="32"
+      aria-label="Chargement de l'activité"
+    />
+  } @else if (store.hasMore()) {
+    <button mat-button type="button" class="more" (click)="store.loadMore()">Voir plus</button>
+  }
+}

@@ -1,0 +1,70 @@
+# Blueprint Render : crée l'API et le site Angular en une fois (voir docs/DEPLOIEMENT.md).
+# Render → New → Blueprint → choisir ce dépôt. Les services suivent la branche main.
+# Les valeurs secrètes (sync: false) sont demandées par Render à la création, jamais écrites ici.
+
+services:
+  # API Express (Web Service, offre gratuite : veille après 15 min sans requête).
+  - type: web
+    name: studyshare-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # Déploie seulement si l'intégration continue (lint, tests, build) a réussi.
+    autoDeployTrigger: checksPass
+    # --include=dev : TypeScript sert à compiler, alors que NODE_ENV=production les exclurait.
+    buildCommand: npm ci --include=dev && npm run build -w shared && npm run build -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '26'
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      # Secret aléatoire généré par Render, jamais connu en dehors du service.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: '12'
+      # Adresse exacte du site Angular ci-dessous (à corriger si Render lui donne un autre nom).
+      - key: CORS_ORIGIN
+        value: https://studyshare.onrender.com
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: studyshare-files
+
+  # Application Angular (Static Site, gratuit, sans mise en veille).
+  - type: web
+    name: studyshare
+    runtime: static
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci && npm run build -w shared && npm run build -w client
+    staticPublishPath: client/dist/client/browser
+    envVars:
+      - key: NODE_VERSION
+        value: '26'
+    # Les adresses Angular (/sheets/123…) renvoient index.html, même au rechargement.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

@@ -1,7 +1,7 @@
 # Déploiement
 
 > Guide pas à pas pour mettre StudyShare en ligne gratuitement : **Render** (front + API), **MongoDB Atlas** (données), **Supabase Storage** (fichiers).
-> ⚠️ Ce guide sera vérifié et complété à l'étape 8. Les offres gratuites évoluent : vérifier les limites sur le site de chaque service.
+> Ordre : 1. MongoDB Atlas → 2. Supabase → 3. fusion dans `main` → 4. Blueprint Render → 5. vérifications. Les offres gratuites évoluent : vérifier les limites sur le site de chaque service.
 
 ## Vue d'ensemble
 
@@ -19,17 +19,17 @@
 | `NODE_VERSION` | `26` | Version de Node.js utilisée par Render (Angular 22 exige au moins 22.22.3) |
 | `NODE_ENV` | `production` | |
 | `PORT` | `3000` | Fourni par Render |
-| `MONGODB_URI` | `mongodb+srv://…/studyshare` | Chaîne de connexion Atlas |
-| `JWT_SECRET` | 64 caractères aléatoires | Différent du développement |
-| `JWT_EXPIRES_IN` | `7d` | |
+| `MONGODB_URI` | `mongodb+srv://…/studyshare` | Chaîne de connexion Atlas, saisie à la création du Blueprint |
+| `JWT_SECRET` | 64 caractères aléatoires | **Secret.** Obligatoire en production, 32 caractères minimum, différent du développement. **Généré par Render** (`generateValue` dans `render.yaml`) : rien à saisir |
+| `JWT_EXPIRES_IN` | `7d` | Durée d'une session |
+| `BCRYPT_ROUNDS` | `12` | Coût du hachage des mots de passe (4 à 15) |
 | `CORS_ORIGIN` | `https://studyshare.onrender.com` | Adresse exacte du site Angular |
-| `STORAGE_DRIVER` | `supabase` | `memory` en développement ou en test |
-| `SUPABASE_URL` | `https://xxxx.supabase.co` | |
-| `SUPABASE_SERVICE_ROLE_KEY` | `…` | **Secret.** Uniquement dans Render |
-| `SUPABASE_BUCKET` | `studyshare-files` | |
-| `MAX_FILE_SIZE_MB` | `20` | |
-| `USER_QUOTA_MB` | `50` | |
-| `SIGNED_URL_TTL_SECONDS` | `300` | Durée de validité des liens de téléchargement |
+| `STORAGE_DRIVER` | `supabase` | **`supabase` obligatoire en production** (l'API refuse de démarrer sinon). `memory` en développement ou en test (défaut) |
+| `SUPABASE_URL` | `https://xxxx.supabase.co` | Obligatoire si `STORAGE_DRIVER=supabase` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `…` | **Secret.** Obligatoire si `STORAGE_DRIVER=supabase`. Uniquement dans Render |
+| `SUPABASE_BUCKET` | `studyshare-files` | Facultatif, `studyshare-files` par défaut |
+
+Les limites des fichiers ne sont **pas** des variables d'environnement : elles sont partagées avec Angular et définies une seule fois dans `shared/src/constants` (20 Mo par fichier, 5 fichiers par fiche, quota de 50 Mo, liens de téléchargement valables 300 secondes).
 
 Le modèle sans valeurs secrètes est `server/.env.example`.
 
@@ -49,32 +49,39 @@ Le modèle sans valeurs secrètes est `server/.env.example`.
 4. **Project Settings → API** : copier l'**URL du projet** (`SUPABASE_URL`) et la clé **`service_role`** (`SUPABASE_SERVICE_ROLE_KEY`).
 5. Ne jamais mettre cette clé dans le code, dans Angular ou dans Git.
 
-## 3. Render
+## 3. Render (Blueprint `render.yaml`)
 
-### API (Web Service)
+Les deux services sont décrits dans [`render.yaml`](../render.yaml) (ADR-032) et suivent la branche **`main`** : fusionner `develop` dans `main` et pousser **avant** de créer le Blueprint.
 
-1. Créer un compte Render et le relier au dépôt GitHub.
-2. **New → Web Service**, offre gratuite.
-3. Commande de build : `npm ci && npm run build -w shared && npm run build -w server`
-4. Commande de démarrage : `npm run start -w server`
-5. **Health Check Path** : `/api/health`
-6. Ajouter toutes les variables d'environnement ci-dessus.
+| | API (`studyshare-api`) | Site Angular (`studyshare`) |
+|---|---|---|
+| Type | Web Service Node, offre gratuite, région Francfort | Static Site |
+| Build | `npm ci --include=dev && npm run build -w shared && npm run build -w server` | `npm ci && npm run build -w shared && npm run build -w client` |
+| Démarrage / publication | `npm run start -w server` | dossier `client/dist/client/browser` |
+| Vérification de santé | `/api/health` | — |
+| Particularités | `--include=dev` : avec `NODE_ENV=production`, npm n'installerait pas TypeScript, nécessaire à la compilation | Réécriture `/*` → `/index.html` (rechargement de `/sheets/123`) ; en-têtes `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` |
+| Redéploiement | À chaque push sur `main`, **seulement si l'intégration continue a réussi** (`autoDeployTrigger: checksPass`) | Idem |
 
-### Front (Static Site)
+### Création
 
-1. **New → Static Site**, même dépôt.
-2. Commande de build : `npm ci && npm run build -w shared && npm run build -w client`
-3. Dossier publié : `client/dist/client/browser`
-4. **Redirects/Rewrites** : source `/*`, destination `/index.html`, action *Rewrite* (pour que les adresses Angular comme `/sheets/123` fonctionnent au rechargement).
-5. L'adresse de l'API est fixée dans `client/src/environments/environment.ts` (`apiUrl`).
+1. Créer un compte Render (connexion avec GitHub) et autoriser l'accès au dépôt.
+2. **New → Blueprint**, choisir le dépôt et la branche `main`. Render lit `render.yaml` et affiche les deux services.
+3. Saisir les trois valeurs demandées (`sync: false`) : `MONGODB_URI`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. `JWT_SECRET` est généré par Render ; les autres variables sont déjà dans le fichier.
+4. **Apply** : Render compile et démarre les deux services (plusieurs minutes la première fois).
 
-### Fichier `render.yaml`
+### Si Render donne un autre nom aux services
 
-À l'étape 8, ces réglages seront écrits dans `render.yaml` (Blueprint Render), pour recréer les deux services en un clic.
+Les adresses `*.onrender.com` sont uniques sur tout Render. Si `studyshare` ou `studyshare-api` est déjà pris, Render ajoute un suffixe (par exemple `studyshare-api-x1y2.onrender.com`). Il faut alors aligner, sur une branche de correction :
+
+- `client/src/environments/environment.ts` → `apiUrl` = adresse réelle de l'API, suivie de `/api` ;
+- `render.yaml` → `CORS_ORIGIN` = adresse réelle du site (sans `/` final), et la même valeur dans **Environment** du service API.
+
+Sans cela, le site appelle une mauvaise adresse, ou l'API refuse ses requêtes (erreur CORS dans la console).
 
 ## 4. Vérifications après déploiement
 
 - [ ] `GET https://<api>/api/health` répond `{ "status": "ok" }`
+- [ ] Donner le rôle modérateur à un compte. Le **Shell** de Render n'existe pas avec l'offre gratuite : lancer le script en local avec la base de production, sans l'écrire dans `server/.env` (PowerShell : `$env:MONGODB_URI = "<uri-de-production>"; npm run make-moderator -- <email>`, puis fermer le terminal)
 - [ ] `GET https://<api>/api/health?deep=1` répond `database: ok` et `storage: ok`
 - [ ] Le site s'affiche, l'inscription et la connexion fonctionnent
 - [ ] Un fichier envoyé apparaît dans le bucket Supabase, sous `users/<id>/`
@@ -89,6 +96,13 @@ Le modèle sans valeurs secrètes est `server/.env.example`.
 2. Vérifier que le projet Supabase n'est pas en pause (tableau de bord Supabase), ou lancer `/api/health?deep=1`.
 3. Préparer deux ou trois comptes de démonstration (dont un modérateur) avec des fiches, des amis et un groupe.
 
-## 6. Garder les services éveillés (optionnel)
+## 6. Appel de santé planifié (Supabase)
 
-Une tâche GitHub Actions planifiée pourra appeler `/api/health?deep=1` régulièrement, ce qui sollicite MongoDB et Supabase. À décider à l'étape 8, en vérifiant que c'est conforme aux conditions d'utilisation des services.
+Supabase met en pause un projet gratuit après environ une semaine sans activité. La tâche [`.github/workflows/keep-alive.yml`](../.github/workflows/keep-alive.yml) appelle `GET /api/health?deep=1` **le lundi et le jeudi à 6 h (UTC)** : l'appel sollicite MongoDB et Supabase. Ce n'est pas un maintien en éveil de l'API (elle se rendort après 15 minutes), seulement une activité minimale pour que les projets gratuits ne soient pas suspendus.
+
+Mise en route, après le déploiement :
+
+1. GitHub → dépôt → **Settings → Secrets and variables → Actions → Variables** → **New repository variable** : nom `API_URL`, valeur `https://studyshare-api.onrender.com/api` (ou l'adresse réelle).
+2. **Actions → Appel de santé planifié → Run workflow** pour un premier essai : la tâche doit réussir (l'API peut mettre jusqu'à une minute à se réveiller ; jusqu'à 5 essais).
+
+Sans la variable `API_URL`, la tâche ne fait rien. GitHub ne lance les tâches planifiées que depuis la branche par défaut (`main`), et les suspend après 60 jours sans activité sur le dépôt.
