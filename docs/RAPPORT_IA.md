@@ -1043,3 +1043,34 @@ Commence l'étape 7 sur la modération
 **Tests :** 20 tests serveur et 17 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 308/308 (lignes 95,3 %), client 281/281 (lignes 77,4 %) ; `npm run build` OK.
 
 **Points en suspens :** validation de la fusion de `feature/07-moderation` dans `develop` ; étape 8 (déploiement) ; serveur Angular resté actif sur le port 4200 (pid 21300).
+
+---
+
+## Prompt n°31 — 2026-11-30 19:16:26
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 7 par l'utilisateur, puis fusion de `feature/07-moderation` dans `develop`.
+
+**Étape :** 7 — Modération (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/07-moderation` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°31
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 308 tests serveur et 281 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 8 (déploiement sur Render avec MongoDB Atlas et Supabase, finitions, rapport final) à démarrer.
