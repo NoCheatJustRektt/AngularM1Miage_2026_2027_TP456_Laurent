@@ -1132,3 +1132,33 @@ On commence l'étape 8. Donne moi les étapes à faire
 **Tests :** aucun.
 
 **Points en suspens :** accord de l'utilisateur pour préparer le code de déploiement ; création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur.
+
+---
+
+## Prompt n°34 — 2026-11-30 19:42:00
+
+### Prompt
+
+````text
+Vu que je n'ai pas merge dans main, Render pourra pas créer les deux services non ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réponse à la question de l'utilisateur : Render peut-il créer les services alors que `main` n'a pas été mise à jour ? Explication du fonctionnement de Render (une branche par Blueprint et par service) et du déroulé recommandé.
+
+**Étape :** 8 — Déploiement et finitions (préparation).
+
+**Actions réalisées :**
+- Vérification sur GitHub : `origin/main` a 43 commits de retard sur `origin/develop` (dernière fusion il y a 21 heures, avant l'étape 2 environ) et ne contient pas de `render.yaml`.
+- Explication : un Blueprint Render lit `render.yaml` dans la branche choisie à sa création (par défaut la branche par défaut du dépôt, `main`) et chaque service déploie une seule branche (champ `branch`, modifiable). Sans `render.yaml` dans la branche choisie, Render ne crée rien.
+- Recommandation : garder `main` comme branche de production. Déroulé : l'assistant prépare `render.yaml` sur `feature/08-deployment` ; fusion dans `develop` après validation ; l'utilisateur fusionne `develop` dans `main` et pousse ; création du Blueprint sur `main`. Alternative possible : déployer `develop` pour un essai, puis basculer sur `main`.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°34
+
+**Décisions prises :** aucune (déroulé proposé à l'utilisateur).
+
+**Tests :** aucun.
+
+**Points en suspens :** accord de l'utilisateur pour préparer `render.yaml` et le code de déploiement.
