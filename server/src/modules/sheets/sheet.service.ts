@@ -15,6 +15,7 @@ import {
 } from '@studyshare/shared';
 
 import { AppError } from '../../core/errors.js';
+import { emit } from '../../core/events.js';
 import { logger } from '../../core/logger.js';
 import type { UploadedFile } from '../../core/middlewares/upload.middleware.js';
 import { getStorage } from '../../storage/index.js';
@@ -240,6 +241,9 @@ export async function changeSheetStatus(
     sheet.publishedAt = new Date();
   }
   await sheet.save();
+  if (status === 'published') {
+    await emit('sheet.published', { actorId: user.id, sheetId: sheet.id });
+  }
   return toSheet(sheet, user);
 }
 
@@ -248,6 +252,7 @@ export async function deleteSheet(user: UserDocument, sheetId: string): Promise<
   const sheet = await findEditableSheet(user, sheetId);
   await sheet.deleteOne();
   await deleteSheetShares(sheet.id);
+  await emit('sheet.deleted', { sheetId: sheet.id });
   await discardFiles(
     user.id,
     sheet.files.map((file) => file.storageKey),

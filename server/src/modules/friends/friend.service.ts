@@ -11,6 +11,7 @@ import type {
 } from '@studyshare/shared';
 
 import { AppError, isDuplicateKeyError } from '../../core/errors.js';
+import { emit } from '../../core/events.js';
 import { revokeSharesBetween } from '../shares/share-access.js';
 import { toPublicUser } from '../users/user.mapper.js';
 import type { UserDocument } from '../users/user.model.js';
@@ -60,6 +61,7 @@ export async function sendFriendRequest(
     existing.status = 'accepted';
     existing.respondedAt = new Date();
     await existing.save();
+    await emit('friendship.accepted', { actorId: me.id, targetUserId: userId });
     return toResponse(existing);
   }
   if (existing) {
@@ -85,15 +87,18 @@ export async function sendFriendRequest(
   }
 }
 
-/** Mes amis, triés par nom. */
-export async function listFriends(me: UserDocument): Promise<PublicUser[]> {
+/** Identifiants de mes amis. */
+export async function listFriendIds(me: UserDocument): Promise<string[]> {
   const friendships = await FriendshipModel.find({
     status: 'accepted',
     $or: [{ requester: me._id }, { recipient: me._id }],
   });
-  const users = await findUsersByIds(
-    friendships.map((friendship) => otherUserId(friendship, me.id)),
-  );
+  return friendships.map((friendship) => otherUserId(friendship, me.id));
+}
+
+/** Mes amis, triés par nom. */
+export async function listFriends(me: UserDocument): Promise<PublicUser[]> {
+  const users = await findUsersByIds(await listFriendIds(me));
   return [...users.values()].sort((a, b) => a.username.localeCompare(b.username)).map(toPublicUser);
 }
 
@@ -107,6 +112,7 @@ export async function removeFriend(me: UserDocument, userId: string): Promise<vo
     throw new AppError(404, 'NOT_FRIENDS', 'Cet utilisateur ne fait pas partie de vos amis.');
   }
   await revokeSharesBetween(me.id, userId);
+  await emit('friendship.removed', { userId: me.id, otherUserId: userId });
 }
 
 /** Sommes-nous amis ? */
@@ -151,6 +157,12 @@ export async function respondToFriendRequest(
   );
   if (!request) {
     throw requestNotFound();
+  }
+  if (action === 'accept') {
+    await emit('friendship.accepted', {
+      actorId: me.id,
+      targetUserId: request.requester.toString(),
+    });
   }
   return toResponse(request);
 }

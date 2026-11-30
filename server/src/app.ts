@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './core/middlewares/error-handler.middleware.js';
 import { notFound } from './core/middlewares/not-found.middleware.js';
+import { registerActivityListeners } from './modules/activity/activity.listeners.js';
+import { activityRouter } from './modules/activity/activity.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { friendsRouter } from './modules/friends/friend.routes.js';
 import { groupsRouter } from './modules/groups/group.routes.js';
@@ -17,6 +19,8 @@ import { createMemoryDownloadRouter } from './storage/memory-download.routes.js'
 
 /** Crée l'application Express sans la démarrer (utilisée telle quelle par les tests). */
 export function createApp(): Express {
+  // Le fil d'activité écoute les événements des autres modules (sans effet si c'est déjà fait).
+  registerActivityListeners();
   const app = express();
 
   // Sur Render, l'API est derrière un proxy : l'adresse IP réelle (limitation des tentatives)
@@ -35,6 +39,7 @@ export function createApp(): Express {
   app.use('/api/sheets', sheetsRouter);
   app.use('/api/friends', friendsRouter);
   app.use('/api/groups', groupsRouter);
+  app.use('/api/activity', activityRouter);
 
   // Stockage en mémoire (développement, tests) : l'API sert elle-même les liens signés.
   const storage = getStorage();

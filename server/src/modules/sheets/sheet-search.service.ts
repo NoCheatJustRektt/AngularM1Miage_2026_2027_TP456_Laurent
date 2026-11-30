@@ -2,7 +2,7 @@
 // « partagées avec moi » et fiches d'un groupe.
 // La recherche et les fiches d'un utilisateur passent par buildVisibleSheetsFilter (sheet.policy.ts) ;
 // les listes de partages ne contiennent que des fiches publiées avec un partage actif (même règle).
-import mongoose, { type SortOrder } from 'mongoose';
+import mongoose, { type SortOrder, type Types } from 'mongoose';
 import type { z } from 'zod';
 
 import type {
@@ -48,6 +48,16 @@ async function toSummaries(sheets: SheetDocument[]): Promise<SheetSummary[]> {
     const owner = owners.get(sheet.owner.toString());
     return owner ? [toSheetSummary(sheet, owner)] : [];
   });
+}
+
+/** Résumés de ces fiches, par identifiant (utilisé par le fil d'activité). */
+export async function summarizeSheets(
+  sheetIds: (Types.ObjectId | string)[],
+): Promise<Map<string, SheetSummary>> {
+  if (sheetIds.length === 0) return new Map();
+  // trusted() : opérateur voulu par le code, à ne pas neutraliser par sanitizeFilter (core/db.ts).
+  const sheets = await SheetModel.find({ _id: mongoose.trusted({ $in: sheetIds }) });
+  return new Map((await toSummaries(sheets)).map((summary) => [summary.id, summary]));
 }
 
 /** Les dernières fiches publiques publiées sur la plateforme. */

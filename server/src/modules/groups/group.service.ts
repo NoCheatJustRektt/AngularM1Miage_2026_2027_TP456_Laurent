@@ -8,6 +8,7 @@ import {
 } from '@studyshare/shared';
 
 import { AppError } from '../../core/errors.js';
+import { emit } from '../../core/events.js';
 import { areFriends } from '../friends/friend.service.js';
 import { revokeGroupShares, revokeMemberGroupShares } from '../shares/share-access.js';
 import { listGroupSheets as listSheetsSharedWithGroup } from '../sheets/sheet-search.service.js';
@@ -112,6 +113,7 @@ export async function deleteGroup(me: UserDocument, groupId: string): Promise<vo
   const group = await findOwnedGroup(me, groupId);
   await group.deleteOne();
   await revokeGroupShares(group.id);
+  await emit('group.deleted', { groupId: group.id });
 }
 
 /** Ajoute un de mes amis au groupe (créateur seulement). */
@@ -137,6 +139,7 @@ export async function addMember(me: UserDocument, groupId: string, userId: strin
     { returnDocument: 'after' },
   );
   if (!updated) throw groupNotFound();
+  await emit('group.member_added', { actorId: me.id, targetUserId: userId, groupId: group.id });
   return toGroup(updated);
 }
 
