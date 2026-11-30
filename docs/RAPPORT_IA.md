@@ -1688,3 +1688,33 @@ srv-dc6tcbtg1s2s739patfg
 **Tests :** aucun.
 
 **Points en suspens :** adresse de l'API (lien affiché sous le nom du service sur sa page Render), puis correction d'`apiUrl`, lint, tests, build et vérifications en ligne.
+
+---
+
+## Prompt n°51 — 2026-11-30 22:34:08
+
+### Prompt
+
+````text
+j'ai uniquement ces environnements, ce serait pas ça le problème ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'utilisateur montre des variables d'environnement Render réduites à `NODE_VERSION`. C'est normal pour le site Angular (Static Site), mais pas pour l'API : sans ses variables, elle ne peut pas démarrer, ce qui correspond au journal du prompt n°47.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Comparaison avec `render.yaml` : le Static Site ne déclare que `NODE_VERSION` ; l'API en déclare onze.
+- Explication : sans `MONGODB_URI`, l'API tente `localhost`, la connexion échoue au bout de 10 s, le processus s'arrête avant d'ouvrir le port (« No open ports detected »).
+- Liste des variables à saisir dans **Environment** du service API, avec les valeurs non secrètes. Les secrets ne passent pas par le chat ; `JWT_SECRET` est généré par Render (bouton **Generate**).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°51
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun (diagnostic de configuration).
+
+**Points en suspens :** savoir à quel service appartient la capture ; adresse de l'API pour corriger `apiUrl` ; vérifications en ligne.
