@@ -1,5 +1,5 @@
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSidenav } from '@angular/material/sidenav';
 import { By } from '@angular/platform-browser';
@@ -24,13 +24,17 @@ const USER: User = {
   createdAt: '2026-11-04T10:00:00.000Z',
 };
 
+@Component({ template: '' })
+class EmptyPage {}
+
 async function createShell(isHandset: boolean) {
   const state: BreakpointState = { matches: isHandset, breakpoints: {} };
   const authStore = { user: signal<User | null>(USER), logout: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [ShellComponent],
     providers: [
-      provideRouter([]),
+      // Toute adresse mène à une page vide : on peut naviguer pour tester le menu actif.
+      provideRouter([{ path: '**', component: EmptyPage }]),
       { provide: BreakpointObserver, useValue: { observe: () => of(state) } },
       { provide: AuthStore, useValue: authStore },
     ],
@@ -131,5 +135,21 @@ describe('ShellComponent', () => {
     expect(element.querySelector('a[aria-label="Rechercher"]')?.getAttribute('href')).toBe(
       '/search',
     );
+  });
+
+  it('garde l’entrée du menu active sur ses sous-pages, l’accueil seulement sur « / »', async () => {
+    const { fixture, element } = await createShell(false);
+    const activeLinks = () =>
+      Array.from(element.querySelectorAll('mat-nav-list a.mdc-list-item--activated')).map((link) =>
+        link.querySelector('[matListItemTitle]')?.textContent?.trim(),
+      );
+
+    await TestBed.inject(Router).navigateByUrl('/groups/g1');
+    await fixture.whenStable();
+    expect(activeLinks()).toEqual(['Groupes']);
+
+    await TestBed.inject(Router).navigateByUrl('/search?q=sql');
+    await fixture.whenStable();
+    expect(activeLinks()).toEqual(['Recherche']);
   });
 });

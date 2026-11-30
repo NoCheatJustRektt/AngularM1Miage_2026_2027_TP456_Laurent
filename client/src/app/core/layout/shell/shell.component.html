@@ -75,7 +75,7 @@
           [routerLink]="item.path"
           routerLinkActive
           #link="routerLinkActive"
-          [routerLinkActiveOptions]="activeLinkOptions"
+          [routerLinkActiveOptions]="item.activeOptions"
           [activated]="link.isActive"
           (click)="closeMenuOnHandset()"
         >
