@@ -57,8 +57,9 @@
   }
 }
 
-// Sur un écran étroit, seules les icônes restent visibles.
-@media (max-width: 599px) {
+// Sur un écran étroit (téléphone, tablette), seules les icônes restent visibles :
+// la recherche rapide prend la place des libellés.
+@media (max-width: 799px) {
   .username,
   .new-sheet-label {
     display: none;
