@@ -948,3 +948,34 @@ On commence l'étape 6
 **Tests :** 14 tests serveur et 8 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 288/288 (lignes 96,4 %), client 264/264 (lignes 78,4 %) ; `npm run build` OK.
 
 **Points en suspens :** validation de la fusion de `feature/06-activity-feed` dans `develop` ; serveur Angular resté actif sur le port 4200 (pid 21300).
+
+---
+
+## Prompt n°28 — 2026-11-30 19:01:31
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 6 par l'utilisateur, puis fusion de `feature/06-activity-feed` dans `develop`.
+
+**Étape :** 6 — Fil d'activité (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/06-activity-feed` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°28
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 288 tests serveur et 264 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 7 (modération : signalements, seuil, file de modération) à démarrer.
