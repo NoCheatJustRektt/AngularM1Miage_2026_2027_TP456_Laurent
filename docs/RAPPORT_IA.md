@@ -1221,3 +1221,34 @@ Kill le projet actif en local
 **Tests :** aucun.
 
 **Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur.
+
+---
+
+## Prompt n°37 — 2026-11-30 19:51:07
+
+### Prompt
+
+````text
+Où trouver la cle service role supabase?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** indication de l'endroit où trouver la clé `service_role` de Supabase et de l'endroit où la saisir, avec un rappel de sécurité.
+
+**Étape :** 8 — Déploiement et finitions (préparation des comptes par l'utilisateur).
+
+**Actions réalisées :**
+- Chemin dans le tableau de bord Supabase : **Project Settings → API Keys** ; selon l'interface du projet, onglet **Legacy API Keys** (clé `service_role`, à révéler) ou nouvelle **Secret key** (`sb_secret_…`), qui convient aussi côté serveur.
+- URL du projet : **Project Settings → Data API**, ou bouton **Connect**.
+- Où la saisir : variable `SUPABASE_SERVICE_ROLE_KEY` du service API sur Render (avec `SUPABASE_URL` et `STORAGE_DRIVER=supabase`), ou `server/.env` en local (ignoré par Git).
+- Rappel : la clé donne tous les droits sur le stockage ; ne jamais la coller dans le chat, le code, Angular ni un fichier commité.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°37
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur ; préparation de `render.yaml` à sa demande.
