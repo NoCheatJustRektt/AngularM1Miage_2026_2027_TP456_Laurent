@@ -32,13 +32,14 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | 4. Amis | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ Terminée |
 | 5. Groupes et partage | Groupes, partage avec un ami ou un groupe, arrêt du partage, « Partagées avec moi » | ✅ Terminée |
 | 6. Fil d'activité | Bus d'événements, activités des amis sur l'accueil | ✅ Terminée |
-| 7 et 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 7. Modération | Signalements, seuil, file de modération, décisions | ✅ Terminée |
+| 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
 Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`feature/…`, `fix/…`, `chore/…`…). Chaque branche est fusionnée dans `develop` après validation de l'auteur ; seul l'auteur fusionne dans `main`. Un hook Claude Code empêche l'assistant IA de travailler directement sur `main` ou `develop` (ADR-016).
 
-Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base en mémoire et crée au démarrage un **compte de démonstration** (identifiants dans `README.md`) pour essayer l'application sans s'inscrire (ADR-028).
+Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base en mémoire et crée au démarrage des **comptes de démonstration**, étudiant et modérateur (identifiants dans `README.md`), pour essayer l'application sans s'inscrire (ADR-028, ADR-030).
 
 ### Étape 0 — Mise en place
 
@@ -148,6 +149,20 @@ Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base e
 - Le fil doit rester juste quand une fiche change d'état ou qu'un partage s'arrête : plutôt que de modifier les activités, la règle d'accès est appliquée au moment de la lecture.
 - Afficher les ajouts à n'importe quel groupe aurait dévoilé la composition de groupes privés : ils ne sont visibles que par les membres.
 
+### Étape 7 — Modération
+
+**Objectif :** compléter le cycle de vie des fiches avec l'état « signalée », et donner aux modérateurs les moyens de trancher.
+
+**Réalisé :**
+- **Signalement** d'une fiche visible (pas la sienne, une fois par personne) avec un motif et un commentaire ; au **3e signalement ouvert**, la fiche passe à « signalée » : elle quitte la recherche, les fiches récentes, les profils et le fil, et son propriétaire ne peut plus la modifier.
+- **File de modération** (`/moderation`, modérateurs seulement) : fiches signalées, plus anciennes d'abord, avec leurs signalements ; **Republier** (signalements rejetés) ou **Archiver** (signalements acceptés, le propriétaire ne pourra plus republier) (ADR-030).
+- **Rôle modérateur** : jamais par l'API ; script `npm run make-moderator -- <email>`, et un compte modérateur de démonstration avec la base en mémoire.
+- **Angular** : bouton et fenêtre **Signaler**, page **Modération**, `roleGuard`, entrée de menu réservée aux modérateurs.
+
+**Difficultés :**
+- Le script `make-moderator` ne peut pas joindre la base en mémoire de `npm run dev` : un compte modérateur de démonstration permet d'essayer la modération sans base réelle.
+- La vérification dans le navigateur a révélé un chevauchement dans la barre du haut entre 600 et 800 px de large, corrigé.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -186,7 +201,8 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Amis : recherche d'étudiants, invitations, liste, retrait ; profils | 4 | ✅ |
 | Groupes ; partage avec un ami ou un groupe ; **arrêt du partage** ; « Partagées avec moi » | 5 | ✅ |
 | Fil d'activité des amis sur l'accueil | 6 | ✅ |
-| Modération | 7 et 8 | 🔲 |
+| Signalement et modération (état « signalée », file, décisions) | 7 | ✅ |
+| Déploiement | 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -194,6 +210,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 7) | Serveur | 308 | 308 | 0 | 95,3 % |
+| 2026-11-30 (étape 7) | Client | 281 | 281 | 0 | 77,4 % |
 | 2026-11-30 (étape 6) | Serveur | 288 | 288 | 0 | 96,4 % |
 | 2026-11-30 (étape 6) | Client | 264 | 264 | 0 | 78,4 % |
 | 2026-11-30 (étape 5) | Serveur | 271 | 271 | 0 | 96,2 % |
@@ -209,7 +227,7 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) de l'étape 4 (invitations, acceptation, annulation, retrait, profils) de l'étape 5 (groupes, partage, arrêt du partage vérifié du côté du destinataire, départ d'un groupe) et de l'étape 6 (fil d'activité) ont aussi été vérifiés à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) de l'étape 4 (invitations, acceptation, annulation, retrait, profils) de l'étape 5 (groupes, partage, arrêt du partage vérifié du côté du destinataire, départ d'un groupe) de l'étape 6 (fil d'activité) et de l'étape 7 (signalement, file de modération, archivage) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 

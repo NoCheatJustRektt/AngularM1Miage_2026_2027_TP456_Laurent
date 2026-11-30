@@ -26,7 +26,8 @@ h2 {
   font: var(--mat-sys-title-large);
 }
 
-.owner-actions {
+.owner-actions,
+.viewer-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

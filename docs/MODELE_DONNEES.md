@@ -29,7 +29,7 @@ erDiagram
 | `friendships` | Invitations et liens d'amitié | ✅ |
 | `groups` | Groupes de révision | ✅ |
 | `shares` | Partages d'une fiche avec un ami ou un groupe | ✅ |
-| `reports` | Signalements | 🔲 |
+| `reports` | Signalements | ✅ |
 | `activities` | Événements du fil d'activité | ✅ |
 | `favorites` | Fiches mises en favori (bonus) | 🔲 |
 
@@ -55,7 +55,7 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 
 **Règles partagées :** les longueurs et formats sont définis une seule fois dans `shared/src/constants/user.constants.ts`, utilisés par le schéma Mongoose, la validation Zod et les formulaires Angular.
 
-**Modérateurs :** il n'y a pas de route pour devenir modérateur. Le rôle est donné par un script (`npm run make-moderator -- <email>`) ou directement dans la base.
+**Modérateurs :** il n'y a pas de route pour devenir modérateur. Le rôle est donné par un script (`npm run make-moderator -- <email>`, avec une vraie base : `MONGODB_URI`) ou directement dans la base. Avec la base en mémoire du développement, un compte modérateur de démonstration est créé au démarrage (ADR-028, ADR-030).
 
 ## `sheets`
 
@@ -151,6 +151,8 @@ Un partage arrêté n'est **pas supprimé** : `revokedAt` est renseigné, ce qui
 | `resolvedAt` | Date | |
 
 **Index :** `{ sheet, reporter }` (unique : un seul signalement par personne et par fiche), `{ status: 1, createdAt: 1 }`.
+
+**Seuil :** au 3e signalement **ouvert** (`REPORT_THRESHOLD`), une fiche publiée passe à `reported` (mise à jour atomique, seulement si elle est encore publiée). Une décision du modérateur ferme tous les signalements ouverts (`rejected` pour une republication, `accepted` pour un archivage) : une fiche republiée a besoin de 3 nouveaux signalements pour revenir en modération. Supprimer une fiche supprime ses signalements.
 
 ## `activities`
 

@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Sheet, User } from '@studyshare/shared';
@@ -29,9 +29,11 @@ async function createPage(options: { viewer?: User; sheet?: Sheet | null; error?
     download: vi.fn(() => of(undefined)),
     changeStatus: vi.fn(() => of(TEST_SHEET)),
     delete: vi.fn(() => of(undefined)),
+    report: vi.fn(() => of({ id: 'r1', sheetStatus: 'published' })),
   };
   const notifications = { success: vi.fn(), error: vi.fn() };
-  const dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+  // Par défaut, toute fenêtre est confirmée ; un test peut renvoyer une autre valeur.
+  const dialog = { open: vi.fn(() => ({ afterClosed: (): Observable<unknown> => of(true) })) };
   await TestBed.configureTestingModule({
     imports: [SheetDetailPage],
     providers: [
@@ -126,5 +128,30 @@ describe('SheetDetailPage', () => {
     const { element } = await createPage({ viewer: OTHER_USER });
 
     expect(element.textContent).not.toContain('Partager');
+  });
+
+  it('propose à un autre utilisateur de signaler une fiche publiée, et envoie le signalement', async () => {
+    const published = { ...TEST_SHEET, status: 'published' as const };
+    const { store, dialog, notifications, element } = await createPage({
+      viewer: OTHER_USER,
+      sheet: published,
+    });
+    dialog.open.mockReturnValueOnce({ afterClosed: () => of({ reason: 'spam', comment: null }) });
+
+    Array.from(element.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent?.includes('Signaler'))
+      ?.click();
+
+    expect(store.report).toHaveBeenCalledWith(TEST_SHEET.id, { reason: 'spam', comment: null });
+    expect(notifications.success).toHaveBeenCalledWith('Merci, votre signalement a été envoyé.');
+  });
+
+  it('ne propose pas de signaler sa propre fiche ni un brouillon', async () => {
+    const own = await createPage({ sheet: { ...TEST_SHEET, status: 'published' } });
+    expect(own.element.textContent).not.toContain('Signaler');
+    TestBed.resetTestingModule();
+
+    const draft = await createPage({ viewer: OTHER_USER });
+    expect(draft.element.textContent).not.toContain('Signaler');
   });
 });

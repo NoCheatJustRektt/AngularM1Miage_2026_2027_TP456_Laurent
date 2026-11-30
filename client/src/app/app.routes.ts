@@ -44,6 +44,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/groups/groups.routes').then((m) => m.GROUPS_ROUTES),
       },
       {
+        path: 'moderation',
+        loadChildren: () =>
+          import('./features/moderation/moderation.routes').then((m) => m.MODERATION_ROUTES),
+      },
+      {
         path: 'users',
         loadChildren: () => import('./features/profile/profile.routes').then((m) => m.USER_ROUTES),
       },

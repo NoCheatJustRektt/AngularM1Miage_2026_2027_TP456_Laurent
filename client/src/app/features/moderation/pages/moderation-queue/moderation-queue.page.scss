@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+.intro,
+.count {
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+// Sur un écran étroit, les signalements passent sous la fiche.
+@media (max-width: 799px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reports {
+  h2 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-title-small);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.report {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.reason {
+  font-weight: 500;
+}
+
+.meta {
+  margin-left: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.comment {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+mat-progress-spinner {
+  margin: 32px auto;
+}

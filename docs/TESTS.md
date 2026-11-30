@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 7 | server (26 fichiers) | 308 | 308 | 0 | 95,3 % | Signalements, seuil, file de modération, décisions, comptes de démonstration |
+| 2026-11-30 | 7 | client (61 fichiers) | 281 | 281 | 0 | 77,4 % (fonctions 75,2 %) | Fenêtre de signalement, file de modération, roleGuard, menu |
 | 2026-11-30 | 6 | server (25 fichiers) | 288 | 288 | 0 | 96,4 % | Bus d'événements, fil d'activité |
 | 2026-11-30 | 6 | client (57 fichiers) | 264 | 264 | 0 | 78,4 % (fonctions 75,4 %) | Fil d'activité sur l'accueil |
 | 2026-11-30 | — (compte de démonstration) | server (23 fichiers) | 274 | 274 | 0 | 96,2 % | `demo-account.spec.ts` : création, connexion, pas de doublon, mot de passe haché |
@@ -117,6 +119,20 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 7
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/modules/moderation/moderation.routes.spec.ts` (18) | **Signaler** : enregistrement (commentaire nettoyé), fiche publiée sous le seuil, passage à « signalée » au 3e, puis absente des fiches récentes, de la recherche et du détail pour les autres ; sa propre fiche (403) ; doublon (409) ; fiche invisible (404) ; motif inconnu, commentaire trop long, champ en plus (400) ; connexion exigée. **File** : fiches signalées et leurs signalements, sans e-mail ; réservée aux modérateurs (403) et aux connectés (401). **Décisions** : « restore » (republiée, signalements rejetés, modérateur enregistré) ; « archive » (archivée, signalements acceptés, republication refusée au propriétaire) ; le modérateur voit la fiche signalée, son propriétaire ne peut plus la modifier ; fiche non signalée (409) ou inconnue (404) ; décision inconnue (400) ; non-modérateur (403) ; après une republication, un nouveau signalement ne suffit pas ; suppression de la fiche → signalements supprimés |
+| `server/src/dev/demo-account.spec.ts` (nouveaux cas) | Compte modérateur de démonstration (une seule fois, accès à la file) ; `grantModeratorRole` (e-mail en majuscules et espaces, e-mail inconnu → 404) |
+| `client/src/app/core/auth/role.guard.spec.ts` | Modérateur accepté après le rechargement de la session ; simple utilisateur renvoyé vers l'accueil |
+| `client/src/app/features/sheets/components/report-dialog/report-dialog.component.spec.ts` | Motifs en français, motif obligatoire, valeurs renvoyées (commentaire nettoyé) |
+| `client/src/app/features/sheets/pages/sheet-detail/sheet-detail.page.spec.ts` (nouveaux cas) | Bouton « Signaler » sur la fiche publiée d'un autre, envoi et message ; absent sur sa propre fiche et sur un brouillon |
+| `client/src/app/features/moderation/*.spec.ts` | Store (chargement, fiche traitée retirée, erreur) ; page (signalements affichés, republication directe, archivage confirmé ou annulé, file vide) |
+| `client/src/app/core/layout/shell/shell.component.spec.ts` (nouveau cas) | Entrée « Modération » pour un modérateur seulement |
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** fiche signalée deux fois par des comptes de test ; 3e signalement depuis l'interface avec le compte de démonstration (retour à l'accueil, message) ; `/moderation` refusé à un simple utilisateur ; file vue par le compte modérateur de démonstration (3 signalements, commentaire), archivage confirmé, file vide. Défaut repéré et corrigé : à 650 px de large, « Nouvelle fiche » chevauchait le nom du compte (libellés désormais masqués sous 800 px, vérifié à 650 et 820 px). Script `make-moderator` lancé sans `MONGODB_URI` et sans e-mail : messages d'erreur clairs.
 
 ### Détail de l'étape 6
 

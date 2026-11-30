@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { filter, map, type Observable } from 'rxjs';
 
 import type {
+  CreateReportRequest,
+  CreateReportResponse,
   DownloadLinkResponse,
   MySheetsResponse,
   QuotaResponse,
@@ -91,6 +93,11 @@ export class SheetsApi {
 
   delete(sheetId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${sheetId}`);
+  }
+
+  /** Signale une fiche (POST /api/sheets/:sheetId/reports). */
+  report(sheetId: string, request: CreateReportRequest): Observable<CreateReportResponse> {
+    return this.http.post<CreateReportResponse>(`${this.baseUrl}/${sheetId}/reports`, request);
   }
 
   addFiles(sheetId: string, files: File[]): Observable<UploadEvent> {

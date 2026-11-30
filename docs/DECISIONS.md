@@ -234,3 +234,13 @@
   - **Visibilité calculée à la lecture** : le fil ne garde que les activités de mes amis, et une fiche publiée seulement si je peux la voir aujourd'hui (`buildVisibleSheetsFilter`, partages compris) ; une fiche dépubliée, archivée ou dont le partage est arrêté disparaît donc du fil sans rien modifier. Un ajout à un groupe n'est visible que par les membres du groupe, pour ne pas dévoiler la composition des autres groupes.
   - **Tenue à jour à l'écriture** : une seule activité par fiche publiée (une republication remplace la précédente) ; les activités qui deviennent fausses sont supprimées (fiche supprimée, amitié rompue, groupe supprimé). L'index TTL efface le reste après 90 jours.
 - **Conséquences :** le fil respecte la règle d'accès sans la dupliquer. Les modules n'importent pas le module d'activité. Le calcul du fil demande quelques requêtes (amis, groupes, fiches visibles) avant la requête paginée, suffisant à l'échelle du projet.
+
+## ADR-030 — Modération : seuil sur les signalements ouverts, rôle donné hors de l'API
+
+- **Contexte :** le sujet impose des états de fiche ; l'état « signalée » doit protéger la plateforme sans qu'un seul utilisateur puisse retirer une fiche, et le rôle de modérateur ne doit jamais pouvoir s'obtenir par l'API.
+- **Décision :**
+  - Un signalement exige que la fiche soit **visible** et pas à soi ; un seul par personne et par fiche (index unique). Au **3e signalement ouvert**, une fiche publiée passe à « signalée » par une mise à jour atomique (`{ _id, status: 'published' }`), transition « système » de `sheet.state.ts`.
+  - Une décision ferme tous les signalements ouverts : republier les rejette (il en faudra 3 nouveaux), archiver les accepte et pose `archivedByModerator` (le propriétaire ne peut plus republier).
+  - Le rôle est donné par `npm run make-moderator -- <email>` (`src/scripts/make-moderator.ts`, compilé, donc utilisable aussi sur Render). Avec la base en mémoire, que le script ne peut pas joindre, un **compte modérateur de démonstration** est créé au démarrage, comme le compte étudiant (ADR-028).
+  - Côté Angular, `roleGuard('moderator')` protège `/moderation` et l'entrée du menu n'apparaît que pour les modérateurs ; l'API vérifie le rôle de toute façon.
+- **Conséquences :** pas de retrait abusif par une seule personne ; la file ne contient que des fiches réellement signalées. Une personne qui a signalé une fiche republiée ne peut pas la signaler une deuxième fois.

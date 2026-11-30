@@ -72,13 +72,20 @@ export class ShellComponent {
   protected readonly user = this.authStore.user;
 
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
-  protected readonly navigationItems: NavigationItem[] = [
+  private readonly baseNavigationItems: NavigationItem[] = [
     navigationItem('Accueil', 'home', '/'),
     navigationItem('Recherche', 'search', '/search'),
     navigationItem('Mes fiches', 'description', '/my-sheets'),
     navigationItem('Amis', 'group', '/friends'),
     navigationItem('Groupes', 'groups', '/groups'),
   ];
+
+  /** Les modérateurs ont en plus l'entrée « Modération ». */
+  protected readonly navigationItems = computed(() =>
+    this.user()?.role === 'moderator'
+      ? [...this.baseNavigationItems, navigationItem('Modération', 'gavel', '/moderation')]
+      : this.baseNavigationItems,
+  );
 
   protected readonly quickSearch = new FormControl('', { nonNullable: true });
   protected readonly searchMaxLength = SEARCH_QUERY_MAX_LENGTH;

@@ -17,7 +17,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
 
-import type { SheetStatus } from '@studyshare/shared';
+import type { CreateReportRequest, SheetStatus } from '@studyshare/shared';
 
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { NotificationService } from '../../../../core/notifications/notification.service';
@@ -27,6 +27,7 @@ import { openConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { VisibilityIconComponent } from '../../../../shared/ui/visibility-icon/visibility-icon.component';
 import { getApiErrorMessage } from '../../../../shared/utils/api-errors';
+import { openReportDialog } from '../../components/report-dialog/report-dialog.component';
 import { openShareDialog } from '../../components/share-dialog/share-dialog.component';
 import { StatusActionsComponent } from '../../components/status-actions/status-actions.component';
 import { SheetsStore, STATUS_CHANGE_MESSAGES } from '../../data/sheets.store';
@@ -73,6 +74,33 @@ export class SheetDetailPage {
       const sheetId = this.sheetId();
       untracked(() => this.store.loadSheet(sheetId));
     });
+  }
+
+  /** Signale la fiche d'un autre ; au 3e signalement, elle part en modération et disparaît. */
+  protected report(): void {
+    const sheet = this.sheet();
+    if (!sheet) return;
+    openReportDialog(this.dialog, { title: sheet.title })
+      .pipe(
+        filter((request): request is CreateReportRequest => request !== undefined),
+        switchMap((request) => this.store.report(sheet.id, request)),
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.sheetStatus === 'reported') {
+            this.notifications.success(
+              'Merci. La fiche est maintenant examinée par un modérateur.',
+            );
+            void this.router.navigateByUrl('/');
+          } else {
+            this.notifications.success('Merci, votre signalement a été envoyé.');
+          }
+        },
+        error: (error: unknown) =>
+          this.notifications.error(
+            getApiErrorMessage(error, "Le signalement n'a pas pu être envoyé."),
+          ),
+      });
   }
 
   protected openSharing(): void {

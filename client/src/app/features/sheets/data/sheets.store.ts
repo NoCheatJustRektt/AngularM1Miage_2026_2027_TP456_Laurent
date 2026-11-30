@@ -3,6 +3,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, type Observable, tap } from 'rxjs';
 
 import type {
+  CreateReportRequest,
+  CreateReportResponse,
   MySheetsResponse,
   QuotaResponse,
   Sheet,
@@ -129,6 +131,11 @@ export class SheetsStore {
         this.refreshMySheets();
       }),
     );
+  }
+
+  /** Signale la fiche ; si elle part en modération, elle n'est plus visible pour moi. */
+  report(sheetId: string, request: CreateReportRequest): Observable<CreateReportResponse> {
+    return this.api.report(sheetId, request);
   }
 
   delete(sheetId: string): Observable<void> {

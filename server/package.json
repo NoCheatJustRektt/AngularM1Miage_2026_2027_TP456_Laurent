@@ -11,7 +11,8 @@
     "start": "node dist/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "make-moderator": "tsx src/scripts/make-moderator.ts"
   },
   "dependencies": {
     "@studyshare/shared": "*",

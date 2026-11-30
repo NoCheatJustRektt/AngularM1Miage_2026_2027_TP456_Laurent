@@ -1,0 +1,72 @@
+<header class="header">
+  <h1>Modération</h1>
+  <p class="intro">
+    Fiches signalées par plusieurs utilisateurs, les plus anciennes d'abord. Ouvrez une fiche pour
+    la consulter, puis republiez-la ou archivez-la.
+  </p>
+</header>
+
+@if (store.isLoading()) {
+  <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement de la file" />
+} @else if (store.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else if (store.sheets().length === 0) {
+  <app-empty-state icon="verified" message="Aucune fiche à examiner. Tout est en ordre." />
+} @else {
+  <p class="count">{{ store.total() }} fiche{{ store.total() > 1 ? 's' : '' }} à examiner</p>
+  <ul class="queue">
+    @for (sheet of store.sheets(); track sheet.id) {
+      <li class="entry">
+        <app-sheet-card [sheet]="sheet" [showStatus]="true">
+          <div class="decisions">
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="busyId() === sheet.id"
+              (click)="decide(sheet, 'restore')"
+            >
+              <mat-icon aria-hidden="true">undo</mat-icon>
+              Republier
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="busyId() === sheet.id"
+              (click)="decide(sheet, 'archive')"
+            >
+              <mat-icon aria-hidden="true">archive</mat-icon>
+              Archiver
+            </button>
+          </div>
+        </app-sheet-card>
+        <section class="reports" [attr.aria-label]="'Signalements de « ' + sheet.title + ' »'">
+          <h2>{{ sheet.reports.length }} signalement{{ sheet.reports.length > 1 ? 's' : '' }}</h2>
+          <ul>
+            @for (report of sheet.reports; track $index) {
+              <li class="report">
+                <span class="reason">{{ reasonLabels[report.reason] }}</span>
+                <span class="meta">
+                  par {{ report.reporter.username }} ·
+                  {{ report.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+                @if (report.comment) {
+                  <p class="comment">« {{ report.comment }} »</p>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      </li>
+    }
+  </ul>
+  @if (store.total() > pageSize) {
+    <mat-paginator
+      [length]="store.total()"
+      [pageSize]="pageSize"
+      [pageIndex]="store.page() - 1"
+      [hidePageSize]="true"
+      aria-label="Pages de la file de modération"
+      (page)="changePage($event)"
+    />
+  }
+}

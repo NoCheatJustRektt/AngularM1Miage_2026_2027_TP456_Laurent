@@ -210,7 +210,7 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 ### `DELETE /api/sheets/:sheetId`
 
 - **Conditions :** propriétaire.
-- **Effets :** supprime la fiche, ses fichiers dans le stockage, ses partages et ses activités, et libère le quota. Les signalements et favoris liés seront supprimés aussi quand ils existeront (étapes 7 et 8).
+- **Effets :** supprime la fiche, ses fichiers dans le stockage, ses partages, ses activités et ses signalements, et libère le quota.
 - **204** (pas de contenu)
 - **Erreurs :** `404 SHEET_NOT_FOUND`, `403 FORBIDDEN`
 
@@ -437,22 +437,24 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | POST | `/api/sheets/:sheetId/reports` | Règle d'accès, sauf propriétaire | 7 |
-| 🔲 | GET | `/api/moderation/sheets` | Modérateur | 7 |
-| 🔲 | PATCH | `/api/moderation/sheets/:sheetId` | Modérateur | 7 |
+| ✅ | POST | `/api/sheets/:sheetId/reports` | Règle d'accès, sauf propriétaire | 7 |
+| ✅ | GET | `/api/moderation/sheets` | Modérateur | 7 |
+| ✅ | PATCH | `/api/moderation/sheets/:sheetId` | Modérateur | 7 |
 
 ### `POST /api/sheets/:sheetId/reports`
 
 - **Corps :** `{ "reason": "copyright", "comment": "…" }` — `reason` parmi `inappropriate`, `copyright`, `spam`, `other`.
-- **Conditions :** fiche visible ; je ne suis pas le propriétaire ; un seul signalement par personne et par fiche.
-- **Effets :** au 3e signalement ouvert, la fiche passe à `reported`.
+- **Corps (suite) :** `comment` facultatif, 500 caractères au maximum, vide → `null` ; aucun autre champ accepté.
+- **Conditions :** fiche visible (sinon 404) ; je ne suis pas le propriétaire ; un seul signalement par personne et par fiche.
+- **Effets :** au 3e signalement ouvert, la fiche publiée passe à `reported` : elle disparaît de la recherche, des fiches récentes, des profils et du fil, et ne peut plus être modifiée par son propriétaire (`409 SHEET_LOCKED`).
 - **201** `{ "id", "sheetStatus": "published" | "reported" }`
-- **Erreurs :** `403 CANNOT_REPORT_OWN_SHEET`, `409 ALREADY_REPORTED`
+- **Erreurs :** `400 VALIDATION_ERROR`, `403 CANNOT_REPORT_OWN_SHEET`, `404 SHEET_NOT_FOUND`, `409 ALREADY_REPORTED`
 
 ### `GET /api/moderation/sheets?page=1`
 
 - **Conditions :** rôle `moderator`.
-- **200** `Paginated<SheetSummary & { reports: [{ reason, comment, reporter: PublicUser, createdAt }] }>` — fiches à l'état `reported`, les plus anciennes d'abord.
+- **200** `Paginated<ModerationSheet>` = `Paginated<SheetSummary & { reports: [{ reason, comment, reporter: PublicUser, createdAt }] }>` — fiches à l'état `reported`, les plus anciennes d'abord, avec leurs signalements **ouverts**.
+- **Erreurs :** `401 UNAUTHENTICATED`, `403 FORBIDDEN` (pas modérateur)
 
 ### `PATCH /api/moderation/sheets/:sheetId`
 
@@ -460,7 +462,8 @@ La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'é
 - **Conditions :** rôle `moderator` ; fiche à l'état `reported`.
 - **Effets :** `restore` → fiche `published`, signalements `rejected` ; `archive` → fiche `archived`, `archivedByModerator = true`, signalements `accepted`.
 - **200** `Sheet`
-- **Erreurs :** `409 INVALID_TRANSITION`
+- **Erreurs :** `400 VALIDATION_ERROR` (décision inconnue), `403 FORBIDDEN` (pas modérateur), `404 SHEET_NOT_FOUND`, `409 INVALID_TRANSITION` (fiche qui n'est pas signalée)
+- **Remarque :** un modérateur peut ouvrir une fiche signalée (`GET /api/sheets/:sheetId`) et télécharger ses fichiers pour l'examiner.
 
 ---
 

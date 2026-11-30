@@ -80,23 +80,23 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse, SheetSearchQuery
 │           ├── friendship.types.ts             ✅ UserSearchResult, UserProfile, FriendRequest, FriendRequestResponse, corps des requêtes
 │           ├── group.types.ts                  ✅ Group, GroupRef, Share, SharedSheet, corps des requêtes (groupes et partages)
-│           ├── report.types.ts                 🔲 étape 7 — Report, ReportReason, ReportStatus
+│           ├── report.types.ts                 ✅ CreateReportRequest/Response, SheetReport, ModerationSheet, ModerationDecisionRequest (motifs, états et décisions dans constants/report.constants.ts)
 │           └── activity.types.ts               ✅ Activity (avec ACTIVITY_TYPES et ACTIVITY_RETENTION_DAYS dans constants/activity.constants.ts)
 │
 ├── server/                                     ✅ API Express (paquet @studyshare/server)
-│   ├── package.json                            ✅ scripts dev (tsx watch), build (tsc), start, test, test:coverage
+│   ├── package.json                            ✅ scripts dev (tsx watch), build (tsc), start, test, test:coverage, make-moderator
 │   ├── tsconfig.json                           ✅ hérite de tsconfig.base.json (ESM, NodeNext)
 │   ├── tsconfig.build.json                     ✅ compilation de production, sans les tests
 │   ├── vitest.config.ts                        ✅ variables de test, base en mémoire, couverture
 │   ├── .env.example                            ✅ modèle des variables d'environnement (sans secret)
-│   ├── scripts/
-│   │   └── make-moderator.ts                   🔲 étape 7 — donne le rôle modérateur à un utilisateur
 │   └── src/
 │       ├── app.ts                              ✅ crée l'application Express (helmet, CORS, JSON, routes) sans la démarrer
 │       ├── app.spec.ts                         ✅
 │       ├── server.ts                           ✅ connexion MongoDB (en mémoire si MONGODB_URI absente en dev, avec le compte de démonstration) puis démarrage
+│       ├── scripts/
+│       │   └── make-moderator.ts               ✅ donne le rôle modérateur à un compte (vraie base : MONGODB_URI) ; compilé, donc utilisable sur Render
 │       ├── dev/                                ✅ outils de développement, jamais utilisés avec une vraie base
-│       │   ├── demo-account.ts                 ✅ compte de démonstration (créé seulement avec la base en mémoire)
+│       │   ├── demo-account.ts                 ✅ comptes de démonstration, étudiant et modérateur (créés seulement avec la base en mémoire)
 │       │   └── demo-account.spec.ts            ✅
 │       ├── config/
 │       │   ├── env.ts                          ✅ charge server/.env, valide avec Zod ; seul fichier qui lit process.env
@@ -194,14 +194,14 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── activity.controller.ts      ✅
 │       │   │   ├── activity.service.ts         ✅ fil : activités de mes amis, filtrées par la règle d'accès
 │       │   │   └── activity.routes.spec.ts     ✅ événements émis par les vraies routes, règles du fil
-│       │   └── moderation/                     🔲 étape 7
-│       │       ├── report.model.ts
-│       │       ├── moderation.routes.ts
-│       │       ├── moderation.controller.ts
-│       │       ├── moderation.service.ts       signaler, seuil, décisions des modérateurs
-│       │       ├── moderation.schemas.ts
-│       │       ├── moderation.service.spec.ts
-│       │       └── moderation.routes.spec.ts
+│       │   └── moderation/                     ✅ étape 7
+│       │       ├── report.model.ts             ✅ un signalement par personne et par fiche (index unique)
+│       │       ├── moderation.routes.ts        ✅ /api/moderation/* (requireRole('moderator')) et routes imbriquées /api/sheets/:sheetId/reports
+│       │       ├── moderation.controller.ts    ✅
+│       │       ├── moderation.service.ts       ✅ signaler, seuil (3 signalements ouverts), file, décisions
+│       │       ├── moderation.listeners.ts     ✅ supprime les signalements d'une fiche supprimée
+│       │       ├── moderation.schemas.ts       ✅
+│       │       └── moderation.routes.spec.ts   ✅
 │       └── tests/
 │           ├── global-setup.ts                 ✅ démarre une seule base MongoDB en mémoire pour toute la suite
 │           ├── setup.ts                        ✅ une base par fichier de test, vidée entre deux tests
@@ -242,7 +242,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── auth.interceptor.ts     ajoute « Authorization: Bearer » aux requêtes vers l'API uniquement
 │           │   │   ├── auth.guard.ts           attend la restauration de session ; sinon /login?returnUrl=…
 │           │   │   ├── guest.guard.ts          redirige vers / si déjà connecté (pages login, register)
-│           │   │   ├── role.guard.ts           🔲 étape 7 — réserve une route à un rôle (modérateur)
+│           │   │   ├── role.guard.ts           ✅ roleGuard('moderator') : les autres repartent vers l'accueil
 │           │   │   ├── token.storage.ts        lecture et écriture du jeton dans localStorage (sans planter)
 │           │   │   └── *.spec.ts               un test par fichier ci-dessus
 │           │   ├── http/                       ✅ étape 1
@@ -302,7 +302,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   └── components/
 │               │       ├── status-actions/     ✅ boutons publier / archiver / restaurer / supprimer selon l'état
 │               │       ├── share-dialog/       ✅ fenêtre de partage : qui a accès (✕ pour arrêter), ajout d'un ami ou d'un groupe
-│               │       └── report-dialog/      🔲 étape 7 — fenêtre de signalement
+│               │       └── report-dialog/      ✅ fenêtre de signalement (motif, commentaire)
 │               ├── search/                     ✅ étape 3
 │               │   ├── search.routes.ts        /search
 │               │   ├── data/
@@ -330,10 +330,10 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               ├── activity/                   ✅ étape 6
 │               │   ├── data/                   activity.api.ts, activity.store.ts (pages mises bout à bout ; fourni par le composant) (+ spec)
 │               │   └── components/activity-feed/   ✅ fil sur la page d'accueil, « Voir plus »
-│               ├── moderation/                 🔲 étape 7
-│               │   ├── moderation.routes.ts
-│               │   ├── data/moderation.api.ts
-│               │   └── pages/moderation-queue/ moderation-queue.page.*
+│               ├── moderation/                 ✅ étape 7
+│               │   ├── moderation.routes.ts    /moderation (roleGuard('moderator'))
+│               │   ├── data/                   moderation.api.ts, moderation.store.ts (fourni par la page) (+ spec)
+│               │   └── pages/moderation-queue/ ✅ moderation-queue.page.* (fiches signalées, motifs, Republier / Archiver)
 │               └── profile/                    ✅ étape 1 (mon profil) ; étape 4 (profil des autres)
 │                   ├── profile.routes.ts       PROFILE_ROUTES (/profile), USER_ROUTES (/users/:userId)
 │                   ├── data/users.api.ts       ✅ PATCH /users/me, profil et fiches d'un utilisateur, invitation depuis un profil (+ spec)
@@ -392,7 +392,7 @@ Toute erreur levée ──→ error-handler.middleware.ts ──→ { "error": {
 1. Le client envoie `Authorization: Bearer <jeton>`.
 2. `requireAuth` vérifie la signature et l'expiration du jeton (`auth.service.ts`, `verifyToken`), puis **relit l'utilisateur en base** : un compte supprimé perd l'accès immédiatement.
 3. L'utilisateur est placé dans `req.user` ; le controller le lit avec `getAuthenticatedUser(req)`.
-4. `requireRole('moderator')` (étape 7) se place après `requireAuth`.
+4. `requireRole('moderator')` se place après `requireAuth` (routes `/api/moderation/*`).
 
 Le bus d'événements est **synchrone du point de vue de la requête** : les écouteurs sont attendus (`await`) avant d'envoyer la réponse, pour que l'activité soit enregistrée même si le serveur se met en veille juste après.
 
@@ -438,6 +438,7 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
    ├── friends           → amis
    ├── groups, groups/:groupId → groupes
    ├── users/:userId     → profil d'un autre utilisateur
+   ├── moderation        → file de modération (roleGuard : modérateurs)
    └── profile           → mon profil
 **                       → /
 ```

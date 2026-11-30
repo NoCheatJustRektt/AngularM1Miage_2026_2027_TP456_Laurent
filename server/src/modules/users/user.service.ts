@@ -85,3 +85,16 @@ export async function releaseStorage(userId: string, bytes: number): Promise<voi
     { updatePipeline: true },
   );
 }
+
+/** Donne le rôle modérateur au compte de cet e-mail (script make-moderator). */
+export async function grantModeratorRole(email: string): Promise<UserDocument> {
+  const user = await UserModel.findOneAndUpdate(
+    { email: email.trim().toLowerCase() },
+    { role: 'moderator' },
+    { returnDocument: 'after' },
+  );
+  if (!user) {
+    throw new AppError(404, 'USER_NOT_FOUND', `Aucun compte avec l'e-mail ${email}.`);
+  }
+  return user;
+}
