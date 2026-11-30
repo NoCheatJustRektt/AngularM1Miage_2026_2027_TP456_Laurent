@@ -112,6 +112,8 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Routes :** un chemin fixe (`/mine`) se déclare **avant** un chemin paramétré (`/:sheetId`). Les paramètres d'une route d'envoi sont validés **avant** Multer.
 - **Fichiers envoyés :** toujours via `uploadFiles()` et `getUploadedFiles(req)`, jamais `req.files` directement.
 - **Listes paginées :** toujours un dernier critère de tri unique (`_id`), pour que l'ordre reste stable d'une page à l'autre.
+- **Dépendances entre modules :** un service utilisé par les autres modules (`user.service.ts`) n'importe pas leurs services ; ce qui combine plusieurs modules va dans un fichier à part (`user-directory.service.ts`). Pas d'import circulaire.
+- **Texte tapé dans une expression régulière :** toujours échappé avant (`$regex`).
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).

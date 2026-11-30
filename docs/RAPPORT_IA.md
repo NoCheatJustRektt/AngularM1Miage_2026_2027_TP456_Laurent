@@ -599,3 +599,100 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 4 (amis : recherche d'utilisateurs, invitations, liste d'amis, profils) à démarrer.
+
+---
+
+## Prompt n°17 — 2026-11-30 01:49:10
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub, à la demande de l'utilisateur.
+
+**Étape :** 3 — Découverte (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`94a5a3c..e1526b9`). `main` n'a pas été touchée.
+- Le compte rendu de ce prompt a été rédigé au début de la branche suivante, `feature/04-friends` (le garde-fou interdit de modifier des fichiers sur `develop`).
+- Rappel à l'utilisateur des trois serveurs de développement restés actifs (pids 3372, 65960, 35848), avec la commande pour les fermer. Ils étaient fermés au début de l'étape 4.
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 4 à démarrer.
+
+---
+
+## Prompt n°18 — 2026-11-30 01:50:59
+
+### Prompt
+
+````text
+On entame l'étape 4 sur la déclaration d'amis
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation de l'étape 4 (amis) sur la branche `feature/04-friends` : invitations, liste d'amis, recherche d'utilisateurs, profils et leurs fiches, page Amis et page de profil d'un utilisateur.
+
+**Étape :** 4 — Amis.
+
+**Actions réalisées :**
+- **Partagé :** `friendship.constants.ts` (états, actions, sens, liens, limites de recherche) et `friendship.types.ts` (`UserSearchResult`, `UserProfile`, `FriendRequest`…).
+- **Serveur :** module `friends` (modèle avec `pairKey` unique, service, schémas, controller, routes) ; `user-directory.service.ts` (recherche d'utilisateurs par expression régulière échappée, profil avec lien et nombre de fiches publiques) ; routes `/api/users/search`, `/:userId`, `/:userId/sheets` ; `listUserSheets` et `countPublicSheets` dans `sheet-search.service.ts` ; `isDuplicateKeyError` déplacé dans `core/errors.ts` ; état `'published' as const` dans `buildVisibleSheetsFilter` (typage).
+- **Client :** `RelationButtonComponent` partagé ; fonctionnalité `friends` (API, store fourni par la page, composant de recherche avec attente de 300 ms, page à onglets avec confirmation du retrait) ; page de profil `/users/:userId` (fonctionnalité Profil) ; `describeStudies()` ; liens vers l'auteur ; entrée « Amis » du menu ; nouvelles données de test.
+- **Tests :** onglets testés avec `MatTabGroupHarness` et `MAT_TABS_CONFIG` sans animation, après plusieurs essais (clic, `selectedIndex`) qui n'affichaient pas le nouvel onglet.
+- **Vérification dans le navigateur** avec quatre comptes de test locaux (base en mémoire) ; captures d'écran parfois en retard : l'état a été vérifié en lisant la page.
+- **Serveurs de développement :** deux processus `node` (API et Angular) restés actifs après l'arrêt de leurs tâches : signalés à l'utilisateur.
+- Commits : `feat(friends): add friend requests, friends list, user search and profiles`, `feat(friends): add friends page, user search and user profile page`, puis la documentation.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/friendship.constants.ts`, `shared/src/types/friendship.types.ts`, `shared/src/index.ts`
+- `server/src/modules/friends/*` (nouveau), `server/src/modules/users/` (`user-directory.service.ts`, schémas, controller, routes, spec), `server/src/modules/sheets/sheet-search.service.ts`, `sheet.policy.ts`, `server/src/core/errors.ts`, `server/src/modules/auth/auth.service.ts`, `server/src/app.ts`
+- `client/src/app/features/friends/*` (nouveau), `client/src/app/features/profile/` (`users.api.ts`, `profile.routes.ts`, `pages/user-profile/*`), `client/src/app/shared/ui/relation-button/*`, `shared/ui/sheet-card/*`, `shared/utils/labels.ts`, `features/sheets/pages/sheet-detail/*`, `core/layout/shell/*`, `app.routes.ts`, `client/src/testing/fixtures.ts`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/MODELE_DONNEES.md`, `docs/FONCTIONNALITES.md`, `docs/SECURITE.md`, `docs/CONVENTIONS.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/ROADMAP.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-026 (un lien par paire, invitation croisée acceptée, lien calculé, annuaire séparé). Relation `self` ajoutée à l'API pour le profil de l'utilisateur connecté.
+
+**Tests :** 35 tests serveur et 31 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 237/237 (lignes 95,3 %), client 219/219 (lignes 85,2 %) ; `npm run build` OK (bundle initial 490 Ko).
+
+**Points en suspens :** validation de la fusion de `feature/04-friends` dans `develop` ; processus de développement restés actifs à fermer ; arrêt des partages au retrait d'un ami (étape 5).
+
+---
+
+## Prompt n°19 — 2026-11-30 02:11:46
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 4 par l'utilisateur, puis fusion de `feature/04-friends` dans `develop`.
+
+**Étape :** 4 — Amis (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/04-friends` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°19
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 237 tests serveur et 219 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 5 (groupes et partage, avec l'arrêt du partage) à démarrer.

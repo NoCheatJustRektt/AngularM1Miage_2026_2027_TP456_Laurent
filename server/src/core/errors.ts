@@ -17,3 +17,10 @@ export class AppError extends Error {
     this.details = details;
   }
 }
+
+/** Erreur MongoDB d'index unique (code 11000) : deux enregistrements identiques. */
+export function isDuplicateKeyError(
+  error: unknown,
+): error is { keyPattern: Record<string, unknown> } {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}

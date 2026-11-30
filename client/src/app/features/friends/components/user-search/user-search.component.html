@@ -1,0 +1,42 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="field">
+  <mat-label>Trouver un étudiant</mat-label>
+  <mat-icon matPrefix aria-hidden="true">person_search</mat-icon>
+  <input
+    matInput
+    type="search"
+    [formControl]="queryControl"
+    [maxlength]="maxLength"
+    placeholder="Nom d'utilisateur"
+    autocomplete="off"
+  />
+  <mat-hint>Au moins {{ minLength }} caractères.</mat-hint>
+</mat-form-field>
+
+@if (isSearching()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Recherche en cours" />
+}
+
+@if (results(); as users) {
+  @if (users.length === 0) {
+    <p class="empty">Aucun utilisateur ne correspond.</p>
+  } @else {
+    <ul class="results" aria-label="Utilisateurs trouvés">
+      @for (user of users; track user.id) {
+        <li class="row">
+          <mat-icon class="avatar" aria-hidden="true">account_circle</mat-icon>
+          <div class="identity">
+            <a class="name" [routerLink]="['/users', user.id]">{{ user.username }}</a>
+            @if (describe(user); as details) {
+              <span class="details">{{ details }}</span>
+            }
+          </div>
+          <app-relation-button
+            [relation]="user.relation"
+            [busy]="busyUserId() === user.id"
+            (invite)="invite.emit(user)"
+          />
+        </li>
+      }
+    </ul>
+  }
+}

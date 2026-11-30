@@ -57,6 +57,7 @@ export class ShellComponent {
     { label: 'Accueil', icon: 'home', path: '/' },
     { label: 'Recherche', icon: 'search', path: '/search' },
     { label: 'Mes fiches', icon: 'description', path: '/my-sheets' },
+    { label: 'Amis', icon: 'group', path: '/friends' },
   ];
 
   /** Une entrée du menu est active sur son chemin exact, quels que soient les paramètres (?q=…). */

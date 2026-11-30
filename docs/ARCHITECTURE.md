@@ -70,13 +70,14 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   ├── files.constants.ts              ✅ types MIME acceptés, tailles maximales, nombre de fichiers, quota
 │       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS, SHEET_SORTS, FILE_TYPE_FILTERS, SEARCH_QUERY_MAX_LENGTH, RECENT_SHEETS_DEFAULT_LIMIT
 │       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
+│       │   ├── friendship.constants.ts         ✅ FRIENDSHIP_STATUSES, actions et sens des invitations, USER_RELATIONS, limites de la recherche d'utilisateurs
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
 │           ├── health.types.ts                 ✅ HealthResponse, DeepHealthResponse
 │           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
 │           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse, SheetSearchQuery
-│           ├── friendship.types.ts             🔲 étape 4 — Friendship, FriendshipStatus
+│           ├── friendship.types.ts             ✅ UserSearchResult, UserProfile, FriendRequest, FriendRequestResponse, corps des requêtes
 │           ├── group.types.ts                  🔲 étape 5 — Group
 │           ├── share.types.ts                  🔲 étape 5 — Share, ShareTargetType
 │           ├── report.types.ts                 🔲 étape 7 — Report, ReportReason, ReportStatus
@@ -99,7 +100,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   └── env.spec.ts                     ✅
 │       ├── core/
 │       │   ├── db.ts                           ✅ connexion, déconnexion, test de santé Mongoose ; sanitizeFilter activé
-│       │   ├── errors.ts                       ✅ classe AppError(status, code, message, details)
+│       │   ├── errors.ts                       ✅ classe AppError(status, code, message, details), isDuplicateKeyError()
 │       │   ├── events.ts                       🔲 étape 6 — bus d'événements interne typé (sheet.published, …)
 │       │   ├── logger.ts                       ✅ journalisation (muette pendant les tests, sans données sensibles)
 │       │   └── middlewares/
@@ -135,15 +136,16 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── auth.schemas.ts             registerSchema, loginSchema
 │       │   │   ├── auth.service.spec.ts
 │       │   │   └── auth.routes.spec.ts
-│       │   ├── users/                          ✅ étape 1 (profil) ; recherche à l'étape 4, quota à l'étape 2
+│       │   ├── users/                          ✅ étape 1 (profil), étape 2 (quota), étape 4 (recherche, profils)
 │       │   │   ├── user.model.ts               schéma, index uniques, passwordHash masqué par défaut
 │       │   │   ├── user.routes.ts
 │       │   │   ├── user.controller.ts
-│       │   │   ├── user.service.ts             findUserById, findUsersByIds, updateProfile, quota
-│       │   │   ├── user.schemas.ts             updateProfileSchema (strict : aucun champ en plus)
+│       │   │   ├── user.service.ts             findUserById, findUsersByIds, updateProfile, quota (utilisé par les autres modules)
+│       │   │   ├── user-directory.service.ts   ✅ searchUsers, getUserProfile (dépend des amis et des fiches : fichier séparé pour éviter un import circulaire)
+│       │   │   ├── user.schemas.ts             updateProfileSchema (strict), recherche, paramètres, fiches d'un utilisateur
 │       │   │   ├── user.mapper.ts              document Mongoose → User / PublicUser (sans passwordHash)
 │       │   │   ├── user.mapper.spec.ts
-│       │   │   └── user.routes.spec.ts
+│       │   │   └── user.routes.spec.ts         ✅ profil, quota, recherche d'utilisateurs, profil et fiches d'un autre
 │       │   ├── sheets/                         ✅ étapes 2 et 3
 │       │   │   ├── sheet.model.ts              ✅ schéma, sous-document SheetFile, index (dont recherche plein texte)
 │       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes (/mine, /recent, /search) avant /:sheetId
@@ -159,14 +161,14 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── sheet.service.spec.ts       ✅ aucun fichier orphelin
 │       │   │   ├── sheet-search.service.spec.ts ✅ règle d'accès des listes, mots-clés, filtres, tri, pagination
 │       │   │   └── sheet.routes.spec.ts        ✅
-│       │   ├── friends/                        🔲 étape 4
-│       │   │   ├── friendship.model.ts
-│       │   │   ├── friend.routes.ts
-│       │   │   ├── friend.controller.ts
-│       │   │   ├── friend.service.ts
-│       │   │   ├── friend.schemas.ts
-│       │   │   ├── friend.service.spec.ts
-│       │   │   └── friend.routes.spec.ts
+│       │   ├── friends/                        ✅ étape 4
+│       │   │   ├── friendship.model.ts         ✅ schéma, pairKey unique, toPairKey()
+│       │   │   ├── friend.routes.ts            ✅ requireAuth ; /requests avant /:userId
+│       │   │   ├── friend.controller.ts        ✅
+│       │   │   ├── friend.service.ts           ✅ invitations (acceptation croisée), réponses, annulation, liste, retrait, getRelations
+│       │   │   ├── friend.schemas.ts           ✅
+│       │   │   ├── friend.service.spec.ts      ✅ pairKey, invitations simultanées, liens
+│       │   │   └── friend.routes.spec.ts       ✅
 │       │   ├── groups/                         🔲 étape 5
 │       │   │   ├── group.model.ts
 │       │   │   ├── group.routes.ts
@@ -259,7 +261,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── status-badge/           ✅ pastille d'état
 │           │   │   ├── visibility-icon/        ✅ cadenas / globe
 │           │   │   ├── file-dropzone/          ✅ glisser-déposer, vérification type/taille/nombre, progression
-│           │   │   ├── user-avatar/            🔲 étape 5
+│           │   │   ├── relation-button/        ✅ Inviter / Accepter l'invitation / Invitation envoyée / Ami
 │           │   │   ├── confirm-dialog/         ✅ fenêtre de confirmation + openConfirmDialog()
 │           │   │   └── empty-state/            ✅ message quand une liste est vide
 │           │   │       (chaque dossier : <nom>.component.ts (+ .html | .scss) | .spec.ts)
@@ -270,7 +272,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   └── utils/                      ✅ étapes 1 et 2
 │           │       ├── form-errors.ts          messages d'erreur des formulaires en français, validateurs communs
 │           │       ├── api-errors.ts           lecture de { error: { code, message } } renvoyé par l'API
-│           │       ├── labels.ts               libellés français (niveaux, matières, états, visibilité)
+│           │       ├── labels.ts               libellés français (niveaux, matières, états, visibilité, tris, types de fichier) ; describeStudies() → « MIAGE · Master 1 »
 │           │       ├── download.ts             triggerDownload(url) : ouvre un lien signé de téléchargement
 │           │       └── *.spec.ts
 │           └── features/                       une fonctionnalité = un dossier, chargé à la demande
@@ -308,13 +310,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   │   └── *.spec.ts
 │               │   ├── pages/search/           search.page.* (l'adresse est la seule source de la recherche)
 │               │   └── components/search-filters/ matière, niveau, type de fichier, tri
-│               ├── friends/                    🔲 étape 4
-│               │   ├── friends.routes.ts
-│               │   ├── data/                   friends.api.ts, friends.store.ts
-│               │   ├── pages/friends/          friends.page.*
+│               ├── friends/                    ✅ étape 4
+│               │   ├── friends.routes.ts       /friends
+│               │   ├── data/                   friends.api.ts (amis + recherche d'utilisateurs), friends.store.ts (fourni par la page) (+ specs)
+│               │   ├── pages/friends/          friends.page.* (recherche, onglets Mes amis / reçues / envoyées)
 │               │   └── components/
-│               │       ├── friend-request-card/
-│               │       └── user-search/
+│               │       └── user-search/        champ avec attente de 300 ms, résultats et bouton d'invitation
 │               ├── groups/                     🔲 étape 5
 │               │   ├── groups.routes.ts
 │               │   ├── data/                   groups.api.ts, groups.store.ts
@@ -331,12 +332,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   ├── moderation.routes.ts
 │               │   ├── data/moderation.api.ts
 │               │   └── pages/moderation-queue/ moderation-queue.page.*
-│               └── profile/                    ✅ étape 1 (mon profil) ; 🔲 étape 4 (profil des autres)
-│                   ├── profile.routes.ts
-│                   ├── data/users.api.ts       ✅ PATCH /api/users/me (+ spec)
+│               └── profile/                    ✅ étape 1 (mon profil) ; étape 4 (profil des autres)
+│                   ├── profile.routes.ts       PROFILE_ROUTES (/profile), USER_ROUTES (/users/:userId)
+│                   ├── data/users.api.ts       ✅ PATCH /users/me, profil et fiches d'un utilisateur, invitation depuis un profil (+ spec)
 │                   └── pages/
 │                       ├── my-profile/         ✅ my-profile.page.*
-│                       └── user-profile/       🔲 étape 4 — user-profile.page.*
+│                       └── user-profile/       ✅ user-profile.page.* (informations, lien, fiches paginées)
 │
 ├── .editorconfig                               ✅ indentation, fins de ligne
 ├── .gitattributes                              ✅ fins de ligne LF dans le dépôt, quel que soit le système
@@ -429,6 +430,11 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 /login, /register        → pages plein écran (guestGuard : un utilisateur connecté repart vers /)
 /  (ShellComponent)      → authGuard → barre du haut + menu + page demandée
    ├── ''                → accueil
+   ├── search            → recherche
+   ├── my-sheets         → mes fiches
+   ├── sheets/…          → créer, voir, modifier une fiche
+   ├── friends           → amis
+   ├── users/:userId     → profil d'un autre utilisateur
    └── profile           → mon profil
 **                       → /
 ```

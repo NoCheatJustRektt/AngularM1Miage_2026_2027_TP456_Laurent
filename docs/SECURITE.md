@@ -38,6 +38,8 @@
 | Rôle modérateur | `requireRole('moderator')` sur `/api/moderation/*` ; le rôle ne peut pas être changé par l'API. Middleware en place et testé (étape 1), routes de modération à l'étape 7 | 🔄 |
 | Pages réservées | Côté Angular, `authGuard` renvoie vers la connexion ; ce n'est qu'un confort : chaque route de l'API vérifie elle-même le jeton | ✅ |
 | Partage limité | Partage seulement avec un ami ou un groupe dont on est membre | 🔲 |
+| Amitiés | Seul le destinataire répond à une invitation, seul l'expéditeur l'annule (404 sinon, sans dire qu'elle existe) ; on ne peut pas s'inviter soi-même ; un seul lien par paire (index unique) | ✅ |
+| Profils publics | Les profils, la recherche d'utilisateurs et les invitations ne renvoient que `PublicUser` : jamais d'e-mail, de rôle ni de quota (testé) | ✅ |
 | Tests dédiés | Chaque cas de la règle d'accès a un test, y compris les refus (`sheet.policy.spec.ts`, `sheet.routes.spec.ts`) ; cas des partages à l'étape 5 | 🔄 |
 
 ## 4. Fichiers
@@ -79,7 +81,7 @@
 | En-têtes HTTP | `helmet` sur l'API (testé dans `app.spec.ts`) | ✅ |
 | CORS | Seule l'adresse du front (`CORS_ORIGIN`) est autorisée (testé dans `app.spec.ts`) | ✅ |
 | XSS | Angular échappe automatiquement le contenu affiché ; `innerHTML` et `bypassSecurityTrust*` interdits avec du contenu utilisateur | 🔲 |
-| Injection MongoDB | Toutes les entrées passent par Zod (middleware `validate` en place) ; option `sanitizeFilter` de Mongoose activée dans `core/db.ts` : un opérateur `$` voulu par le code doit être marqué `mongoose.trusted(...)` (quota, filtre par états, ADR-024) ; les paramètres de recherche sont validés (listes de valeurs, longueur) ; les mots-clés ne sont qu'une chaîne passée à `$search`, jamais un opérateur | ✅ |
+| Injection MongoDB | Toutes les entrées passent par Zod (middleware `validate` en place) ; option `sanitizeFilter` de Mongoose activée dans `core/db.ts` : un opérateur `$` voulu par le code doit être marqué `mongoose.trusted(...)` (quota, filtre par états, ADR-024) ; les paramètres de recherche sont validés (listes de valeurs, longueur) ; les mots-clés ne sont qu'une chaîne passée à `$search`, jamais un opérateur ; la recherche d'utilisateurs **échappe** le texte tapé avant d'en faire une expression régulière (testé avec `.*`) | ✅ |
 | Taille des requêtes | `express.json({ limit: '100kb' })` (413 au-delà) ; Multer limite les fichiers (20 Mo, 5 fichiers) et les champs texte | ✅ |
 | Erreurs | Les erreurs inattendues renvoient `INTERNAL_ERROR` sans pile d'appels ni détail technique (testé) | ✅ |
 | HTTPS | Fourni par Render pour le front et l'API | 🔲 |

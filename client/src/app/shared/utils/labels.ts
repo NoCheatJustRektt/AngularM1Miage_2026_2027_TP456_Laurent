@@ -1,6 +1,7 @@
 import type {
   FileTypeFilter,
   Level,
+  PublicUser,
   SheetSort,
   SheetStatus,
   SheetVisibility,
@@ -56,3 +57,10 @@ export const SORT_LABELS: Record<SheetSort, string> = {
   recent: 'Plus récentes',
   downloads: 'Plus téléchargées',
 };
+
+/** Études d'un étudiant : « MIAGE · Master 1 », ou seulement l'une des deux, ou rien. */
+export function describeStudies(user: Pick<PublicUser, 'program' | 'level'>): string {
+  return [user.program, user.level ? LEVEL_LABELS[user.level] : null]
+    .filter((part): part is string => Boolean(part))
+    .join(' · ');
+}

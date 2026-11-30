@@ -1,0 +1,77 @@
+@switch (profileState().state) {
+  @case ('loading') {
+    <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement du profil" />
+  }
+  @case ('not-found') {
+    <section class="not-found">
+      <h1>Utilisateur introuvable</h1>
+      <p>Ce compte n'existe pas ou a été supprimé.</p>
+      <a mat-stroked-button routerLink="/friends">Retour aux amis</a>
+    </section>
+  }
+  @case ('error') {
+    <p class="error" role="alert">Le profil n'a pas pu être chargé. Réessayez.</p>
+  }
+  @case ('loaded') {
+    @if (profile(); as user) {
+      <mat-card appearance="outlined" class="identity">
+        <mat-card-content>
+          <div class="identity-line">
+            <mat-icon class="avatar" aria-hidden="true">account_circle</mat-icon>
+            <div class="names">
+              <h1>{{ user.username }}</h1>
+              @if (studies()) {
+                <p class="studies">{{ studies() }}</p>
+              }
+            </div>
+            @if (user.relation === 'self') {
+              <a mat-stroked-button routerLink="/profile">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Modifier mon profil
+              </a>
+            } @else {
+              <app-relation-button
+                [relation]="user.relation"
+                [busy]="isInviting()"
+                (invite)="invite()"
+              />
+            }
+          </div>
+          @if (user.bio) {
+            <p class="bio">{{ user.bio }}</p>
+          }
+          <p class="count">
+            {{ user.publicSheetsCount }} fiche{{ user.publicSheetsCount > 1 ? 's' : '' }} publique{{
+              user.publicSheetsCount > 1 ? 's' : ''
+            }}
+          </p>
+        </mat-card-content>
+      </mat-card>
+
+      <section aria-labelledby="sheets-title">
+        <h2 id="sheets-title">Fiches</h2>
+        @if (sheets(); as page) {
+          @if (page.items.length === 0) {
+            <app-empty-state icon="description" message="Aucune fiche à afficher." />
+          } @else {
+            <ul class="grid">
+              @for (sheet of page.items; track sheet.id) {
+                <li><app-sheet-card [sheet]="sheet" /></li>
+              }
+            </ul>
+            @if (page.total > pageSize) {
+              <mat-paginator
+                [length]="page.total"
+                [pageSize]="pageSize"
+                [pageIndex]="page.page - 1"
+                [hidePageSize]="true"
+                aria-label="Pages des fiches"
+                (page)="changePage($event)"
+              />
+            }
+          }
+        }
+      </section>
+    }
+  }
+}

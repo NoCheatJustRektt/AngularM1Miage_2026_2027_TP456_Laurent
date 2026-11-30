@@ -17,7 +17,7 @@
     </div>
     <p class="meta">
       {{ current.subject | subjectLabel }} · {{ current.level | levelLabel }} · par
-      <strong>{{ current.owner.username }}</strong>
+      <a class="author" [routerLink]="['/users', current.owner.id]">{{ current.owner.username }}</a>
       @if (current.publishedAt) {
         · publiée le {{ current.publishedAt | date: 'dd/MM/yyyy' }}
       }
