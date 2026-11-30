@@ -163,6 +163,25 @@ Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base e
 - Le script `make-moderator` ne peut pas joindre la base en mémoire de `npm run dev` : un compte modérateur de démonstration permet d'essayer la modération sans base réelle.
 - La vérification dans le navigateur a révélé un chevauchement dans la barre du haut entre 600 et 800 px de large, corrigé.
 
+### Identité visuelle (hors étape)
+
+**Objectif :** une interface propre et fluide, aux couleurs de la MIAGE de l'Université Côte d'Azur.
+
+**Réalisé :** palettes Material 3 générées à partir du bleu `#004864` et de l'orangé `#F9B054` relevés sur le site de l'université, polices Outfit et Inter, barre du haut et bandeaux en dégradé bleu, cartes qui se soulèvent au survol, menu latéral en sections avec une carte du compte, mode sombre automatique, transitions de page (ADR-031).
+
+**Difficultés :** aucune charte n'est publiée : les couleurs ont été lues dans les variables CSS du site de l'université. La police officielle est commerciale.
+
+### Étape 8 — Déploiement (en cours)
+
+**Objectif :** mettre StudyShare en ligne sur Render, avec MongoDB Atlas et Supabase.
+
+**Réalisé :**
+- `render.yaml` (Blueprint) : API et site Angular, sur `main`, redéployés seulement si l'intégration continue réussit ; `JWT_SECRET` généré par Render, aucun secret dans Git (ADR-032).
+- Appel de `/api/health?deep=1` deux fois par semaine par GitHub Actions, pour que Supabase ne suspende pas le projet gratuit.
+- Revue de sécurité (secrets, journaux, XSS, règle d'accès, en-têtes du site) et `npm audit` : 0 vulnérabilité après mise à jour d'ESLint.
+
+**Reste à faire :** créer les services (après la fusion dans `main`), vérifications en ligne, bilan final.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -202,7 +221,8 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Groupes ; partage avec un ami ou un groupe ; **arrêt du partage** ; « Partagées avec moi » | 5 | ✅ |
 | Fil d'activité des amis sur l'accueil | 6 | ✅ |
 | Signalement et modération (état « signalée », file, décisions) | 7 | ✅ |
-| Déploiement | 8 | 🔲 |
+| Identité visuelle aux couleurs de l'Université Côte d'Azur, mode sombre, menu en sections | — | ✅ |
+| Déploiement : `render.yaml`, appel de santé planifié, revue de sécurité (mise en ligne à faire) | 8 | 🔄 |
 
 ## 6. Résultats des tests
 
@@ -210,6 +230,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 8) | Serveur | 308 | 308 | 0 | — |
+| 2026-11-30 (étape 8) | Client | 289 | 289 | 0 | — |
 | 2026-11-30 (étape 7) | Serveur | 308 | 308 | 0 | 95,3 % |
 | 2026-11-30 (étape 7) | Client | 281 | 281 | 0 | 77,4 % |
 | 2026-11-30 (étape 6) | Serveur | 288 | 288 | 0 | 96,4 % |

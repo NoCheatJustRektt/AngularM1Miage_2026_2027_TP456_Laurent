@@ -18,7 +18,7 @@
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | ✅ |
 | 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | ✅ |
 | 7 | **Modération** | Signalements, seuil, file de modération | ✅ |
-| 8 | **Déploiement et finitions** | Render + Atlas + Supabase, bonus, rapport final | 🔲 |
+| 8 | **Déploiement et finitions** | Render + Atlas + Supabase, bonus, rapport final | 🔄 |
 
 ---
 
@@ -147,13 +147,14 @@
 
 **Corrigé en passant :** chevauchement des libellés de la barre du haut entre 600 et 800 px.
 
-## 🔲 Étape 8 — Déploiement et finitions
+## 🔄 Étape 8 — Déploiement et finitions
 
-- [ ] Créer MongoDB Atlas, le bucket Supabase et les services Render ([DEPLOIEMENT.md](DEPLOIEMENT.md))
-- [ ] `render.yaml`, CORS, variables d'environnement
-- [ ] Appel planifié de `/api/health?deep=1` (GitHub Actions)
+- [ ] Créer MongoDB Atlas, le bucket Supabase et les services Render ([DEPLOIEMENT.md](DEPLOIEMENT.md)) — par l'auteur, après la fusion dans `main`
+- [x] `render.yaml` (Blueprint : API et site Angular, ADR-032), CORS, variables d'environnement ; adresse de l'API dans `environment.ts`
+- [x] Appel planifié de `/api/health?deep=1` (`.github/workflows/keep-alive.yml`, lundi et jeudi)
 - [ ] Bonus selon le temps : favoris, aperçu des PDF, notifications, commentaires
-- [ ] Revue de sécurité, `npm audit`
+- [x] Revue de sécurité, `npm audit` (0 vulnérabilité)
+- [ ] Vérifications après déploiement ([DEPLOIEMENT.md](DEPLOIEMENT.md), section 4)
 - [ ] `REPORT.md` finalisé
 
 ## Idées pour plus tard (hors périmètre)

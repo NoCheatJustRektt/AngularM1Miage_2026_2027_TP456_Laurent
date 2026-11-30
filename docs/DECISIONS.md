@@ -257,3 +257,16 @@
   - **Mode sombre automatique** (`color-scheme: light dark`, `light-dark()`) : le site suit le réglage du système.
   - Fluidité : transitions de page du navigateur (`withViewTransitions()`), animations courtes (180 ms) et désactivées si le système demande de réduire les animations.
 - **Conséquences :** l'identité tient dans deux fichiers (`theme/_theme-colors.scss`, `styles.scss`) ; changer une couleur ne demande pas de toucher aux composants. La barre du haut et les bandeaux (accueil, connexion) gardent le bleu de l'université en mode sombre. Les navigateurs sans View Transitions changent de page sans fondu.
+
+## ADR-032 — Déploiement par Blueprint Render, sur `main`, après l'intégration continue
+
+- **Contexte :** l'étape 8 met en ligne l'API et le site Angular sur Render (ADR-004), avec MongoDB Atlas et Supabase. Il faut des réglages reproductibles, aucun secret dans Git, et éviter de déployer une version qui ne passe pas les tests. Supabase met en pause un projet gratuit après une semaine sans activité.
+- **Options :** créer les deux services à la main dans le tableau de bord ; **un Blueprint `render.yaml`** versionné avec le code ; un appel de l'API à travers une réécriture du site statique (même origine, sans CORS), écarté car le réveil de l'API (30 à 60 s) dépasse le délai d'un proxy.
+- **Décision :**
+  - `render.yaml` décrit l'API (Web Service gratuit, Francfort, près d'Atlas et de Supabase en Europe) et le site (Static Site). Les deux suivent `main` et ne se redéploient que si l'intégration continue a réussi (`autoDeployTrigger: checksPass`).
+  - Build de l'API avec `npm ci --include=dev` : `NODE_ENV=production` exclurait TypeScript, nécessaire à la compilation.
+  - Secrets : `JWT_SECRET` généré par Render (`generateValue`) ; `MONGODB_URI`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` en `sync: false`, saisies dans Render.
+  - Le site appelle l'API directement (`apiUrl` dans `environment.ts`), autorisée par `CORS_ORIGIN` ; en-têtes de sécurité ajoutés sur le site statique.
+  - `keep-alive.yml` appelle `/api/health?deep=1` deux fois par semaine (variable du dépôt `API_URL`), pour que Supabase et Atlas voient une activité.
+  - Le Shell de Render n'existe pas avec l'offre gratuite : le rôle de modérateur se donne en lançant `make-moderator` en local avec l'URI de production (ADR-030 le prévoyait aussi sur Render).
+- **Conséquences :** recréer l'environnement se fait en un clic, et une version qui échoue aux tests n'est jamais déployée. Les noms `*.onrender.com` étant uniques, un nom déjà pris oblige à corriger `apiUrl` et `CORS_ORIGIN` (procédure dans DEPLOIEMENT.md). Pas encore de `Content-Security-Policy` sur le site.

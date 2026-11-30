@@ -1424,3 +1424,70 @@ Oui, fusionne
 **Tests :** derniers résultats sur la branche : lint OK, client 289/289, serveur 308/308, build OK ; relancés sur `develop` après la fusion.
 
 **Points en suspens :** pousser `develop` si l'utilisateur le demande ; étape 8 avant la fusion dans `main`.
+
+---
+
+## Prompt n°43 — 2026-11-30 20:35:31
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** `develop` poussée sur GitHub (`31c822f..8e04a1f`), avec l'identité visuelle et le menu latéral ; `main` non touchée.
+
+**Étape :** amélioration hors étape (identité visuelle), avant l'étape 8.
+
+**Actions réalisées :**
+- `git push origin develop` ; vérification que `develop` et `origin/develop` sont identiques.
+- Compte rendu écrit au début de la branche suivante (`feature/08-deployment`), le garde-fou interdisant toute modification sur `develop`.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°43
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun relancé (suite complète passée sur `develop` juste avant).
+
+**Points en suspens :** étape 8.
+
+---
+
+## Prompt n°44 — 2026-11-30 20:35:58
+
+### Prompt
+
+````text
+Ok on lance l'étape 8
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** préparation du déploiement sur la branche `feature/08-deployment` : Blueprint `render.yaml`, adresse de l'API confirmée, appel de santé planifié, revue de sécurité et `npm audit` (0 vulnérabilité), documentation de déploiement réécrite. La création des services sur Render reste à faire par l'utilisateur, après la fusion dans `main`.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- `render.yaml` : API (`studyshare-api`, Web Service gratuit, Francfort, `npm ci --include=dev`, santé sur `/api/health`) et site (`studyshare`, Static Site, réécriture vers `index.html`, en-têtes `nosniff`, `X-Frame-Options`, `Referrer-Policy`) ; branche `main`, redéploiement seulement si l'intégration continue réussit ; `JWT_SECRET` généré par Render ; secrets en `sync: false`.
+- `environment.ts` : TODO remplacé par l'explication du lien avec `render.yaml` ; adresse vérifiée dans le build de production.
+- `.github/workflows/keep-alive.yml` : appel de `/api/health?deep=1` le lundi et le jeudi, adresse dans la variable du dépôt `API_URL`, plusieurs essais pour laisser l'API se réveiller, aucune permission GitHub.
+- Revue de sécurité : aucun secret dans les fichiers suivis par Git ; journaux sans donnée sensible ; aucun `innerHTML` ni `bypassSecurityTrust*` côté client ; règle d'accès vérifiée sur toutes les lectures de fiches.
+- `npm audit fix` (sans `--force`) : ESLint 10.16 et typescript-eslint 8.74, 0 vulnérabilité. Variable `MONGOMS_DISABLE_POSTINSTALL` d'abord ajoutée puis retirée : npm 11 ne lance déjà plus les scripts d'installation.
+- Constat : le Shell de Render n'existe pas avec l'offre gratuite ; `make-moderator` se lance donc en local avec l'URI de production (procédure documentée).
+- Pas de fonctionnalité bonus ajoutée.
+
+**Fichiers créés ou modifiés :**
+- `render.yaml`, `.github/workflows/keep-alive.yml` — nouveaux
+- `client/src/environments/environment.ts` — commentaire
+- `package-lock.json` — `npm audit fix`
+- `docs/DEPLOIEMENT.md` — guide Blueprint, noms déjà pris, modérateur sans Shell, appel planifié
+- `docs/DECISIONS.md` (ADR-032), `docs/SECURITE.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/TESTS.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-032 — déploiement par Blueprint Render sur `main`, après l'intégration continue ; secrets hors Git ; appel de santé deux fois par semaine.
+
+**Tests :** `npm run lint` OK ; `npm test` : serveur 308/308, client 289/289 ; `npm run build` OK. Une suite lancée juste après `npm audit fix` a eu 8 échecs passagers côté serveur (machine chargée par la recompilation des serveurs de développement) ; deux relances complètes passent.
+
+**Points en suspens :** validation et fusion dans `develop`, puis fusion dans `main` par l'utilisateur ; création d'Atlas, du bucket Supabase et du Blueprint Render ; variable `API_URL` sur GitHub ; vérifications en ligne ; `REPORT.md` final ; choix des bonus.

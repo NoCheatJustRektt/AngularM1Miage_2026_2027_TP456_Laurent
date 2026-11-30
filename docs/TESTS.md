@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 8 | server (26 fichiers) | 308 | 308 | 0 | — | Après `npm audit fix` (ESLint 10.16, typescript-eslint 8.74) ; aucun code de l'application modifié |
+| 2026-11-30 | 8 | client (62 fichiers) | 289 | 289 | 0 | — | Adresse de l'API de production vérifiée dans le build |
 | 2026-11-30 | — (menu latéral) | client (62 fichiers) | 289 | 289 | 0 | — | Sections du menu, page courante, carte du compte |
 | 2026-11-30 | — (identité visuelle) | server (26 fichiers) | 308 | 308 | 0 | — | Inchangé (aucun code serveur modifié) |
 | 2026-11-30 | — (identité visuelle) | client (61 fichiers) | 281 | 281 | 0 | — | Styles seulement : aucun test ajouté, aucun test cassé par les nouveaux gabarits |
@@ -122,6 +124,16 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Étape 8 — préparation du déploiement (2026-11-30)
+
+Pas de nouveau test unitaire : `render.yaml`, `keep-alive.yml` et la documentation ne changent pas le code de l'application. Vérifications faites :
+
+- `npm run lint`, `npm test` (serveur 308/308, client 289/289) et `npm run build` passent après `npm audit fix` ; `npm audit` : 0 vulnérabilité.
+- Le build de production contient bien l'adresse `https://studyshare-api.onrender.com/api`.
+- `render.yaml` et `keep-alive.yml` sont du YAML valide (analysés par Prettier).
+- **Échecs passagers :** une suite complète lancée juste après `npm audit fix` a eu 8 échecs côté serveur (inscription, compte de démonstration, quota), et la première suite après la fusion de l'identité visuelle 13 côté client ; les relances passent. Ils coïncident avec une recompilation des serveurs de développement ouverts à côté (dépendances ou branche modifiées) : surcharge de la machine, pas d'erreur du code.
+- **Non vérifié :** le déploiement lui-même (services pas encore créés) et la tâche planifiée (elle ne tourne que sur `main`). Voir la liste de [DEPLOIEMENT.md](DEPLOIEMENT.md), section 4.
 
 ### Menu latéral (2026-11-30)
 

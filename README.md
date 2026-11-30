@@ -5,7 +5,7 @@
 
 Les étudiants déposent leurs fiches (PDF, images), choisissent si elles sont **publiques** ou **privées**, les partagent avec leurs **amis** ou leurs **groupes de révision**, et retrouvent les fiches des autres grâce à la **recherche**.
 
-**État du projet :** étape 7 (modération) terminée : on peut créer un compte, déposer des fiches (PDF, PNG, JPG), les publier, les modifier, les archiver, les supprimer, télécharger leurs fichiers, voir les fiches récemment ajoutées sur l'accueil, rechercher une fiche par mots-clés et filtres, trouver d'autres étudiants, les inviter comme amis, créer des groupes, partager une fiche avec un ami ou un groupe et arrêter ce partage, suivre l'activité de ses amis sur l'accueil, et signaler une fiche, traitée ensuite par un modérateur ; il reste le déploiement (étape 8) (voir [docs/ROADMAP.md](docs/ROADMAP.md)). En développement, les fichiers sont gardés en mémoire (`STORAGE_DRIVER=memory`) : aucun compte Supabase n'est nécessaire.
+**État du projet :** étape 7 (modération) terminée : on peut créer un compte, déposer des fiches (PDF, PNG, JPG), les publier, les modifier, les archiver, les supprimer, télécharger leurs fichiers, voir les fiches récemment ajoutées sur l'accueil, rechercher une fiche par mots-clés et filtres, trouver d'autres étudiants, les inviter comme amis, créer des groupes, partager une fiche avec un ami ou un groupe et arrêter ce partage, suivre l'activité de ses amis sur l'accueil, et signaler une fiche, traitée ensuite par un modérateur. Étape 8 en cours : le déploiement sur Render est prêt (`render.yaml`), la mise en ligne reste à faire (voir [docs/ROADMAP.md](docs/ROADMAP.md)). En développement, les fichiers sont gardés en mémoire (`STORAGE_DRIVER=memory`) : aucun compte Supabase n'est nécessaire.
 
 ## Technologies
 
@@ -82,7 +82,7 @@ Tout le travail se fait sur une branche créée depuis `develop`. Chaque fusion 
 
 ## Site en ligne
 
-_À venir (déploiement sur Render)._
+_À venir._ Le déploiement est prêt (`render.yaml`, Blueprint Render) : il sera fait depuis `main`, en suivant [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 
 ## Documentation
 

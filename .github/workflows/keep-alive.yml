@@ -1,0 +1,31 @@
+# Appel planifié de GET /api/health?deep=1 (voir docs/DEPLOIEMENT.md, section 6).
+# Il sollicite MongoDB Atlas et Supabase deux fois par semaine : Supabase met en pause un
+# projet gratuit après une semaine sans activité. Ce n'est pas un maintien en éveil de l'API.
+# L'adresse vient de la variable du dépôt API_URL (Settings → Secrets and variables → Actions →
+# Variables), par exemple https://studyshare-api.onrender.com/api. Sans elle, rien n'est appelé.
+# GitHub ne lance les tâches planifiées que sur la branche par défaut (main).
+name: Appel de santé planifié
+
+on:
+  schedule:
+    # Lundi et jeudi à 6 h (UTC).
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    name: Santé de l'API, de la base et du stockage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: vars.API_URL != ''
+
+    steps:
+      - name: Appeler /health?deep=1
+        env:
+          API_URL: ${{ vars.API_URL }}
+        # L'API gratuite peut dormir : plusieurs essais, jusqu'à 90 s chacun pour le réveil.
+        run: >
+          curl --fail --silent --show-error --retry 4 --retry-delay 30 --retry-all-errors
+          --max-time 90 "$API_URL/health?deep=1"
