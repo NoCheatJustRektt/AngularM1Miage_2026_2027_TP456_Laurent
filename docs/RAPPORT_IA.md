@@ -473,3 +473,34 @@ Parfait. On passe désormais à l'étape 2
 **Tests :** `npm test` : serveur 180/180, client 160/160 ; lint et build relancés avant le commit.
 
 **Points en suspens :** validation de l'utilisateur pour fusionner `feature/02-sheets-and-files` dans `develop`.
+
+---
+
+## Prompt n°13 — 2026-11-30 01:05:35
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 2 par l'utilisateur, puis fusion de `feature/02-sheets-and-files` dans `develop`.
+
+**Étape :** 2 — Fiches et fichiers (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/02-sheets-and-files` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°13
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 180 tests serveur et 160 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 3 (découverte : fiches récentes, recherche, filtres) à démarrer.
