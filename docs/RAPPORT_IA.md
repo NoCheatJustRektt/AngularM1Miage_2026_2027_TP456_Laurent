@@ -1394,3 +1394,33 @@ Tout semble bon pour moi, est-ce que c'est prêt pour une fusion dans main ? Man
 **Tests :** aucun relancé (derniers résultats : lint OK, client 289/289, serveur 308/308, build OK).
 
 **Points en suspens :** « oui » de l'utilisateur pour fusionner `enhancement/visual-identity` dans `develop` (et supprimer `feature/08-deployment`, déjà contenue) ; étape 8 avant la fusion dans `main`.
+
+---
+
+## Prompt n°42 — 2026-11-30 20:31:16
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** fusion de `enhancement/visual-identity` dans `develop` (`--no-ff`), puis suppression des branches `enhancement/visual-identity` et `feature/08-deployment`, dont les commits de journal sont inclus.
+
+**Étape :** amélioration hors étape (identité visuelle, ADR-031), avant l'étape 8.
+
+**Actions réalisées :**
+- Compte rendu de ce prompt écrit sur la branche avant la fusion (le garde-fou interdit toute modification sur `develop`).
+- `git switch develop`, `git merge --no-ff enhancement/visual-identity`, puis `git branch -d enhancement/visual-identity` et `git branch -d feature/08-deployment`.
+- Rien n'est poussé vers GitHub ; `main` n'est pas touchée.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°42
+
+**Décisions prises :** aucune.
+
+**Tests :** derniers résultats sur la branche : lint OK, client 289/289, serveur 308/308, build OK ; relancés sur `develop` après la fusion.
+
+**Points en suspens :** pousser `develop` si l'utilisateur le demande ; étape 8 avant la fusion dans `main`.
