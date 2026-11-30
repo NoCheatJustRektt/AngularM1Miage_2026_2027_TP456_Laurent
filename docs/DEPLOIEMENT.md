@@ -78,6 +78,17 @@ Les adresses `*.onrender.com` sont uniques sur tout Render. Si `studyshare` ou `
 
 Sans cela, le site appelle une mauvaise adresse, ou l'API refuse ses requêtes (erreur CORS dans la console).
 
+**C'est le cas de ce déploiement (2026-11-30) :** les deux noms étaient pris. Adresses réelles, reportées dans le code :
+
+| Service | Adresse |
+|---|---|
+| Site Angular | https://studyshare-veld.onrender.com |
+| API | https://studyshare-api-6vw7.onrender.com/api |
+
+### Si un service a été créé à la main
+
+Un service créé par **New → Web Service** (et non par le Blueprint) n'a que les variables saisies à la main. Sans `NODE_ENV` ni `MONGODB_URI`, l'API essaie une base sur `localhost`, abandonne au bout de 10 secondes et s'arrête avant d'ouvrir son port : Render affiche « Exited with status 1 » puis « No open ports detected ». Saisir alors toutes les variables du tableau ci-dessus dans **Environment**, et vérifier les commandes de build et de démarrage dans **Settings**.
+
 ## 4. Vérifications après déploiement
 
 - [ ] `GET https://<api>/api/health` répond `{ "status": "ok" }`
@@ -102,7 +113,7 @@ Supabase met en pause un projet gratuit après environ une semaine sans activit�
 
 Mise en route, après le déploiement :
 
-1. GitHub → dépôt → **Settings → Secrets and variables → Actions → Variables** → **New repository variable** : nom `API_URL`, valeur `https://studyshare-api.onrender.com/api` (ou l'adresse réelle).
+1. GitHub → dépôt → **Settings → Secrets and variables → Actions → Variables** → **New repository variable** : nom `API_URL`, valeur `https://studyshare-api-6vw7.onrender.com/api`.
 2. **Actions → Appel de santé planifié → Run workflow** pour un premier essai : la tâche doit réussir (l'API peut mettre jusqu'à une minute à se réveiller ; jusqu'à 5 essais).
 
 Sans la variable `API_URL`, la tâche ne fait rien. GitHub ne lance les tâches planifiées que depuis la branche par défaut (`main`), et les suspend après 60 jours sans activité sur le dépôt.

@@ -2,7 +2,7 @@
 # Il sollicite MongoDB Atlas et Supabase deux fois par semaine : Supabase met en pause un
 # projet gratuit après une semaine sans activité. Ce n'est pas un maintien en éveil de l'API.
 # L'adresse vient de la variable du dépôt API_URL (Settings → Secrets and variables → Actions →
-# Variables), par exemple https://studyshare-api.onrender.com/api. Sans elle, rien n'est appelé.
+# Variables), par exemple https://studyshare-api-6vw7.onrender.com/api. Sans elle, rien n'est appelé.
 # GitHub ne lance les tâches planifiées que sur la branche par défaut (main).
 name: Appel de santé planifié
 

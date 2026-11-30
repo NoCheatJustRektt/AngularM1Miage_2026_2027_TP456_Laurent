@@ -1718,3 +1718,40 @@ j'ai uniquement ces environnements, ce serait pas ça le problème ?
 **Tests :** aucun (diagnostic de configuration).
 
 **Points en suspens :** savoir à quel service appartient la capture ; adresse de l'API pour corriger `apiUrl` ; vérifications en ligne.
+
+---
+
+## Prompt n°52 — 2026-11-30 22:35:38
+
+### Prompt
+
+````text
+https://studyshare-api-6vw7.onrender.com
+C'est ça l'api
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'API répond à `https://studyshare-api-6vw7.onrender.com`. `apiUrl` est corrigée sur `fix/render-service-urls`. Deux problèmes restent en ligne : l'API refuse encore le site (CORS, corrigé par la branche une fois en production), et le contrôle du stockage Supabase échoue. Un message de journal donne désormais la cause de cet échec.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- `GET /api/health` → 200 `{ "status": "ok" }` après le réveil de l'API ; `GET /api/health?deep=1` → 503, `database: ok`, `storage: error`.
+- Appel de l'API depuis le site (navigateur intégré) : bloqué par CORS, l'API renvoie `Access-Control-Allow-Origin: https://studyshare.onrender.com`. L'API a donc bien ses variables : la capture du prompt n°51 était celle du site.
+- `apiUrl` = `https://studyshare-api-6vw7.onrender.com/api` ; adresse reprise dans `keep-alive.yml` (commentaire) et `DEPLOIEMENT.md` (variable `API_URL`).
+- `SupabaseStorage.isHealthy()` écrit dans les journaux le message de Supabase et le nom du bucket quand le contrôle échoue (sans la clé), avec un test unitaire.
+- Documentation : adresses réelles et cas du service créé à la main (`DEPLOIEMENT.md`), section « Site en ligne » (`README.md`), journaux (`SECURITE.md`), résultats (`TESTS.md`).
+
+**Fichiers créés ou modifiés :**
+- `client/src/environments/environment.ts` — adresse réelle de l'API
+- `.github/workflows/keep-alive.yml` — exemple d'adresse
+- `server/src/storage/supabase.storage.ts` — cause de l'échec du contrôle dans les journaux
+- `server/src/storage/supabase.storage.spec.ts` — nouveau test
+- `docs/DEPLOIEMENT.md`, `README.md`, `docs/SECURITE.md`, `docs/TESTS.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** aucune nouvelle (adresses alignées comme prévu par `DEPLOIEMENT.md`).
+
+**Tests :** 1 test ajouté. `npm run lint` OK ; `npm test` : serveur 309/309, client 289/289 ; `npm run build` OK ; le bundle contient la nouvelle adresse.
+
+**Points en suspens :** fusion dans `develop` (accord de l'utilisateur), puis dans `main` par l'utilisateur ; cause de `storage: error` (bucket `studyshare-files`, `SUPABASE_URL`, clé `service_role`) ; vérifications de l'inscription et des fichiers en ligne ; variable `API_URL` sur GitHub.
