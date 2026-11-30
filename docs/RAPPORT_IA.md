@@ -1491,3 +1491,34 @@ Ok on lance l'étape 8
 **Tests :** `npm run lint` OK ; `npm test` : serveur 308/308, client 289/289 ; `npm run build` OK. Une suite lancée juste après `npm audit fix` a eu 8 échecs passagers côté serveur (machine chargée par la recompilation des serveurs de développement) ; deux relances complètes passent.
 
 **Points en suspens :** validation et fusion dans `develop`, puis fusion dans `main` par l'utilisateur ; création d'Atlas, du bucket Supabase et du Blueprint Render ; variable `API_URL` sur GitHub ; vérifications en ligne ; `REPORT.md` final ; choix des bonus.
+
+---
+
+## Prompt n°45 — 2026-11-30 20:46:35
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** fusion de `feature/08-deployment` (préparation du déploiement) dans `develop` (`--no-ff`), puis suppression de la branche. L'étape 8 reste en cours : la mise en ligne se fait après la fusion dans `main`.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Compte rendu de ce prompt écrit sur la branche avant la fusion (le garde-fou interdit toute modification sur `develop`).
+- `git switch develop`, `git merge --no-ff feature/08-deployment`, `git branch -d feature/08-deployment`.
+- Lint, tests et build relancés sur `develop` après la fusion.
+- Rien n'est poussé vers GitHub ; `main` n'est pas touchée.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°45
+
+**Décisions prises :** aucune.
+
+**Tests :** relancés sur `develop` après la fusion (résultats donnés dans la réponse).
+
+**Points en suspens :** pousser `develop` si l'utilisateur le demande ; fusion dans `main` par l'utilisateur, puis création des services (Atlas, Supabase, Blueprint Render), variable `API_URL`, vérifications en ligne, `REPORT.md` final.
