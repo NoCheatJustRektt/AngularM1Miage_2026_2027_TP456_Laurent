@@ -100,11 +100,36 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 2 | server (17 fichiers) | 180 | 180 | 0 | 93,7 % | Fiches, envoi de fichiers, stockage, quota, états, règle d'accès |
+| 2026-11-30 | 2 | client (35 fichiers) | 160 | 160 | 0 | 90,8 % (fonctions 74,7 %) | Store et pages des fiches, composants partagés, pipes |
 | 2026-11-29 | 1 | server (11 fichiers) | 87 | 87 | 0 | 93,4 % (instructions 92,0 %) | Authentification, profil, middlewares |
 | 2026-11-29 | 1 | client (20 fichiers) | 92 | 92 | 0 | 97,7 % (instructions 97,0 %) | Session, guards, interceptors, pages |
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 2
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/modules/sheets/sheet.state.spec.ts` | Chaque transition autorisée ; transitions refusées (409 `INVALID_TRANSITION`) ; republication refusée après un archivage par un modérateur (`ARCHIVED_BY_MODERATOR`) ; `reported` réservé à la modération |
+| `server/src/modules/sheets/sheet.policy.spec.ts` | Qui voit quoi selon l'état et la visibilité ; un partage actif (préparé pour l'étape 5) donne accès à une fiche privée publiée, jamais à un brouillon ; seul le propriétaire modifie ; seules les fiches signalées sont bloquées |
+| `server/src/modules/sheets/sheet.routes.spec.ts` | Création (brouillon privé, nom de stockage aléatoire, quota compté, plusieurs types), sans fichier (400), informations invalides ou faux PDF (415) **sans rien stocker**, champ non prévu (propriétaire, état) refusé, quota atteint (403) ; lecture (404 pour une fiche inexistante, 400 pour un identifiant mal formé) ; « mes fiches » avec comptes par état et pagination ; modification (403 pour la fiche publique d'un autre, 404 pour sa fiche privée, 409 si signalée) ; publication et date, transition interdite, republication après un archivage par un modérateur ; suppression (fichiers et quota libérés), ajout et retrait de fichiers (`LAST_FILE`, fichier inconnu, 5 fichiers au plus) ; lien de téléchargement (nom d'origine, compté sauf pour le propriétaire, 404 sur une fiche privée d'un autre, lien modifié refusé) ; connexion exigée |
+| `server/src/modules/sheets/sheet.service.spec.ts` | **Aucun fichier orphelin** : si l'enregistrement échoue, les fichiers envoyés sont supprimés et le quota rendu |
+| `server/src/core/middlewares/upload.middleware.spec.ts` | PDF, PNG et JPG reconnus à leur contenu ; faux PDF refusé (415) ; plus de 20 Mo (413) ; plus de 5 fichiers (400) ; autre champ que « files » refusé ; requête sans fichier acceptée ; autres champs transmis ; noms accentués conservés, nom limité à 255 caractères en gardant l'extension |
+| `server/src/storage/memory.storage.spec.ts` / `supabase.storage.spec.ts` | Enregistrement, remplacement sous la même clé, lien signé valide relu, lien modifié ou expiré refusé, suppression ; avec un faux client Supabase : envoi dans le bucket avec le type, lien signé avec le nom de téléchargement, suppression groupée, erreurs transformées en exceptions, état de santé |
+| `server/src/modules/users/user.routes.spec.ts` (nouveaux cas) | `GET /me/quota` ; deux envois simultanés ne dépassent pas le quota |
+| `server/src/config/env.spec.ts` (nouveaux cas) | `STORAGE_DRIVER=supabase` exige l'URL et la clé ; `supabase` obligatoire en production |
+| `client/src/app/features/sheets/data/sheets.api.spec.ts` / `sheets.store.spec.ts` | Requêtes HTTP (multipart avec progression) ; onglets et comptes, quota, fiche ouverte, « Fiche introuvable », création, changement d'état, suppression, téléchargement |
+| `client/src/app/features/sheets/pages/my-sheets/my-sheets.page.spec.ts` | Brouillons et quota chargés à l'ouverture, compteurs des onglets (signalées avec les publiées), cartes avec actions, invitation à créer une première fiche, publication avec message, erreur du serveur, suppression après confirmation, annulation |
+| `client/src/app/features/sheets/pages/sheet-form/sheet-form.page.spec.ts` | Au moins un fichier, champs obligatoires, brouillon puis ouverture de la fiche, « Publier » (création puis publication), erreur du serveur, préremplissage en modification, enregistrement, impossible de retirer le dernier fichier |
+| `client/src/app/features/sheets/pages/sheet-detail/sheet-detail.page.spec.ts` | Informations et fichiers, état et actions montrés au propriétaire seulement, téléchargement, « Fiche introuvable », suppression après confirmation puis retour à « Mes fiches » |
+| `client/src/app/features/sheets/components/status-actions/status-actions.component.spec.ts` | Fiche signalée en cours de vérification, pas de republication après un archivage par un modérateur, nouvel état et suppression émis, lien « Modifier » |
+| `client/src/app/shared/ui/*` | Zone de dépôt (types acceptés, type refusé expliqué, taille, nombre, retrait, progression même à 0 %), carte, pastille d'état, icône de visibilité, liste vide, fenêtre de confirmation |
+| `client/src/app/shared/pipes/*`, `shared/utils/download.spec.ts` | Tailles en français (« 1,5 Mo »), libellés des matières, niveaux et états ; ouverture du lien de téléchargement |
+| `client/src/app/core/layout/shell/shell.component.spec.ts`, `app.routes.spec.ts` | Entrée « Mes fiches » et bouton « Nouvelle fiche » ; délai du test de redirection porté à 15 s (il dépassait 5 s dans la suite complète) |
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** « Mes fiches » vide, création d'une fiche avec un PDF puis publication, page de détail, lien de téléchargement (200, `application/pdf`, `attachment`), modification (préremplissage, passage en publique), onglets, suppression avec confirmation (quota revenu à 0), affichage sur téléphone sans défilement horizontal.
 
 ### Détail de l'étape 1
 

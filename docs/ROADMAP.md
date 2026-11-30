@@ -12,7 +12,7 @@
 | — | **Conception** | Sujet, fonctionnalités, architecture, choix techniques, documentation | ✅ |
 | 0 | **Mise en place** | Workspaces, serveur, Angular, outillage, `/api/health` | ✅ |
 | 1 | **Authentification** | Inscription, connexion, JWT, profil, guards | ✅ |
-| 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | 🔲 |
+| 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | ✅ |
 | 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | 🔲 |
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | 🔲 |
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | 🔲 |
@@ -65,14 +65,20 @@
 
 **Reporté :** `role.guard.ts` côté Angular (étape 7, avec la modération).
 
-## 🔲 Étape 2 — Fiches et fichiers
+## ✅ Étape 2 — Fiches et fichiers (2026-11-30, branche `feature/02-sheets-and-files`)
 
-- [ ] Modèle `Sheet` (avec `SheetFile`), `sheet.state.ts`, `sheet.policy.ts` (version propriétaire et public)
-- [ ] `upload.middleware.ts` : Multer, vérification du contenu réel, limites
-- [ ] `SupabaseStorage` (et `MemoryStorage` pour les tests), quota utilisateur
-- [ ] Routes : créer, lire, modifier, supprimer, changer l'état, ajouter ou retirer un fichier, télécharger, `mine`, `quota`
-- [ ] Angular : `SheetsApi`, `SheetsStore`, pages Mes fiches, Créer/Modifier, Détail ; composants carte, pastille, zone de dépôt avec progression
-- [ ] Tests : toutes les transitions (autorisées et refusées), faux PDF refusé, quota, suppression des orphelins, droits du propriétaire, téléchargement (302)
+- [x] Types et règles partagés (`sheet.types.ts`, limites des mots-clés, durée des liens)
+- [x] Modèle `Sheet` (avec `SheetFile`, index texte), `sheet.state.ts`, `sheet.policy.ts` (version propriétaire et public), mapper sans `storageKey`
+- [x] `upload.middleware.ts` : Multer en mémoire, vérification du contenu réel (`file-type`), limites, noms nettoyés
+- [x] `SupabaseStorage` et `MemoryStorage` avec liens signés servis par l'API (ADR-023) ; quota réservé de façon atomique (ADR-024)
+- [x] Routes : créer, lire, modifier, supprimer, changer l'état, ajouter ou retirer un fichier, lien de téléchargement en JSON (ADR-022), `mine`, `quota`
+- [x] Angular : `SheetsApi`, `SheetsStore`, pages Mes fiches, Créer/Modifier, Détail ; composants carte, pastille, visibilité, zone de dépôt avec progression, confirmation, liste vide, actions d'état ; pipes de taille et de libellés ; bouton « Nouvelle fiche » et menu « Mes fiches »
+- [x] Tests : toutes les transitions (autorisées et refusées), faux PDF refusé, quota (y compris deux envois simultanés), aucun fichier orphelin, droits du propriétaire, 404 pour une fiche invisible, lien de téléchargement
+- [x] Vérification dans le navigateur (création, publication, détail, téléchargement, modification, suppression, téléphone)
+
+**Résultat :** un utilisateur connecté crée une fiche avec ses fichiers, la publie, la modifie, l'archive ou la supprime, et télécharge ses fichiers par un lien signé de 5 minutes. `npm test` (340 tests), `npm run lint` et `npm run build` passent.
+
+**Reporté :** `buildVisibleSheetsFilter` et la recherche (étape 3) ; accès aux fiches partagées (étape 5) ; signalement (étape 7) ; vignettes des images dans le détail (étape 8, si le temps le permet). Le bundle initial (489 Ko) approche la limite d'avertissement de 500 Ko : à surveiller.
 
 ## 🔲 Étape 3 — Découverte
 

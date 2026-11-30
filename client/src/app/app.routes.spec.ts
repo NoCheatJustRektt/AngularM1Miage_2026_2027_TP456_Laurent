@@ -7,7 +7,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { AuthStore } from './core/auth/auth.store';
 
-describe('routes', () => {
+// La première navigation charge les pages à la demande : plus lent quand toute la suite tourne.
+const LAZY_LOADING_TIMEOUT_MS = 15_000;
+
+describe('routes', { timeout: LAZY_LOADING_TIMEOUT_MS }, () => {
   const authStore = {
     isAuthenticated: signal(false),
     user: signal(null),

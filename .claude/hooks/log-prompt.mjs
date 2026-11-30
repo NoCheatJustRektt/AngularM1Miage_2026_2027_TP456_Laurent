@@ -11,6 +11,8 @@ const PROJECT_DIR = process.env.CLAUDE_PROJECT_DIR ?? join(HOOKS_DIR, '..', '..'
 const CONFIG_PATH = join(HOOKS_DIR, 'prompt-log.config.json');
 const REPORT_PATH = join(PROJECT_DIR, 'docs', 'RAPPORT_IA.md');
 const ENTRY_TITLE_PATTERN = /^## Prompt n°\d+/gm;
+const AUTOMATED_MESSAGE_PATTERN =
+  /^<(task-notification|side-sessions-event|ci-monitor-event)[\s>]|^\[SYSTEM NOTIFICATION/;
 
 function readStdin() {
   return new Promise((resolve) => {
@@ -43,7 +45,8 @@ async function main() {
 
   const input = JSON.parse(await readStdin());
   const prompt = typeof input.prompt === 'string' ? input.prompt.trim() : '';
-  if (!prompt) {
+  // Les notifications automatiques (fin d'une tâche en arrière-plan…) ne sont pas des prompts.
+  if (!prompt || AUTOMATED_MESSAGE_PATTERN.test(prompt)) {
     return;
   }
 

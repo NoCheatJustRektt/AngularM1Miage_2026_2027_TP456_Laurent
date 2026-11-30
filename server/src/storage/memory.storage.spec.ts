@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { getStorage } from './index.js';
-import { MemoryStorage } from './memory.storage.js';
+import { MEMORY_DOWNLOAD_PATH, MemoryStorage } from './memory.storage.js';
 
 describe('MemoryStorage', () => {
   let storage: MemoryStorage;
@@ -26,13 +26,52 @@ describe('MemoryStorage', () => {
     expect(storage.get('users/u1/a.png')?.data.toString()).toBe('v2');
   });
 
-  it('génère une URL de téléchargement avec le nom proposé et une expiration', async () => {
+  async function signedLink(ttlSeconds = 300) {
     await storage.upload('users/u1/a.pdf', Buffer.from('x'), 'application/pdf');
+    const url = new URL(
+      await storage.getDownloadUrl('users/u1/a.pdf', 'Fiche SQL.pdf', ttlSeconds),
+      'http://localhost',
+    );
+    return {
+      url,
+      download: url.searchParams.get('download') ?? '',
+      expires: url.searchParams.get('expires') ?? '',
+      signature: url.searchParams.get('signature') ?? '',
+    };
+  }
 
-    const url = new URL(await storage.getDownloadUrl('users/u1/a.pdf', 'Fiche SQL.pdf', 300));
+  it("génère un lien signé vers l'API, avec le nom proposé et une expiration", async () => {
+    const { url, download, expires, signature } = await signedLink();
 
-    expect(url.searchParams.get('download')).toBe('Fiche SQL.pdf');
-    expect(Number(url.searchParams.get('expires'))).toBeGreaterThan(Date.now());
+    expect(url.pathname).toBe(`${MEMORY_DOWNLOAD_PATH}/users%2Fu1%2Fa.pdf`);
+    expect(download).toBe('Fiche SQL.pdf');
+    expect(Number(expires)).toBeGreaterThan(Date.now());
+    expect(signature).not.toBe('');
+  });
+
+  it('relit le fichier à partir d’un lien valide', async () => {
+    const { download, expires, signature } = await signedLink();
+
+    expect(storage.readSignedFile('users/u1/a.pdf', download, expires, signature)?.data).toEqual(
+      Buffer.from('x'),
+    );
+  });
+
+  it('refuse un lien modifié ou expiré', async () => {
+    const { download, expires, signature } = await signedLink();
+    const expired = await signedLink(-1);
+
+    expect(storage.readSignedFile('users/u1/b.pdf', download, expires, signature)).toBeNull();
+    expect(storage.readSignedFile('users/u1/a.pdf', 'autre.pdf', expires, signature)).toBeNull();
+    expect(storage.readSignedFile('users/u1/a.pdf', download, expires, 'faux')).toBeNull();
+    expect(
+      storage.readSignedFile(
+        'users/u1/a.pdf',
+        expired.download,
+        expired.expires,
+        expired.signature,
+      ),
+    ).toBeNull();
   });
 
   it("refuse de générer une URL pour un fichier qui n'existe pas", async () => {

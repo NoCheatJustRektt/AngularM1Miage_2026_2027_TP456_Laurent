@@ -1,0 +1,53 @@
+@switch (sheet().status) {
+  @case ('draft') {
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="disabled()"
+      (click)="statusChange.emit('published')"
+    >
+      Publier
+    </button>
+  }
+  @case ('published') {
+    <button mat-button type="button" [disabled]="disabled()" (click)="statusChange.emit('draft')">
+      Dépublier
+    </button>
+    <button
+      mat-button
+      type="button"
+      [disabled]="disabled()"
+      (click)="statusChange.emit('archived')"
+    >
+      Archiver
+    </button>
+  }
+  @case ('archived') {
+    @if (sheet().archivedByModerator) {
+      <span class="note">Archivée par un modérateur</span>
+    } @else {
+      <button
+        mat-button
+        type="button"
+        [disabled]="disabled()"
+        (click)="statusChange.emit('published')"
+      >
+        Republier
+      </button>
+    }
+  }
+  @case ('reported') {
+    <span class="note">En cours de vérification par un modérateur</span>
+  }
+}
+
+@if (sheet().status !== 'reported') {
+  <a mat-button [routerLink]="['/sheets', sheet().id, 'edit']">
+    <mat-icon aria-hidden="true">edit</mat-icon>
+    Modifier
+  </a>
+}
+<button mat-button type="button" [disabled]="disabled()" (click)="deleteRequest.emit()">
+  <mat-icon aria-hidden="true">delete</mat-icon>
+  Supprimer
+</button>

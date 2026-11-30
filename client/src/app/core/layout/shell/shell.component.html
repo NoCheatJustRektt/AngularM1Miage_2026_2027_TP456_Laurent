@@ -15,6 +15,12 @@
     <span>StudyShare</span>
   </a>
 
+  <span class="spacer"></span>
+  <a mat-button class="new-sheet" routerLink="/sheets/new" aria-label="Nouvelle fiche">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    <span class="new-sheet-label">Nouvelle fiche</span>
+  </a>
+
   @if (user(); as currentUser) {
     <button
       mat-button

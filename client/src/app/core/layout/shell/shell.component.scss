@@ -21,14 +21,19 @@
   font: var(--mat-sys-title-large);
 }
 
-.user-button {
-  margin-left: auto;
+.spacer {
+  flex: 1;
+}
+
+.user-button,
+.new-sheet {
   color: inherit;
 }
 
-// Sur un écran étroit, seule l'icône du compte reste visible.
+// Sur un écran étroit, seules les icônes restent visibles.
 @media (max-width: 599px) {
-  .username {
+  .username,
+  .new-sheet-label {
     display: none;
   }
 }

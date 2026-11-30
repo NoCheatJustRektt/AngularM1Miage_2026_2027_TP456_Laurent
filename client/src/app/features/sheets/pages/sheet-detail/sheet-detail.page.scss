@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+}
+
+.title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+.meta {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+h2 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-large);
+}
+
+.owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.description {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.files {
+  margin: 0;
+  padding: 8px 16px;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 120px;
+  overflow-wrap: anywhere;
+}
+
+.size {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.not-found h1 {
+  font: var(--mat-sys-headline-small);
+}
+
+mat-progress-spinner {
+  margin: 32px auto;
+}

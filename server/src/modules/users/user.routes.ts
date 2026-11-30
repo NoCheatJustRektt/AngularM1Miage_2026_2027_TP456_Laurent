@@ -13,3 +13,5 @@ usersRouter.patch(
   validate({ body: updateProfileSchema }),
   userController.updateMe,
 );
+
+usersRouter.get('/me/quota', requireAuth, userController.getMyQuota);

@@ -24,13 +24,12 @@
 | `JWT_EXPIRES_IN` | `7d` | Durée d'une session |
 | `BCRYPT_ROUNDS` | `12` | Coût du hachage des mots de passe (4 à 15) |
 | `CORS_ORIGIN` | `https://studyshare.onrender.com` | Adresse exacte du site Angular |
-| `STORAGE_DRIVER` | `supabase` | `memory` en développement ou en test |
-| `SUPABASE_URL` | `https://xxxx.supabase.co` | |
-| `SUPABASE_SERVICE_ROLE_KEY` | `…` | **Secret.** Uniquement dans Render |
-| `SUPABASE_BUCKET` | `studyshare-files` | |
-| `MAX_FILE_SIZE_MB` | `20` | |
-| `USER_QUOTA_MB` | `50` | |
-| `SIGNED_URL_TTL_SECONDS` | `300` | Durée de validité des liens de téléchargement |
+| `STORAGE_DRIVER` | `supabase` | **`supabase` obligatoire en production** (l'API refuse de démarrer sinon). `memory` en développement ou en test (défaut) |
+| `SUPABASE_URL` | `https://xxxx.supabase.co` | Obligatoire si `STORAGE_DRIVER=supabase` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `…` | **Secret.** Obligatoire si `STORAGE_DRIVER=supabase`. Uniquement dans Render |
+| `SUPABASE_BUCKET` | `studyshare-files` | Facultatif, `studyshare-files` par défaut |
+
+Les limites des fichiers ne sont **pas** des variables d'environnement : elles sont partagées avec Angular et définies une seule fois dans `shared/src/constants` (20 Mo par fichier, 5 fichiers par fiche, quota de 50 Mo, liens de téléchargement valables 300 secondes).
 
 Le modèle sans valeurs secrètes est `server/.env.example`.
 

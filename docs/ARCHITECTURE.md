@@ -68,14 +68,14 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── index.ts                            ✅ réexporte tout le paquet
 │       ├── constants/
 │       │   ├── files.constants.ts              ✅ types MIME acceptés, tailles maximales, nombre de fichiers, quota
-│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites de longueur, REPORT_THRESHOLD
+│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS
 │       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
 │           ├── health.types.ts                 ✅ HealthResponse, DeepHealthResponse
 │           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
-│           ├── sheet.types.ts                  🔲 étape 2 — Sheet, SheetFile, SheetSummary, SheetSearchQuery
+│           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse (SheetSearchQuery : étape 3)
 │           ├── friendship.types.ts             🔲 étape 4 — Friendship, FriendshipStatus
 │           ├── group.types.ts                  🔲 étape 5 — Group
 │           ├── share.types.ts                  🔲 étape 5 — Share, ShareTargetType
@@ -107,16 +107,19 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │       ├── auth.middleware.spec.ts     ✅
 │       │       ├── validate.middleware.ts      ✅ validate({ params, query, body }) avec Zod (messages en français) ; validated()
 │       │       ├── validate.middleware.spec.ts ✅
-│       │       ├── upload.middleware.ts        🔲 étape 2 — Multer en mémoire + vérification du contenu réel (file-type)
+│       │       ├── upload.middleware.ts        ✅ uploadFiles() : Multer en mémoire, limites, contenu réel (file-type), noms nettoyés ; getUploadedFiles()
+│       │       ├── upload.middleware.spec.ts   ✅
 │       │       ├── rate-limit.middleware.ts    ✅ createRateLimit() : nombre de requêtes par IP, 429 au-delà
 │       │       ├── not-found.middleware.ts     ✅ 404 ROUTE_NOT_FOUND
 │       │       ├── error-handler.middleware.ts ✅ transforme toute erreur en JSON { error: { code, message, details } }
 │       │       └── error-handler.middleware.spec.ts ✅ (couvre aussi not-found)
 │       ├── storage/
 │       │   ├── storage.ts                      ✅ interface StorageService (upload, getDownloadUrl, delete, isHealthy)
-│       │   ├── supabase.storage.ts             🔲 étape 2 — implémentation Supabase (@supabase/supabase-js)
-│       │   ├── memory.storage.ts               ✅ implémentation en mémoire (tests, développement)
+│       │   ├── supabase.storage.ts             ✅ implémentation Supabase (@supabase/supabase-js) : bucket privé, liens signés
+│       │   ├── supabase.storage.spec.ts        ✅ (client Supabase simulé)
+│       │   ├── memory.storage.ts               ✅ implémentation en mémoire (tests, développement), liens signés HMAC
 │       │   ├── memory.storage.spec.ts          ✅
+│       │   ├── memory-download.routes.ts       ✅ GET /api/storage/memory/:key : sert les liens signés (monté seulement en mémoire)
 │       │   └── index.ts                        ✅ getStorage() : choisit l'implémentation selon STORAGE_DRIVER
 │       ├── modules/
 │       │   ├── health/                         ✅ étape 0
@@ -141,21 +144,21 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── user.mapper.ts              document Mongoose → User / PublicUser (sans passwordHash)
 │       │   │   ├── user.mapper.spec.ts
 │       │   │   └── user.routes.spec.ts
-│       │   ├── sheets/                         🔲 étapes 2 et 3
-│       │   │   ├── sheet.model.ts              schéma, sous-document SheetFile, index
-│       │   │   ├── sheet.routes.ts
-│       │   │   ├── sheet.controller.ts
-│       │   │   ├── sheet.service.ts            création, modification, suppression, téléchargement
-│       │   │   ├── sheet-search.service.ts     fiches récentes, recherche, « mes fiches », « partagées avec moi »
-│       │   │   ├── sheet.policy.ts             canViewSheet, canEditSheet, buildVisibleSheetsFilter
-│       │   │   ├── sheet.state.ts              table des transitions, assertTransition
-│       │   │   ├── sheet.schemas.ts
-│       │   │   ├── sheet.mapper.ts
-│       │   │   ├── sheet.policy.spec.ts
-│       │   │   ├── sheet.state.spec.ts
-│       │   │   ├── sheet.service.spec.ts
-│       │   │   ├── sheet-search.service.spec.ts
-│       │   │   └── sheet.routes.spec.ts
+│       │   ├── sheets/                         ✅ étape 2 ; recherche à l'étape 3
+│       │   │   ├── sheet.model.ts              ✅ schéma, sous-document SheetFile, index (dont recherche plein texte)
+│       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes avant /:sheetId
+│       │   │   ├── sheet.controller.ts         ✅
+│       │   │   ├── sheet.service.ts            ✅ création (quota, stockage, nettoyage), « mes fiches », modification, état, fichiers, suppression, lien de téléchargement
+│       │   │   ├── sheet-search.service.ts     🔲 étape 3 — fiches récentes, recherche, « partagées avec moi »
+│       │   │   ├── sheet.policy.ts             ✅ canViewSheet, canEditSheet, isSheetOwner, isSheetLocked (buildVisibleSheetsFilter : étape 3)
+│       │   │   ├── sheet.state.ts              ✅ table des transitions, canTransition, assertTransition
+│       │   │   ├── sheet.schemas.ts            ✅ création (multipart), modification, état, « mes fiches », paramètres
+│       │   │   ├── sheet.mapper.ts             ✅ toSheet, toSheetSummary, toSheetFile (sans storageKey)
+│       │   │   ├── sheet.policy.spec.ts        ✅
+│       │   │   ├── sheet.state.spec.ts         ✅
+│       │   │   ├── sheet.service.spec.ts       ✅ aucun fichier orphelin
+│       │   │   ├── sheet-search.service.spec.ts 🔲 étape 3
+│       │   │   └── sheet.routes.spec.ts        ✅
 │       │   ├── friends/                        🔲 étape 4
 │       │   │   ├── friendship.model.ts
 │       │   │   ├── friend.routes.ts
@@ -200,7 +203,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           ├── global-setup.ts                 ✅ démarre une seule base MongoDB en mémoire pour toute la suite
 │           ├── setup.ts                        ✅ une base par fichier de test, vidée entre deux tests
 │           ├── factories.ts                    ✅ createUser() (utilisateur + mot de passe + jeton), authHeader() ; fiches, amitiés… aux étapes suivantes
-│           └── fixtures/                       🔲 étape 2 — petits fichiers de test (PDF, PNG, faux PDF)
+│           └── fixtures.ts                     ✅ petits fichiers de test construits en mémoire (PDF, PNG, JPG, faux PDF)
 │
 ├── client/                                     ✅ application Angular 22 (paquet @studyshare/client)
 │   ├── package.json                            ✅ scripts start, build, test, test:coverage
@@ -219,7 +222,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   ├── environment.ts                  ✅ production : apiUrl = adresse de l'API sur Render (à confirmer étape 8)
 │       │   └── environment.development.ts      ✅ développement : apiUrl = /api (proxy)
 │       ├── testing/
-│       │   └── fixtures.ts                     ✅ données communes aux tests (TEST_USER, TEST_TOKEN)
+│       │   └── fixtures.ts                     ✅ données communes aux tests (utilisateur, jeton, fiches, faux fichiers)
 │       └── app/
 │           ├── app.component.ts                ✅ composant racine : bandeau de réveil + <router-outlet>
 │           ├── app.component.spec.ts           ✅
@@ -251,24 +254,25 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
 │           ├── shared/                         réutilisable, sans logique métier
-│           │   ├── ui/                         🔲 étape 2
-│           │   │   ├── sheet-card/             carte d'une fiche
-│           │   │   ├── status-badge/           pastille d'état
-│           │   │   ├── visibility-icon/        🔒 / 🌐
-│           │   │   ├── file-dropzone/          glisser-déposer, liste et progression des fichiers
-│           │   │   ├── user-avatar/
-│           │   │   ├── confirm-dialog/
-│           │   │   └── empty-state/            message quand une liste est vide
-│           │   │       (chaque dossier : <nom>.component.ts | .html | .scss | .spec.ts)
-│           │   ├── pipes/                      🔲 étape 2
-│           │   │   ├── file-size.pipe.ts       1048576 → « 1 Mo »
-│           │   │   ├── relative-time.pipe.ts   date → « il y a 3 heures »
-│           │   │   ├── subject-label.pipe.ts   computer-science → « Informatique »
+│           │   ├── ui/                         ✅ étape 2
+│           │   │   ├── sheet-card/             ✅ carte d'une fiche (actions projetées dans la carte)
+│           │   │   ├── status-badge/           ✅ pastille d'état
+│           │   │   ├── visibility-icon/        ✅ cadenas / globe
+│           │   │   ├── file-dropzone/          ✅ glisser-déposer, vérification type/taille/nombre, progression
+│           │   │   ├── user-avatar/            🔲 étape 5
+│           │   │   ├── confirm-dialog/         ✅ fenêtre de confirmation + openConfirmDialog()
+│           │   │   └── empty-state/            ✅ message quand une liste est vide
+│           │   │       (chaque dossier : <nom>.component.ts (+ .html | .scss) | .spec.ts)
+│           │   ├── pipes/                      ✅ étape 2
+│           │   │   ├── file-size.pipe.ts       ✅ 1572864 → « 1,5 Mo »
+│           │   │   ├── label.pipes.ts          ✅ subjectLabel, levelLabel, statusLabel
+│           │   │   ├── relative-time.pipe.ts   🔲 étape 3 — date → « il y a 3 heures »
 │           │   │   └── *.spec.ts
-│           │   └── utils/                      ✅ étape 1
+│           │   └── utils/                      ✅ étapes 1 et 2
 │           │       ├── form-errors.ts          messages d'erreur des formulaires en français, validateurs communs
 │           │       ├── api-errors.ts           lecture de { error: { code, message } } renvoyé par l'API
-│           │       ├── labels.ts               libellés français (niveaux d'études)
+│           │       ├── labels.ts               libellés français (niveaux, matières, états, visibilité)
+│           │       ├── download.ts             triggerDownload(url) : ouvre un lien signé de téléchargement
 │           │       └── *.spec.ts
 │           └── features/                       une fonctionnalité = un dossier, chargé à la demande
 │               ├── auth/                       ✅ étape 1
@@ -280,21 +284,20 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               ├── home/                       ✅ étape 0 (présentation + état du serveur), salutation à l'étape 1 ; contenu aux étapes 3 et 6
 │               │   ├── home.routes.ts
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
-│               ├── sheets/                     🔲 étapes 2 et 5
-│               │   ├── sheets.routes.ts
+│               ├── sheets/                     ✅ étape 2 ; partage à l'étape 5
+│               │   ├── sheets.routes.ts        ✅ MY_SHEETS_ROUTES (/my-sheets), SHEETS_ROUTES (/sheets/new, /sheets/:id, /sheets/:id/edit)
 │               │   ├── data/
-│               │   │   ├── sheets.api.ts       appels HTTP /api/sheets/*
-│               │   │   ├── sheets.store.ts     état des listes et de la fiche ouverte (signals)
-│               │   │   ├── shares.api.ts       appels HTTP /api/sheets/:id/shares
+│               │   │   ├── sheets.api.ts       ✅ appels HTTP /api/sheets/* et /api/users/me/quota (envoi avec progression)
+│               │   │   ├── sheets.store.ts     ✅ « mes fiches », quota, fiche ouverte (signals)
+│               │   │   ├── shares.api.ts       🔲 étape 5 — appels HTTP /api/sheets/:id/shares
 │               │   │   └── *.spec.ts
 │               │   ├── pages/
-│               │   │   ├── my-sheets/          my-sheets.page.*
-│               │   │   ├── sheet-detail/       sheet-detail.page.*
-│               │   │   └── sheet-form/         sheet-form.page.* (création et modification)
+│               │   │   ├── my-sheets/          ✅ my-sheets.page.* (onglets par état, quota, pagination)
+│               │   │   ├── sheet-detail/       ✅ sheet-detail.page.* (fichiers, téléchargement, actions du propriétaire)
+│               │   │   └── sheet-form/         ✅ sheet-form.page.* (création et modification)
 │               │   └── components/
-│               │       ├── share-dialog/       fenêtre de partage
-│               │       ├── sheet-files-list/   liste des fichiers, téléchargement
-│               │       ├── status-actions/     boutons publier / archiver / …
+│               │       ├── status-actions/     ✅ boutons publier / archiver / restaurer / supprimer selon l'état
+│               │       ├── share-dialog/       🔲 étape 5 — fenêtre de partage
 │               │       └── report-dialog/      🔲 étape 7 — fenêtre de signalement
 │               ├── search/                     🔲 étape 3
 │               │   ├── search.routes.ts
@@ -388,17 +391,20 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
 
 ### Envoi d'un fichier
 
-1. `upload.middleware.ts` reçoit le formulaire multipart, garde les fichiers **en mémoire** (20 Mo max chacun, 5 max).
-2. Il vérifie le **contenu réel** de chaque fichier (bibliothèque `file-type`) et refuse ce qui n'est pas PDF, PNG ou JPG.
-3. `sheet.service.ts` vérifie le **quota**, génère un chemin `users/{userId}/{uuid}.{ext}` et envoie chaque fichier à `storage.upload`.
-4. Il enregistre la fiche dans MongoDB et incrémente `storageUsed`.
-5. **Si l'enregistrement échoue**, les fichiers déjà envoyés sont supprimés de Supabase (aucun fichier orphelin).
+1. `upload.middleware.ts` reçoit le formulaire multipart et garde les fichiers **en mémoire** (20 Mo maximum chacun, 5 au plus). Il nettoie leur nom d'origine.
+2. Il vérifie le **contenu réel** de chaque fichier (bibliothèque `file-type`) et refuse tout ce qui n'est pas PDF, PNG ou JPG (415).
+3. `sheet.service.ts` **réserve le quota** de façon atomique (`reserveStorage` : la mise à jour ne passe que si `storageUsed + taille ≤ storageQuota`, sinon 403 `QUOTA_EXCEEDED`).
+4. Il génère un chemin `users/{userId}/{uuid}.{ext}` et envoie chaque fichier à `storage.upload`.
+5. Il enregistre la fiche dans MongoDB.
+6. **Si l'envoi ou l'enregistrement échoue**, il supprime du stockage les fichiers déjà envoyés et libère le quota réservé : aucun fichier orphelin.
 
 ### Téléchargement d'un fichier
 
-1. `GET /api/sheets/:sheetId/files/:fileId/download` → `sheet.service.ts` vérifie `canViewSheet`.
-2. Il incrémente `downloadsCount` et demande à `storage.getDownloadUrl` une URL signée valable **5 minutes**, avec le nom d'origine.
-3. L'API répond `302` vers cette URL. Le fichier ne transite pas par Render.
+1. `GET /api/sheets/:sheetId/files/:fileId/download` → `sheet.service.ts` vérifie `canViewSheet` (404 sinon).
+2. Si l'utilisateur n'est pas le propriétaire, il incrémente `downloadsCount`.
+3. Il demande à `storage.getDownloadUrl` une URL signée valable **5 minutes**, qui porte le nom d'origine.
+4. L'API répond **`200 { url, expiresAt }`** et le client ouvre l'URL (`triggerDownload`). Une redirection `302` est écartée : le navigateur n'enverrait pas le jeton en suivant un simple lien (ADR-022). Le fichier ne transite pas par Render.
+5. En développement et en test (`STORAGE_DRIVER=memory`), l'URL signée pointe vers `/api/storage/memory/:key`, une route qui vérifie la signature HMAC et l'expiration (ADR-023).
 
 ## 4. Front-end : organisation
 

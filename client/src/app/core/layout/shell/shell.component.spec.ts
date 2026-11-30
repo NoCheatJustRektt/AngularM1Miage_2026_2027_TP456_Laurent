@@ -57,7 +57,7 @@ describe('ShellComponent', () => {
     const { element } = await createShell(false);
 
     const titles = Array.from(element.querySelectorAll('mat-nav-list a [matListItemTitle]'));
-    expect(titles.map((title) => title.textContent?.trim())).toEqual(['Accueil']);
+    expect(titles.map((title) => title.textContent?.trim())).toEqual(['Accueil', 'Mes fiches']);
     expect(element.querySelector('mat-nav-list a')?.getAttribute('href')).toBe('/');
   });
 
