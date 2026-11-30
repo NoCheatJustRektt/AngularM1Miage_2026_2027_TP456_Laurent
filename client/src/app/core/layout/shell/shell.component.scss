@@ -63,6 +63,13 @@
   .new-sheet-label {
     display: none;
   }
+
+  // Sans libellé, ces boutons prennent la largeur d'une icône (pas de défilement horizontal).
+  .user-button,
+  .new-sheet {
+    min-width: 40px;
+    padding: 0 8px;
+  }
 }
 
 .container {
