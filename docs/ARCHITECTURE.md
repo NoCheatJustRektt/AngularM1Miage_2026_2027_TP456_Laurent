@@ -71,6 +71,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS, SHEET_SORTS, FILE_TYPE_FILTERS, SEARCH_QUERY_MAX_LENGTH, RECENT_SHEETS_DEFAULT_LIMIT
 │       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
 │       │   ├── friendship.constants.ts         ✅ FRIENDSHIP_STATUSES, actions et sens des invitations, USER_RELATIONS, limites de la recherche d'utilisateurs
+│       │   ├── group.constants.ts              ✅ longueurs du nom et de la description, GROUP_MAX_MEMBERS (50), SHARE_TARGET_TYPES
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
@@ -78,8 +79,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
 │           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse, SheetSearchQuery
 │           ├── friendship.types.ts             ✅ UserSearchResult, UserProfile, FriendRequest, FriendRequestResponse, corps des requêtes
-│           ├── group.types.ts                  🔲 étape 5 — Group
-│           ├── share.types.ts                  🔲 étape 5 — Share, ShareTargetType
+│           ├── group.types.ts                  ✅ Group, GroupRef, Share, SharedSheet, corps des requêtes (groupes et partages)
 │           ├── report.types.ts                 🔲 étape 7 — Report, ReportReason, ReportStatus
 │           └── activity.types.ts               🔲 étape 6 — Activity, ActivityType
 │
@@ -151,7 +151,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes (/mine, /recent, /search) avant /:sheetId
 │       │   │   ├── sheet.controller.ts         ✅
 │       │   │   ├── sheet.service.ts            ✅ création (quota, stockage, nettoyage), « mes fiches », modification, état, fichiers, suppression, lien de téléchargement
-│       │   │   ├── sheet-search.service.ts     ✅ fiches récentes, recherche plein texte (filtres, tri, pagination) ; « partagées avec moi » à l'étape 5
+│       │   │   ├── sheet-search.service.ts     ✅ fiches récentes, recherche plein texte, fiches d'un utilisateur, « partagées avec moi », fiches d'un groupe
 │       │   │   ├── sheet.policy.ts             ✅ canViewSheet, canEditSheet, isSheetOwner, isSheetLocked, buildVisibleSheetsFilter
 │       │   │   ├── sheet.state.ts              ✅ table des transitions, canTransition, assertTransition
 │       │   │   ├── sheet.schemas.ts            ✅ création (multipart), modification, état, « mes fiches », fiches récentes, recherche, paramètres
@@ -169,22 +169,21 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── friend.schemas.ts           ✅
 │       │   │   ├── friend.service.spec.ts      ✅ pairKey, invitations simultanées, liens
 │       │   │   └── friend.routes.spec.ts       ✅
-│       │   ├── groups/                         🔲 étape 5
-│       │   │   ├── group.model.ts
-│       │   │   ├── group.routes.ts
-│       │   │   ├── group.controller.ts
-│       │   │   ├── group.service.ts
-│       │   │   ├── group.schemas.ts
-│       │   │   ├── group.service.spec.ts
-│       │   │   └── group.routes.spec.ts
-│       │   ├── shares/                         🔲 étape 5
-│       │   │   ├── share.model.ts
-│       │   │   ├── share.routes.ts             routes imbriquées /api/sheets/:sheetId/shares
-│       │   │   ├── share.controller.ts
-│       │   │   ├── share.service.ts            partager, arrêter un partage, fiches partagées avec un utilisateur
-│       │   │   ├── share.schemas.ts
-│       │   │   ├── share.service.spec.ts
-│       │   │   └── share.routes.spec.ts
+│       │   ├── groups/                         ✅ étape 5
+│       │   │   ├── group.model.ts              ✅ nom, description, créateur, membres (index members)
+│       │   │   ├── group.routes.ts             ✅ requireAuth
+│       │   │   ├── group.controller.ts         ✅
+│       │   │   ├── group.service.ts            ✅ mes groupes, CRUD (créateur), membres (amis, 50 au plus), départ, fiches du groupe
+│       │   │   ├── group.schemas.ts            ✅
+│       │   │   └── group.routes.spec.ts        ✅
+│       │   ├── shares/                         ✅ étape 5
+│       │   │   ├── share.model.ts              ✅ index unique partiel (un seul partage actif identique), index d'accès
+│       │   │   ├── share-access.ts             ✅ hasActiveShare, findSharedSheetIds, listSharedSheetRefs (agrégation), cascades ; n'importe aucun service
+│       │   │   ├── share.routes.ts             ✅ routes imbriquées /api/sheets/:sheetId/shares (mergeParams)
+│       │   │   ├── share.controller.ts         ✅
+│       │   │   ├── share.service.ts            ✅ lister, partager (ami ou groupe dont je suis membre), arrêter un partage (propriétaire)
+│       │   │   ├── share.schemas.ts            ✅
+│       │   │   └── share.routes.spec.ts        ✅ règle d'accès avec partages, arrêt effectif, cascades
 │       │   ├── activity/                       🔲 étape 6
 │       │   │   ├── activity.model.ts
 │       │   │   ├── activity.listeners.ts       écoute le bus d'événements et enregistre les activités
@@ -251,7 +250,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
 │           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral (replié sur téléphone) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
 │           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
@@ -282,24 +281,25 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │       ├── auth-page.scss      mise en page commune (carte centrée)
 │               │       ├── login/              login.page.ts | .html | .spec.ts
 │               │       └── register/           register.page.ts | .html | .spec.ts
-│               ├── home/                       ✅ salutation, « Récemment ajoutées » (étape 3), état du serveur ; « Partagées avec moi » (étape 5) et activité (étape 6)
+│               ├── home/                       ✅ salutation, « Récemment ajoutées », « Partagées avec moi », état du serveur ; activité à l'étape 6
 │               │   ├── home.routes.ts
-│               │   ├── data/home.api.ts        ✅ GET /api/sheets/recent (+ spec)
+│               │   ├── data/home.api.ts        ✅ GET /api/sheets/recent, GET /api/sheets/shared-with-me (+ spec)
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
-│               ├── sheets/                     ✅ étape 2 ; partage à l'étape 5
+│               ├── sheets/                     ✅ étapes 2 et 5
 │               │   ├── sheets.routes.ts        ✅ MY_SHEETS_ROUTES (/my-sheets), SHEETS_ROUTES (/sheets/new, /sheets/:id, /sheets/:id/edit)
 │               │   ├── data/
 │               │   │   ├── sheets.api.ts       ✅ appels HTTP /api/sheets/* et /api/users/me/quota (envoi avec progression)
 │               │   │   ├── sheets.store.ts     ✅ « mes fiches », quota, fiche ouverte (signals)
-│               │   │   ├── shares.api.ts       🔲 étape 5 — appels HTTP /api/sheets/:id/shares
+│               │   │   ├── shares.api.ts       ✅ /api/sheets/:id/shares, mes amis et mes groupes (destinataires)
+│               │   │   ├── shares.store.ts     ✅ partages de la fiche et destinataires possibles (fourni par la fenêtre)
 │               │   │   └── *.spec.ts
 │               │   ├── pages/
 │               │   │   ├── my-sheets/          ✅ my-sheets.page.* (onglets par état, quota, pagination)
-│               │   │   ├── sheet-detail/       ✅ sheet-detail.page.* (fichiers, téléchargement, actions du propriétaire)
+│               │   │   ├── sheet-detail/       ✅ sheet-detail.page.* (fichiers, téléchargement, actions du propriétaire dont « Partager »)
 │               │   │   └── sheet-form/         ✅ sheet-form.page.* (création et modification)
 │               │   └── components/
 │               │       ├── status-actions/     ✅ boutons publier / archiver / restaurer / supprimer selon l'état
-│               │       ├── share-dialog/       🔲 étape 5 — fenêtre de partage
+│               │       ├── share-dialog/       ✅ fenêtre de partage : qui a accès (✕ pour arrêter), ajout d'un ami ou d'un groupe
 │               │       └── report-dialog/      🔲 étape 7 — fenêtre de signalement
 │               ├── search/                     ✅ étape 3
 │               │   ├── search.routes.ts        /search
@@ -316,15 +316,15 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   ├── pages/friends/          friends.page.* (recherche, onglets Mes amis / reçues / envoyées)
 │               │   └── components/
 │               │       └── user-search/        champ avec attente de 300 ms, résultats et bouton d'invitation
-│               ├── groups/                     🔲 étape 5
-│               │   ├── groups.routes.ts
-│               │   ├── data/                   groups.api.ts, groups.store.ts
+│               ├── groups/                     ✅ étape 5
+│               │   ├── groups.routes.ts        /groups, /groups/:groupId
+│               │   ├── data/                   groups.api.ts, groups.store.ts (fourni par la page) (+ specs)
 │               │   ├── pages/
-│               │   │   ├── groups-list/        groups-list.page.*
-│               │   │   └── group-detail/       group-detail.page.*
+│               │   │   ├── groups-list/        ✅ groups-list.page.* (mes groupes, création)
+│               │   │   └── group-detail/       ✅ group-detail.page.* (membres, fiches partagées, actions du créateur, départ)
 │               │   └── components/
-│               │       ├── group-form-dialog/
-│               │       └── member-picker/
+│               │       ├── group-form-dialog/  ✅ création et modification (nom, description)
+│               │       └── member-picker/      ✅ ajout d'un ami qui n'est pas encore membre
 │               ├── activity/                   🔲 étape 6
 │               │   ├── data/activity.api.ts
 │               │   └── components/activity-feed/   utilisé dans la page d'accueil
@@ -434,6 +434,7 @@ Le bus d'événements est **synchrone du point de vue de la requête** : les éc
    ├── my-sheets         → mes fiches
    ├── sheets/…          → créer, voir, modifier une fiche
    ├── friends           → amis
+   ├── groups, groups/:groupId → groupes
    ├── users/:userId     → profil d'un autre utilisateur
    └── profile           → mon profil
 **                       → /

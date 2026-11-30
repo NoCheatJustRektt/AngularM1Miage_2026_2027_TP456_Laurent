@@ -114,6 +114,8 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Listes paginées :** toujours un dernier critère de tri unique (`_id`), pour que l'ordre reste stable d'une page à l'autre.
 - **Dépendances entre modules :** un service utilisé par les autres modules (`user.service.ts`) n'importe pas leurs services ; ce qui combine plusieurs modules va dans un fichier à part (`user-directory.service.ts`). Pas d'import circulaire.
 - **Texte tapé dans une expression régulière :** toujours échappé avant (`$regex`).
+- **Agrégations MongoDB :** `sanitizeFilter` ne s'y applique pas ; les identifiants y sont convertis en `ObjectId` à la main, et aucune valeur venue de la requête n'y entre telle quelle.
+- **Cascades :** les effets sur les partages (arrêt, suppression) passent par `shares/share-access.ts`, qui n'importe aucun service.
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).
@@ -152,6 +154,8 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Aucune valeur qui ressemble à un secret dans le code, même factice** (tests, exemples, documentation) : pas d'URI avec identifiants (`mongodb+srv://utilisateur:motdepasse@…`), pas de clé ou de jeton d'apparence réelle. Les scanners de secrets de GitHub les signalent comme de vraies fuites. Utiliser des URI sans identifiants sur le domaine réservé `example.net` (`mongodb+srv://cluster0.example.net/studyshare`) ou des emplacements entre chevrons (`<mot-de-passe>`).
 - Les données de test sont créées avec `server/src/tests/factories.ts` (serveur) et `client/src/testing/fixtures.ts` (client).
 - Une route protégée est testée avec un jeton (`authHeader(token)`) **et** sans jeton (401).
+- Un test qui utilise la recherche plein texte ou un index unique attend sa construction (`SheetModel.init()`, `ShareModel.init()`…) dans `beforeAll`.
+- Côté Angular, un store fourni par la page (`providers: [XxxStore]`) se remplace avec `TestBed.overrideComponent`. Un composant qui importe `MatDialogModule` fournit son propre `MatDialog` : le remplacer au même niveau. Les onglets Material se changent avec `MatTabGroupHarness`, animation désactivée (`MAT_TABS_CONFIG`).
 - Détail de la stratégie : [TESTS.md](TESTS.md).
 
 ## 8. Git

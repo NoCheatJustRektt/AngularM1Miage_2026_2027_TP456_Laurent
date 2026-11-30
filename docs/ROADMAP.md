@@ -15,7 +15,7 @@
 | 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | ✅ |
 | 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | ✅ |
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ |
-| 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | 🔲 |
+| 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | ✅ |
 | 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | 🔲 |
 | 7 | **Modération** | Signalements, seuil, file de modération | 🔲 |
 | 8 | **Déploiement et finitions** | Render + Atlas + Supabase, bonus, rapport final | 🔲 |
@@ -107,13 +107,20 @@
 
 **Reporté :** arrêt des partages directs au retrait d'un ami (étape 5, avec les partages) ; activité « sont maintenant amis » (étape 6) ; pastille du nombre d'invitations reçues dans le menu (non prévue).
 
-## 🔲 Étape 5 — Groupes et partage
+## ✅ Étape 5 — Groupes et partage (2026-11-30, branche `feature/05-groups-and-sharing`)
 
-- [ ] Modèles `Group` et `Share` ; règle d'accès complète (partages directs et par groupe)
-- [ ] Routes des groupes et des partages ; `GET /api/sheets/shared-with-me`
-- [ ] Effets en cascade : retrait d'un ami, départ d'un groupe, suppression d'un groupe
-- [ ] Angular : pages Groupes et Détail d'un groupe, fenêtre de partage, section « Partagées avec moi »
-- [ ] Tests : **chaque cas de la règle d'accès**, arrêt du partage effectif, partage refusé à un non-ami, cascades
+- [x] Modèles `Group` et `Share` ; règle d'accès complète (partages directs et par groupe) (ADR-027)
+- [x] Routes des groupes et des partages ; `GET /api/sheets/shared-with-me` ; fiches d'un groupe
+- [x] Effets en cascade : retrait d'un ami, départ d'un groupe (et arrêt des partages du membre), suppression d'un groupe, suppression d'une fiche
+- [x] Angular : pages Groupes et Détail d'un groupe, fenêtre de partage, section « Partagées avec moi » ; entrée « Groupes » du menu
+- [x] Tests : **chaque cas de la règle d'accès**, arrêt du partage effectif, partage refusé à un non-ami, cascades
+- [x] Vérification dans le navigateur (ordinateur et téléphone)
+
+**Résultat :** un étudiant crée des groupes avec ses amis, partage une fiche avec un ami ou un groupe, arrête un partage, et retrouve sur l'accueil les fiches partagées avec lui. L'accès est retiré immédiatement à l'arrêt d'un partage. `npm test` (527 tests), `npm run lint` et `npm run build` passent.
+
+**Corrigé en passant :** l'entrée du menu restait éteinte sur les sous-pages (détail d'un groupe, d'une fiche) ; un test de recherche dépendait de la vitesse de construction de l'index texte.
+
+**Reporté :** activités « a partagé » et « a ajouté au groupe » (étape 6) ; page complète « Partagées avec moi » (l'accueil en montre 6).
 
 ## 🔲 Étape 6 — Fil d'activité
 

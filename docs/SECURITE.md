@@ -37,10 +37,12 @@
 | Propriétaire uniquement | Modifier, changer l'état, gérer les fichiers, supprimer : vérifié côté serveur (testé), jamais seulement en masquant un bouton. Partager : étape 5 | ✅ |
 | Rôle modérateur | `requireRole('moderator')` sur `/api/moderation/*` ; le rôle ne peut pas être changé par l'API. Middleware en place et testé (étape 1), routes de modération à l'étape 7 | 🔄 |
 | Pages réservées | Côté Angular, `authGuard` renvoie vers la connexion ; ce n'est qu'un confort : chaque route de l'API vérifie elle-même le jeton | ✅ |
-| Partage limité | Partage seulement avec un ami ou un groupe dont on est membre | 🔲 |
+| Partage limité | Partage seulement avec un ami ou un groupe dont on est membre, par le propriétaire de la fiche (testé) ; un partage ne rend jamais visible un brouillon, une fiche archivée ou signalée | ✅ |
+| Arrêt du partage effectif | Arrêter un partage, retirer un ami, quitter ou supprimer un groupe retire l'accès **immédiatement** : la règle est recalculée à chaque requête (lecture, téléchargement, listes). Les liens de téléchargement déjà délivrés expirent en 5 minutes au plus | ✅ |
+| Groupes | Un groupe n'est visible que par ses membres (404 sinon) ; seul le créateur le modifie, le supprime et ajoute des membres, et seulement parmi ses amis | ✅ |
 | Amitiés | Seul le destinataire répond à une invitation, seul l'expéditeur l'annule (404 sinon, sans dire qu'elle existe) ; on ne peut pas s'inviter soi-même ; un seul lien par paire (index unique) | ✅ |
 | Profils publics | Les profils, la recherche d'utilisateurs et les invitations ne renvoient que `PublicUser` : jamais d'e-mail, de rôle ni de quota (testé) | ✅ |
-| Tests dédiés | Chaque cas de la règle d'accès a un test, y compris les refus (`sheet.policy.spec.ts`, `sheet.routes.spec.ts`) ; cas des partages à l'étape 5 | 🔄 |
+| Tests dédiés | Chaque cas de la règle d'accès a un test, y compris les refus et les partages directs et de groupe (`sheet.policy.spec.ts`, `sheet.routes.spec.ts`, `share.routes.spec.ts`, `group.routes.spec.ts`) | ✅ |
 
 ## 4. Fichiers
 
