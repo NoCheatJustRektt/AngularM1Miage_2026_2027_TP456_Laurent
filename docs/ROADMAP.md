@@ -17,7 +17,7 @@
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ |
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | ✅ |
 | 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | ✅ |
-| 7 | **Modération** | Signalements, seuil, file de modération | 🔲 |
+| 7 | **Modération** | Signalements, seuil, file de modération | ✅ |
 | 8 | **Déploiement et finitions** | Render + Atlas + Supabase, bonus, rapport final | 🔲 |
 
 ---
@@ -135,12 +135,17 @@
 
 **Reporté :** activité « a partagé une fiche » (non prévue) ; notifications (le bus permettra de les ajouter).
 
-## 🔲 Étape 7 — Modération
+## ✅ Étape 7 — Modération (2026-11-30, branche `feature/07-moderation`)
 
-- [ ] Modèle `Report`, seuil de 3 signalements, passage automatique à `reported`
-- [ ] Routes de signalement et de modération ; script `make-moderator`
-- [ ] Angular : fenêtre de signalement, page File de modération (`roleGuard`)
-- [ ] Tests : signalement de sa propre fiche refusé, doublon refusé, seuil, décisions, accès réservé aux modérateurs
+- [x] Modèle `Report`, seuil de 3 signalements ouverts, passage automatique et atomique à `reported` (ADR-030)
+- [x] Routes de signalement et de modération ; script `make-moderator` ; compte modérateur de démonstration (base en mémoire)
+- [x] Angular : fenêtre de signalement, page File de modération (`roleGuard`), entrée « Modération » pour les modérateurs
+- [x] Tests : signalement de sa propre fiche refusé, doublon refusé, seuil, décisions, accès réservé aux modérateurs
+- [x] Vérification dans le navigateur (utilisateur puis modérateur)
+
+**Résultat :** un utilisateur signale une fiche ; au 3e signalement, elle quitte les listes et rejoint la file ; un modérateur la republie ou l'archive. `npm test` (589 tests), `npm run lint` et `npm run build` passent.
+
+**Corrigé en passant :** chevauchement des libellés de la barre du haut entre 600 et 800 px.
 
 ## 🔲 Étape 8 — Déploiement et finitions
 

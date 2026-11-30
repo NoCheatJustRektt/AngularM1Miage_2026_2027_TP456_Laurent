@@ -19,7 +19,7 @@
 | [Fenêtre de partage](#fenêtre-de-partage) | (dans le détail) | Propriétaire | ✅ |
 | [Amis](#amis) | `/friends` | Connecté | ✅ |
 | [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | ✅ |
-| [Modération](#modération) | `/moderation` | Modérateur | 🔲 |
+| [Modération](#modération) | `/moderation` | Modérateur | ✅ |
 | [Profil](#profil) | `/profile`, `/users/:id` | Connecté | ✅ |
 
 **Visiteur non connecté :** toute adresse autre que `/login` et `/register` le renvoie vers la page de connexion. Après connexion, il arrive sur la page qu'il voulait ouvrir.
@@ -66,7 +66,7 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
-> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche**, **Mes fiches**, **Amis** et **Groupes** (l'entrée reste en évidence sur ses sous-pages, par exemple le détail d'un groupe) ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
+> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche**, **Mes fiches**, **Amis**, **Groupes** et, pour un modérateur, **Modération** (l'entrée reste en évidence sur ses sous-pages, par exemple le détail d'un groupe) ; sur un écran de moins de 800 px, « Nouvelle fiche » et le nom du compte n'affichent que leur icône ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
@@ -156,7 +156,7 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 
 **Si je n'ai pas accès** (fiche privée non partagée avec moi, brouillon d'un autre, partage arrêté) : la page affiche « Fiche introuvable », exactement comme si elle n'existait pas.
 
-> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (lien vers son profil depuis l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Depuis l'étape 5, le bouton **Partager** du propriétaire ouvre la fenêtre de partage, et une fiche privée partagée avec moi s'ouvre normalement. Le signalement arrive à l'étape 7.
+> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (lien vers son profil depuis l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Depuis l'étape 5, le bouton **Partager** du propriétaire ouvre la fenêtre de partage, et une fiche privée partagée avec moi s'ouvre normalement. Depuis l'étape 7, sur la fiche publiée d'un autre, le bouton **Signaler** ouvre une fenêtre avec le motif (contenu inapproprié, droits d'auteur, spam, autre) et un commentaire facultatif ; « Merci, votre signalement a été envoyé. » confirme. Si mon signalement est le 3e, la fiche part en modération : un message le dit et je reviens à l'accueil.
 
 ## Fenêtre de partage
 
@@ -225,6 +225,8 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 3. Le modérateur consulte la fiche et les motifs, puis décide :
    - **Republier** : les signalements sont rejetés et la fiche redevient visible ;
    - **Archiver** : la fiche est retirée et son propriétaire ne peut plus la republier.
+
+> **Disponible aujourd'hui (étape 7) :** la file montre chaque fiche signalée (carte avec un lien vers la fiche, qu'un modérateur peut ouvrir et télécharger) et, à côté, ses signalements : motif, auteur, date et commentaire. **Republier** agit tout de suite ; **Archiver** demande une confirmation. La fiche traitée quitte la file. Un utilisateur qui n'est pas modérateur et ouvre `/moderation` revient à l'accueil. Le rôle se donne avec `npm run make-moderator -- <email>` (vraie base) ; en développement, un compte modérateur de démonstration existe (README.md).
 
 ## Profil
 

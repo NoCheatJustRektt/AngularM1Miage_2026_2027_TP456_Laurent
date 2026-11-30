@@ -14,7 +14,7 @@
 | Temps de réponse neutre | Pour un e-mail inconnu, le mot de passe est quand même comparé à un hash de référence : la réponse prend le même temps et ne révèle pas si le compte existe | ✅ |
 | Limitation des tentatives | `express-rate-limit` : 10 connexions par 15 minutes et 10 inscriptions par heure, par adresse IP ; 429 au-delà (testé). En production, `trust proxy` est activé pour lire la vraie IP derrière le proxy de Render | ✅ |
 | Rôle non modifiable | `PATCH /api/users/me` refuse tout champ autre que filière, niveau et présentation : impossible de se donner le rôle modérateur (testé) | ✅ |
-| Compte de démonstration | Identifiants publics (`README.md`), créé **seulement** quand l'API tourne avec la base en mémoire (aucune `MONGODB_URI`, donc jamais en production, où `MONGODB_URI` est obligatoire). Simple utilisateur (rôle `user`), mot de passe haché comme les autres ; le mot de passe n'est pas écrit dans les journaux (ADR-028) | ✅ |
+| Comptes de démonstration | Identifiants publics (`README.md`), créés **seulement** quand l'API tourne avec la base en mémoire (aucune `MONGODB_URI`, donc jamais en production, où `MONGODB_URI` est obligatoire) : un étudiant (rôle `user`) et un modérateur. Mots de passe hachés comme les autres, jamais écrits dans les journaux (ADR-028, ADR-030) | ✅ |
 
 ## 2. Jeton d'authentification (JWT)
 
@@ -36,7 +36,8 @@
 | Règle centralisée | Toute lecture de fiche passe par `sheet.policy.ts` : `canViewSheet` et `canEditSheet` pour une fiche ; `buildVisibleSheetsFilter` pour la recherche (testé sur une vraie base : brouillons, fiches privées, archivées et signalées n'apparaissent jamais) | ✅ |
 | Pas de fuite d'existence | Une fiche non visible renvoie **404**, pas 403 (`findVisibleSheet`). Une fiche visible mais pas à soi renvoie 403 pour une modification (`findEditableSheet`) | ✅ |
 | Propriétaire uniquement | Modifier, changer l'état, gérer les fichiers, supprimer : vérifié côté serveur (testé), jamais seulement en masquant un bouton. Partager : étape 5 | ✅ |
-| Rôle modérateur | `requireRole('moderator')` sur `/api/moderation/*` ; le rôle ne peut pas être changé par l'API. Middleware en place et testé (étape 1), routes de modération à l'étape 7 | 🔄 |
+| Rôle modérateur | `requireRole('moderator')` sur `/api/moderation/*` (403 sinon, testé) ; le rôle ne peut pas être changé par l'API, seulement par le script `make-moderator` (accès à la base nécessaire). Côté Angular, `roleGuard` n'est qu'un confort | ✅ |
+| Signalements | Seulement sur une fiche visible, pas la sienne, une fois par personne (index unique) : un utilisateur seul ne peut pas faire tomber une fiche. Le passage à « signalée » est atomique | ✅ |
 | Pages réservées | Côté Angular, `authGuard` renvoie vers la connexion ; ce n'est qu'un confort : chaque route de l'API vérifie elle-même le jeton | ✅ |
 | Partage limité | Partage seulement avec un ami ou un groupe dont on est membre, par le propriétaire de la fiche (testé) ; un partage ne rend jamais visible un brouillon, une fiche archivée ou signalée | ✅ |
 | Arrêt du partage effectif | Arrêter un partage, retirer un ami, quitter ou supprimer un groupe retire l'accès **immédiatement** : la règle est recalculée à chaque requête (lecture, téléchargement, listes). Les liens de téléchargement déjà délivrés expirent en 5 minutes au plus | ✅ |

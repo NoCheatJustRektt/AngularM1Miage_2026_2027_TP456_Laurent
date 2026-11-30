@@ -979,3 +979,67 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 7 (modération : signalements, seuil, file de modération) à démarrer.
+
+---
+
+## Prompt n°29 — 2026-11-30 19:01:58
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub (fil d'activité), à la demande de l'utilisateur.
+
+**Étape :** 6 — Fil d'activité (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`8318263..917a2f7`). `main` n'a pas été touchée.
+- Compte rendu rédigé au début de la branche suivante, `feature/07-moderation` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 7 à démarrer.
+
+---
+
+## Prompt n°30 — 2026-11-30 19:02:51
+
+### Prompt
+
+````text
+Commence l'étape 7 sur la modération
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation de l'étape 7 (modération) sur la branche `feature/07-moderation` : signalements, seuil, file de modération, décisions, script `make-moderator`, compte modérateur de démonstration, pages Angular.
+
+**Étape :** 7 — Modération.
+
+**Actions réalisées :**
+- **Partagé :** `report.constants.ts` (motifs, états, longueur du commentaire, décisions) et `report.types.ts`.
+- **Serveur :** module `moderation` (modèle `Report` avec index unique, service : signalement avec seuil atomique, file, décisions qui ferment les signalements ; écouteur qui supprime les signalements d'une fiche supprimée ; routes `/api/moderation/*` avec `requireRole('moderator')` et route imbriquée `/api/sheets/:sheetId/reports`) ; `findVisibleSheet` exporté ; `grantModeratorRole` ; script `src/scripts/make-moderator.ts` (`npm run make-moderator -- <email>`, refuse sans `MONGODB_URI`) ; compte modérateur de démonstration créé au démarrage avec la base en mémoire.
+- **Client :** `roleGuard` ; entrée « Modération » du menu pour les modérateurs ; fenêtre de signalement et bouton « Signaler » sur le détail ; fonctionnalité `moderation` (API, store, page de la file).
+- **Corrections :** type du faux `MatDialog` dans un test ; chevauchement des libellés de la barre du haut entre 600 et 800 px (repéré dans le navigateur).
+- **Vérification dans le navigateur** : 3e signalement par l'interface, accès refusé à un simple utilisateur, file vue et archivage par le compte modérateur de démonstration.
+- Commits : `feat(moderation): add sheet reports, moderation queue and decisions, make-moderator script`, `feat(moderation): add report dialog, moderation queue page and role guard`, `fix(client): hide toolbar labels below 800px so they never overlap`, puis la documentation.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/report.constants.ts`, `shared/src/types/report.types.ts`, `shared/src/index.ts`
+- `server/src/modules/moderation/*` (nouveau), `server/src/scripts/make-moderator.ts` (nouveau), `server/src/dev/demo-account.ts` (+ spec), `server/src/server.ts`, `server/src/app.ts`, `server/src/modules/sheets/sheet.service.ts`, `sheet.routes.ts`, `server/src/modules/users/user.service.ts`, `server/package.json`, `package.json`
+- `client/src/app/core/auth/role.guard.ts` (+ spec), `client/src/app/core/layout/shell/*`, `client/src/app/features/moderation/*` (nouveau), `client/src/app/features/sheets/` (`components/report-dialog/*`, `data/sheets.api.ts`, `data/sheets.store.ts`, `pages/sheet-detail/*`), `client/src/app/shared/utils/labels.ts`, `client/src/app/app.routes.ts`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/MODELE_DONNEES.md`, `docs/FONCTIONNALITES.md`, `docs/SECURITE.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/ROADMAP.md`, `docs/DEPLOIEMENT.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-030 (seuil sur les signalements ouverts, décisions qui les ferment, rôle donné par script, compte modérateur de démonstration, script placé dans `src/scripts` pour être compilé et utilisable sur Render).
+
+**Tests :** 20 tests serveur et 17 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 308/308 (lignes 95,3 %), client 281/281 (lignes 77,4 %) ; `npm run build` OK.
+
+**Points en suspens :** validation de la fusion de `feature/07-moderation` dans `develop` ; étape 8 (déploiement) ; serveur Angular resté actif sur le port 4200 (pid 21300).

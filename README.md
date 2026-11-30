@@ -5,7 +5,7 @@
 
 Les étudiants déposent leurs fiches (PDF, images), choisissent si elles sont **publiques** ou **privées**, les partagent avec leurs **amis** ou leurs **groupes de révision**, et retrouvent les fiches des autres grâce à la **recherche**.
 
-**État du projet :** étape 6 (fil d'activité) terminée : on peut créer un compte, déposer des fiches (PDF, PNG, JPG), les publier, les modifier, les archiver, les supprimer, télécharger leurs fichiers, voir les fiches récemment ajoutées sur l'accueil, rechercher une fiche par mots-clés et filtres, trouver d'autres étudiants, les inviter comme amis, créer des groupes, partager une fiche avec un ami ou un groupe et arrêter ce partage, et suivre l'activité de ses amis sur l'accueil ; la modération arrive à l'étape 7 (voir [docs/ROADMAP.md](docs/ROADMAP.md)). En développement, les fichiers sont gardés en mémoire (`STORAGE_DRIVER=memory`) : aucun compte Supabase n'est nécessaire.
+**État du projet :** étape 7 (modération) terminée : on peut créer un compte, déposer des fiches (PDF, PNG, JPG), les publier, les modifier, les archiver, les supprimer, télécharger leurs fichiers, voir les fiches récemment ajoutées sur l'accueil, rechercher une fiche par mots-clés et filtres, trouver d'autres étudiants, les inviter comme amis, créer des groupes, partager une fiche avec un ami ou un groupe et arrêter ce partage, suivre l'activité de ses amis sur l'accueil, et signaler une fiche, traitée ensuite par un modérateur ; il reste le déploiement (étape 8) (voir [docs/ROADMAP.md](docs/ROADMAP.md)). En développement, les fichiers sont gardés en mémoire (`STORAGE_DRIVER=memory`) : aucun compte Supabase n'est nécessaire.
 
 ## Technologies
 
@@ -49,15 +49,24 @@ npm test
 
 Ouvrir ensuite http://localhost:4200 : l'application affiche la page de connexion. Se connecter avec le **compte de démonstration** ci-dessous, ou cliquer sur **Créer un compte**.
 
-### Compte de démonstration
+### Comptes de démonstration
 
-Tant que la base de données n'est pas branchée (pas de `MONGODB_URI`), l'API crée ce compte à chaque démarrage :
+Tant que la base de données n'est pas branchée (pas de `MONGODB_URI`), l'API crée ces comptes à chaque démarrage :
 
-| E-mail | Mot de passe | Nom d'utilisateur |
-|---|---|---|
-| `demo@studyshare.test` | `Etudiant2026` | `demo.etudiant` |
+| Rôle | E-mail | Mot de passe | Nom d'utilisateur |
+|---|---|---|---|
+| Étudiant | `demo@studyshare.test` | `Etudiant2026` | `demo.etudiant` |
+| Modérateur | `moderateur@studyshare.test` | `Moderateur2026` | `demo.moderateur` |
 
-Ce compte n'existe que dans la base **en mémoire**, sur votre poste : il disparaît à l'arrêt de l'API et revient au démarrage suivant. Il n'est jamais créé avec une vraie base (`MONGODB_URI` renseignée) ni en production. Les comptes créés en plus (inscription) sont perdus à chaque redémarrage.
+Ces comptes n'existent que dans la base **en mémoire**, sur votre poste : ils disparaissent à l'arrêt de l'API et reviennent au démarrage suivant. Ils ne sont jamais créés avec une vraie base (`MONGODB_URI` renseignée) ni en production. Les comptes créés en plus (inscription) sont perdus à chaque redémarrage.
+
+### Donner le rôle modérateur
+
+Avec une vraie base (`MONGODB_URI` dans `server/.env`) :
+
+```bash
+npm run make-moderator -- <email>
+```
 
 En développement sans `MONGODB_URI` ni `JWT_SECRET`, la base et le secret de session sont recréés à chaque redémarrage de l'API : il faut alors se reconnecter. Pour les garder, renseigner ces deux variables dans `server/.env` (voir `server/.env.example`).
 

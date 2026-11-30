@@ -75,6 +75,7 @@ Le modèle sans valeurs secrètes est `server/.env.example`.
 ## 4. Vérifications après déploiement
 
 - [ ] `GET https://<api>/api/health` répond `{ "status": "ok" }`
+- [ ] Donner le rôle modérateur à un compte : dans le **Shell** du service Render, `node dist/scripts/make-moderator.js <email>` (ou en local avec la `MONGODB_URI` de production : `npm run make-moderator -- <email>`)
 - [ ] `GET https://<api>/api/health?deep=1` répond `database: ok` et `storage: ok`
 - [ ] Le site s'affiche, l'inscription et la connexion fonctionnent
 - [ ] Un fichier envoyé apparaît dans le bucket Supabase, sous `users/<id>/`
