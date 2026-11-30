@@ -665,3 +665,34 @@ On entame l'étape 4 sur la déclaration d'amis
 **Tests :** 35 tests serveur et 31 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 237/237 (lignes 95,3 %), client 219/219 (lignes 85,2 %) ; `npm run build` OK (bundle initial 490 Ko).
 
 **Points en suspens :** validation de la fusion de `feature/04-friends` dans `develop` ; processus de développement restés actifs à fermer ; arrêt des partages au retrait d'un ami (étape 5).
+
+---
+
+## Prompt n°19 — 2026-11-30 02:11:46
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 4 par l'utilisateur, puis fusion de `feature/04-friends` dans `develop`.
+
+**Étape :** 4 — Amis (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/04-friends` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°19
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 237 tests serveur et 219 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 5 (groupes et partage, avec l'arrêt du partage) à démarrer.
