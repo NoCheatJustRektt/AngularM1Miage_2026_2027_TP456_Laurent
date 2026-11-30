@@ -1,27 +1,36 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HealthResponse } from '@studyshare/shared';
+import type { HealthResponse, SheetSummary } from '@studyshare/shared';
 
+import { TEST_SHEET_SUMMARY } from '../../../../../testing/fixtures';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HealthApi } from '../../../../core/health/health.api';
+import { HomeApi } from '../../data/home.api';
 import { HomePage } from './home.page';
 
-async function createPage(getHealth: () => Observable<HealthResponse>) {
+async function createPage(
+  getHealth: () => Observable<HealthResponse>,
+  getRecentSheets: () => Observable<SheetSummary[]> = () => of([]),
+) {
   const healthApi = { getHealth: vi.fn(getHealth) };
+  const homeApi = { getRecentSheets: vi.fn(getRecentSheets) };
   await TestBed.configureTestingModule({
     imports: [HomePage],
     providers: [
+      provideRouter([]),
       { provide: HealthApi, useValue: healthApi },
+      { provide: HomeApi, useValue: homeApi },
       { provide: AuthStore, useValue: { user: signal({ username: 'lea.martin' }) } },
     ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(HomePage);
   await fixture.whenStable();
-  return { fixture, healthApi, element: fixture.nativeElement as HTMLElement };
+  return { fixture, healthApi, homeApi, element: fixture.nativeElement as HTMLElement };
 }
 
 function statusText(element: HTMLElement): string {
@@ -69,5 +78,40 @@ describe('HomePage', () => {
 
     expect(healthApi.getHealth).toHaveBeenCalledTimes(2);
     expect(statusText(element)).toContain('Le serveur répond.');
+  });
+
+  it('affiche les fiches récemment ajoutées et un lien vers toutes les fiches', async () => {
+    const { element } = await createPage(
+      () => of({ status: 'ok', uptime: 1 }),
+      () =>
+        of([TEST_SHEET_SUMMARY, { ...TEST_SHEET_SUMMARY, id: 'autre', title: 'Normalisation' }]),
+    );
+
+    const recent = element.querySelector('.recent');
+    expect(recent?.querySelectorAll('app-sheet-card')).toHaveLength(2);
+    expect(recent?.textContent).toContain('Normalisation');
+    const seeAll = Array.from(recent?.querySelectorAll('a') ?? []).find((link) =>
+      link.textContent?.includes('Voir tout'),
+    );
+    expect(seeAll?.getAttribute('href')).toBe('/search?sort=recent');
+  });
+
+  it('invite à partager une fiche quand aucune fiche publique n’existe', async () => {
+    const { element } = await createPage(() => of({ status: 'ok', uptime: 1 }));
+
+    expect(element.querySelector('.recent')?.textContent).toContain(
+      "Aucune fiche publique pour l'instant.",
+    );
+  });
+
+  it('signale que les fiches récentes n’ont pas pu être chargées', async () => {
+    const { element } = await createPage(
+      () => of({ status: 'ok', uptime: 1 }),
+      () => throwError(() => new Error('hors ligne')),
+    );
+
+    expect(element.querySelector('.recent [role="alert"]')?.textContent).toContain(
+      "n'ont pas pu être chargées",
+    );
   });
 });

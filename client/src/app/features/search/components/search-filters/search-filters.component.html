@@ -1,0 +1,53 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Matière</mat-label>
+  <mat-select
+    [value]="state().subject ?? null"
+    (selectionChange)="change({ subject: $event.value ?? undefined })"
+  >
+    <mat-option [value]="null">Toutes</mat-option>
+    @for (subject of subjects; track subject.value) {
+      <mat-option [value]="subject.value">{{ subject.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Niveau</mat-label>
+  <mat-select
+    [value]="state().level ?? null"
+    (selectionChange)="change({ level: $event.value ?? undefined })"
+  >
+    <mat-option [value]="null">Tous</mat-option>
+    @for (level of levels; track level.value) {
+      <mat-option [value]="level.value">{{ level.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Type de fichier</mat-label>
+  <mat-select
+    [value]="state().fileType ?? null"
+    (selectionChange)="change({ fileType: $event.value ?? undefined })"
+  >
+    <mat-option [value]="null">Tous</mat-option>
+    @for (fileType of fileTypes; track fileType.value) {
+      <mat-option [value]="fileType.value">{{ fileType.label }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>Trier par</mat-label>
+  <mat-select [value]="effectiveSort()" (selectionChange)="change({ sort: $event.value })">
+    @for (sort of sorts; track sort.value) {
+      <mat-option [value]="sort.value" [disabled]="sort.value === 'relevance' && !state().q">
+        {{ sort.label }}
+      </mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if (hasFilters()) {
+  <button mat-button type="button" (click)="clearFilters()">Effacer les filtres</button>
+}

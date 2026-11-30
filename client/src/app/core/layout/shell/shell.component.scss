@@ -26,8 +26,35 @@
 }
 
 .user-button,
-.new-sheet {
+.new-sheet,
+.toolbar-action {
   color: inherit;
+}
+
+.quick-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, 40vw);
+  padding: 0 12px;
+  border-radius: 24px;
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface-variant);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-body-large);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--mat-sys-primary);
+  }
 }
 
 // Sur un écran étroit, seules les icônes restent visibles.

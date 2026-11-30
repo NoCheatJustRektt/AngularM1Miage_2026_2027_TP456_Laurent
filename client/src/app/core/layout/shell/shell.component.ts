@@ -1,14 +1,23 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  type IsActiveMatchOptions,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { map } from 'rxjs';
+
+import { SEARCH_QUERY_MAX_LENGTH } from '@studyshare/shared';
 
 import { AuthStore } from '../../auth/auth.store';
 
@@ -28,6 +37,7 @@ interface NavigationItem {
     MatMenuModule,
     MatSidenavModule,
     MatToolbarModule,
+    ReactiveFormsModule,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -38,14 +48,27 @@ interface NavigationItem {
 })
 export class ShellComponent {
   private readonly authStore = inject(AuthStore);
+  private readonly router = inject(Router);
 
   protected readonly user = this.authStore.user;
 
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
   protected readonly navigationItems: NavigationItem[] = [
     { label: 'Accueil', icon: 'home', path: '/' },
+    { label: 'Recherche', icon: 'search', path: '/search' },
     { label: 'Mes fiches', icon: 'description', path: '/my-sheets' },
   ];
+
+  /** Une entrée du menu est active sur son chemin exact, quels que soient les paramètres (?q=…). */
+  protected readonly activeLinkOptions: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
+
+  protected readonly quickSearch = new FormControl('', { nonNullable: true });
+  protected readonly searchMaxLength = SEARCH_QUERY_MAX_LENGTH;
 
   protected readonly isHandset = toSignal(
     inject(BreakpointObserver)
@@ -65,6 +88,14 @@ export class ShellComponent {
 
   protected closeMenuOnHandset(): void {
     this.isMenuOpenOnHandset.set(false);
+  }
+
+  /** Recherche rapide : ouvre la page Recherche avec ces mots-clés. */
+  protected submitQuickSearch(event: Event): void {
+    event.preventDefault();
+    const q = this.quickSearch.value.trim();
+    void this.router.navigate(['/search'], { queryParams: q ? { q } : {} });
+    this.quickSearch.setValue('');
   }
 
   protected logout(): void {

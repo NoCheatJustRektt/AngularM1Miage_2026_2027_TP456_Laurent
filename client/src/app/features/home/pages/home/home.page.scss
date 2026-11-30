@@ -3,8 +3,38 @@
   font: var(--mat-sys-headline-medium);
 }
 
-.notice {
-  color: var(--mat-sys-on-surface-variant);
+.recent {
+  margin-top: 24px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-large);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+mat-progress-spinner {
+  margin: 32px auto;
 }
 
 .status {

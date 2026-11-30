@@ -22,6 +22,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
       },
       {
+        path: 'search',
+        loadChildren: () => import('./features/search/search.routes').then((m) => m.SEARCH_ROUTES),
+      },
+      {
         path: 'my-sheets',
         loadChildren: () =>
           import('./features/sheets/sheets.routes').then((m) => m.MY_SHEETS_ROUTES),
