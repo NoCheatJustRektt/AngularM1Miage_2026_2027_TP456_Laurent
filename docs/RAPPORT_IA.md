@@ -853,3 +853,34 @@ La base de données n'étant toujours pas branchée, peux tu me créer un utilis
 **Tests :** 3 tests serveur ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 274/274 (lignes 96,2 %), client 256/256 ; `npm run build` OK.
 
 **Points en suspens :** validation de la fusion de `chore/dev-demo-account` dans `develop`. Le compte ne crée ni amis ni fiches ; des données de démonstration plus complètes sont possibles si besoin.
+
+---
+
+## Prompt n°25 — 2026-11-30 02:44:45
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation du compte de démonstration par l'utilisateur, puis fusion de `chore/dev-demo-account` dans `develop`.
+
+**Étape :** hors étapes — compte de démonstration (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `chore/dev-demo-account` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°25
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 274 tests serveur et 256 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 6 (fil d'activité) à démarrer.
