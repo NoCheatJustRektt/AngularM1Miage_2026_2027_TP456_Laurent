@@ -94,7 +94,10 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │   └── src/
 │       ├── app.ts                              ✅ crée l'application Express (helmet, CORS, JSON, routes) sans la démarrer
 │       ├── app.spec.ts                         ✅
-│       ├── server.ts                           ✅ connexion MongoDB (en mémoire si MONGODB_URI absente en dev) puis démarrage
+│       ├── server.ts                           ✅ connexion MongoDB (en mémoire si MONGODB_URI absente en dev, avec le compte de démonstration) puis démarrage
+│       ├── dev/                                ✅ outils de développement, jamais utilisés avec une vraie base
+│       │   ├── demo-account.ts                 ✅ compte de démonstration (créé seulement avec la base en mémoire)
+│       │   └── demo-account.spec.ts            ✅
 │       ├── config/
 │       │   ├── env.ts                          ✅ charge server/.env, valide avec Zod ; seul fichier qui lit process.env
 │       │   └── env.spec.ts                     ✅

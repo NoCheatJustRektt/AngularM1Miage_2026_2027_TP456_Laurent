@@ -14,6 +14,7 @@
 | Temps de réponse neutre | Pour un e-mail inconnu, le mot de passe est quand même comparé à un hash de référence : la réponse prend le même temps et ne révèle pas si le compte existe | ✅ |
 | Limitation des tentatives | `express-rate-limit` : 10 connexions par 15 minutes et 10 inscriptions par heure, par adresse IP ; 429 au-delà (testé). En production, `trust proxy` est activé pour lire la vraie IP derrière le proxy de Render | ✅ |
 | Rôle non modifiable | `PATCH /api/users/me` refuse tout champ autre que filière, niveau et présentation : impossible de se donner le rôle modérateur (testé) | ✅ |
+| Compte de démonstration | Identifiants publics (`README.md`), créé **seulement** quand l'API tourne avec la base en mémoire (aucune `MONGODB_URI`, donc jamais en production, où `MONGODB_URI` est obligatoire). Simple utilisateur (rôle `user`), mot de passe haché comme les autres ; le mot de passe n'est pas écrit dans les journaux (ADR-028) | ✅ |
 
 ## 2. Jeton d'authentification (JWT)
 

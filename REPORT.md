@@ -37,6 +37,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 
 Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`feature/…`, `fix/…`, `chore/…`…). Chaque branche est fusionnée dans `develop` après validation de l'auteur ; seul l'auteur fusionne dans `main`. Un hook Claude Code empêche l'assistant IA de travailler directement sur `main` ou `develop` (ADR-016).
 
+Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base en mémoire et crée au démarrage un **compte de démonstration** (identifiants dans `README.md`) pour essayer l'application sans s'inscrire (ADR-028).
+
 ### Étape 0 — Mise en place
 
 **Objectif :** un projet qui démarre, se teste et se vérifie automatiquement, avant toute fonctionnalité.
