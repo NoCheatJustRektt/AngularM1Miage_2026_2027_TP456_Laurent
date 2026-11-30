@@ -1191,3 +1191,33 @@ Pas maintenant
 **Tests :** aucun.
 
 **Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur (préparation de `render.yaml`, puis comptes MongoDB Atlas, Supabase et Render).
+
+---
+
+## Prompt n°36 — 2026-11-30 19:46:31
+
+### Prompt
+
+````text
+Kill le projet actif en local
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** arrêt du projet qui tournait en local, à la demande de l'utilisateur.
+
+**Étape :** hors étapes — environnement de développement.
+
+**Actions réalisées :**
+- Vérification des ports du projet : 3000, 4300 et 4400 libres ; 4200 occupé par le serveur de développement Angular (`ng serve`, pid 21300), lancé lors des vérifications des étapes précédentes.
+- Arrêt de ce processus et de ses deux processus parents liés au projet (`npm run start`), avec `Stop-Process`.
+- Contrôle : le port 4200 est libre ; plus aucun serveur du projet ne tourne (l'API était déjà arrêtée).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°36
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur.
