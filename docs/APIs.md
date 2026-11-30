@@ -51,6 +51,7 @@
 | `SheetSummary` | Comme `Sheet`, sans `description` ; `files` réduit à `fileCount` et `fileTypes` (pour les listes) |
 | `SheetFile` | `id`, `originalName`, `mimeType`, `size` (jamais `storageKey`) |
 | `Share` | `id`, `targetType`, `target` (`PublicUser` ou `{ id, name }` du groupe), `createdAt` |
+| `SharedSheet` | `SheetSummary` avec `sharedBy` (`PublicUser`), `sharedVia` (`"direct"` ou `{ id, name }` du groupe) et `sharedAt` |
 | `Group` | `id`, `name`, `description`, `owner` (`PublicUser`), `members` (`PublicUser[]`), `createdAt` |
 | `Activity` | `id`, `type`, `actor` (`PublicUser`), `sheet` (`SheetSummary`), `targetUser`, `group`, `createdAt` |
 
@@ -167,10 +168,12 @@
 | ✅ | GET | `/api/storage/memory/:key` | Public, lien signé | 2 (développement et tests uniquement) |
 | ✅ | GET | `/api/sheets/recent` | Connecté | 3 |
 | ✅ | GET | `/api/sheets/search` | Connecté | 3 |
-| 🔲 | GET | `/api/sheets/shared-with-me` | Connecté | 5 |
+| ✅ | GET | `/api/sheets/shared-with-me` | Connecté | 5 |
 | ✅ | GET | `/api/users/:userId/sheets` | Connecté | 4 |
 
-Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de recevoir le moindre fichier. Les chemins fixes (`/mine`, `/recent`…) sont déclarés avant `/:sheetId`.
+Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de recevoir le moindre fichier. Les chemins fixes (`/mine`, `/recent`, `/search`, `/shared-with-me`) sont déclarés avant `/:sheetId`.
+
+La règle d'accès (`canViewSheet`) tient compte des partages actifs depuis l'étape 5 : une fiche publiée et privée est visible par un ami avec qui elle est partagée, ou par les membres d'un groupe avec lequel elle est partagée. La lecture, le téléchargement, la recherche et les fiches d'un utilisateur l'appliquent.
 
 ### `POST /api/sheets`
 
@@ -207,7 +210,7 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 ### `DELETE /api/sheets/:sheetId`
 
 - **Conditions :** propriétaire.
-- **Effets :** supprime la fiche, ses fichiers dans le stockage, et libère le quota. Les partages, signalements, activités et favoris liés seront supprimés aussi quand ils existeront (étapes 5 à 8).
+- **Effets :** supprime la fiche, ses fichiers dans le stockage, ses partages, et libère le quota. Les signalements, activités et favoris liés seront supprimés aussi quand ils existeront (étapes 6 à 8).
 - **204** (pas de contenu)
 - **Erreurs :** `404 SHEET_NOT_FOUND`, `403 FORBIDDEN`
 
@@ -264,8 +267,8 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 ### `GET /api/sheets/shared-with-me?page=1`
 
-- **Conditions :** fiches `published` avec un partage actif vers moi ou un de mes groupes, triées par date de partage.
-- **200** `Paginated<SheetSummary & { sharedBy: PublicUser, sharedVia: "direct" | { id, name } }>`
+- **Conditions :** fiches `published` avec un partage actif vers moi ou un de mes groupes, **sauf les miennes** (partagées avec un de mes groupes), une seule fois chacune (le partage le plus récent), triées par date de partage. Pagination `page` et `limit`.
+- **200** `Paginated<SharedSheet>`
 
 ### `GET /api/users/:userId/sheets?page=1`
 
@@ -279,26 +282,27 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | GET | `/api/sheets/:sheetId/shares` | Propriétaire | 5 |
-| 🔲 | POST | `/api/sheets/:sheetId/shares` | Propriétaire | 5 |
-| 🔲 | DELETE | `/api/sheets/:sheetId/shares/:shareId` | Propriétaire | 5 |
+| ✅ | GET | `/api/sheets/:sheetId/shares` | Propriétaire | 5 |
+| ✅ | POST | `/api/sheets/:sheetId/shares` | Propriétaire | 5 |
+| ✅ | DELETE | `/api/sheets/:sheetId/shares/:shareId` | Propriétaire | 5 |
 
 ### `GET /api/sheets/:sheetId/shares`
 
-- **200** `Share[]` — partages actifs de la fiche.
+- **Conditions :** propriétaire (403 sur une fiche visible qui n'est pas à moi, 404 sinon).
+- **200** `Share[]` — partages actifs de la fiche, les plus récents d'abord.
 
 ### `POST /api/sheets/:sheetId/shares`
 
 - **Corps :** `{ "targetType": "user", "targetId": "…" }` ou `{ "targetType": "group", "targetId": "…" }`
-- **Conditions :** propriétaire ; `user` : doit être un ami ; `group` : le propriétaire doit en être membre ; pas de partage actif identique.
+- **Conditions :** propriétaire ; `user` : doit être un ami (moi-même compris : refusé) ; `group` : le propriétaire doit en être membre ; pas de partage actif identique (vérifié aussi par un index unique partiel). Un partage est possible quel que soit l'état de la fiche, mais il ne donne accès qu'à une fiche publiée. Aucun autre champ accepté.
 - **201** `Share`
 - **Erreurs :** `400 NOT_A_FRIEND`, `403 NOT_GROUP_MEMBER`, `404 GROUP_NOT_FOUND`, `409 ALREADY_SHARED`
 
 ### `DELETE /api/sheets/:sheetId/shares/:shareId`
 
-- **Effets :** renseigne `revokedAt` ; l'accès est retiré immédiatement.
+- **Effets :** renseigne `revokedAt` (le partage reste dans l'historique) ; l'accès est retiré immédiatement, téléchargement compris. Un nouveau partage identique est ensuite possible.
 - **204**
-- **Erreurs :** `404 SHARE_NOT_FOUND`
+- **Erreurs :** `404 SHARE_NOT_FOUND` (inconnu, déjà arrêté ou d'une autre fiche)
 
 ---
 
@@ -319,7 +323,7 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 ### `DELETE /api/friends/:userId`
 
-- **Effets :** supprime l'amitié ; arrêtera les partages directs dans les deux sens (étape 5). Ne retire pas l'ami des groupes (le créateur du groupe le fait s'il le souhaite).
+- **Effets :** supprime l'amitié ; arrête les partages directs dans les deux sens. Ne retire pas l'ami des groupes (le créateur du groupe le fait s'il le souhaite).
 - **204**
 - **Erreurs :** `404 NOT_FRIENDS`
 
@@ -356,23 +360,24 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | GET | `/api/groups` | Connecté | 5 |
-| 🔲 | POST | `/api/groups` | Connecté | 5 |
-| 🔲 | GET | `/api/groups/:groupId` | Membre | 5 |
-| 🔲 | PATCH | `/api/groups/:groupId` | Créateur | 5 |
-| 🔲 | DELETE | `/api/groups/:groupId` | Créateur | 5 |
-| 🔲 | POST | `/api/groups/:groupId/members` | Créateur | 5 |
-| 🔲 | DELETE | `/api/groups/:groupId/members/:userId` | Créateur, ou le membre lui-même | 5 |
-| 🔲 | GET | `/api/groups/:groupId/sheets` | Membre | 5 |
+| ✅ | GET | `/api/groups` | Connecté | 5 |
+| ✅ | POST | `/api/groups` | Connecté | 5 |
+| ✅ | GET | `/api/groups/:groupId` | Membre | 5 |
+| ✅ | PATCH | `/api/groups/:groupId` | Créateur | 5 |
+| ✅ | DELETE | `/api/groups/:groupId` | Créateur | 5 |
+| ✅ | POST | `/api/groups/:groupId/members` | Créateur | 5 |
+| ✅ | DELETE | `/api/groups/:groupId/members/:userId` | Créateur, ou le membre lui-même | 5 |
+| ✅ | GET | `/api/groups/:groupId/sheets` | Membre | 5 |
 
 ### `GET /api/groups`
 
-- **200** `Group[]` — les groupes dont je suis membre.
+- **200** `Group[]` — les groupes dont je suis membre, par nom.
 
 ### `POST /api/groups`
 
-- **Corps :** `{ "name": "BDD M1", "description": "…" }`
+- **Corps :** `{ "name": "BDD M1", "description": "…" }` (nom de 3 à 60 caractères, description de 500 au maximum, vide → `null` ; aucun autre champ accepté)
 - **201** `Group` — je suis créateur et premier membre.
+- **Erreurs :** `400 VALIDATION_ERROR`
 
 ### `GET /api/groups/:groupId`
 
@@ -382,10 +387,12 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 ### `PATCH /api/groups/:groupId`
 
 - **Corps :** `name`, `description` (facultatifs)
+- **Conditions :** je suis le créateur (`403 FORBIDDEN` pour un simple membre, `404 GROUP_NOT_FOUND` pour un non-membre).
 - **200** `Group`
 
 ### `DELETE /api/groups/:groupId`
 
+- **Conditions :** je suis le créateur (403 / 404 comme ci-dessus).
 - **Effets :** arrête tous les partages vers ce groupe.
 - **204**
 
@@ -393,19 +400,21 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 - **Corps :** `{ "userId": "…" }`
 - **Conditions :** je suis le créateur ; l'utilisateur est mon ami ; pas déjà membre ; 50 membres au maximum.
-- **Effets :** activité `group.member_added`.
+- **Effets :** créera l'activité `group.member_added` (étape 6).
 - **201** `Group`
-- **Erreurs :** `400 NOT_A_FRIEND`, `409 ALREADY_MEMBER`, `409 GROUP_FULL`
+- **Erreurs :** `400 NOT_A_FRIEND`, `403 FORBIDDEN` (pas le créateur), `409 ALREADY_MEMBER`, `409 GROUP_FULL`
 
 ### `DELETE /api/groups/:groupId/members/:userId`
 
 - **Conditions :** le créateur retire un membre, ou un membre se retire lui-même. Le créateur ne peut pas se retirer.
+- **Effets :** le membre perd l'accès aux fiches partagées avec le groupe ; les partages qu'il avait faits vers le groupe sont arrêtés.
 - **204**
-- **Erreurs :** `404 MEMBER_NOT_FOUND`, `409 OWNER_CANNOT_LEAVE`
+- **Erreurs :** `403 FORBIDDEN` (un membre retire quelqu'un d'autre), `404 GROUP_NOT_FOUND`, `404 MEMBER_NOT_FOUND`, `409 OWNER_CANNOT_LEAVE`
 
 ### `GET /api/groups/:groupId/sheets?page=1`
 
-- **200** `Paginated<SheetSummary>` — fiches publiées partagées avec ce groupe.
+- **200** `Paginated<SharedSheet>` — fiches publiées partagées (activement) avec ce groupe, par date de partage.
+- **Erreurs :** `404 GROUP_NOT_FOUND` (je ne suis pas membre)
 
 ---
 

@@ -10,6 +10,7 @@ import type { Sheet, User } from '@studyshare/shared';
 import { TEST_SHEET, TEST_USER } from '../../../../../testing/fixtures';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { NotificationService } from '../../../../core/notifications/notification.service';
+import { ShareDialogComponent } from '../../components/share-dialog/share-dialog.component';
 import { SheetsStore } from '../../data/sheets.store';
 import { SheetDetailPage } from './sheet-detail.page';
 
@@ -30,6 +31,7 @@ async function createPage(options: { viewer?: User; sheet?: Sheet | null; error?
     delete: vi.fn(() => of(undefined)),
   };
   const notifications = { success: vi.fn(), error: vi.fn() };
+  const dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
   await TestBed.configureTestingModule({
     imports: [SheetDetailPage],
     providers: [
@@ -37,13 +39,13 @@ async function createPage(options: { viewer?: User; sheet?: Sheet | null; error?
       { provide: SheetsStore, useValue: store },
       { provide: AuthStore, useValue: { user: signal(options.viewer ?? TEST_USER) } },
       { provide: NotificationService, useValue: notifications },
-      { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(true) }) } },
+      { provide: MatDialog, useValue: dialog },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(SheetDetailPage);
   fixture.componentRef.setInput('sheetId', TEST_SHEET.id);
   await fixture.whenStable();
-  return { fixture, store, notifications, element: fixture.nativeElement as HTMLElement };
+  return { fixture, store, notifications, dialog, element: fixture.nativeElement as HTMLElement };
 }
 
 describe('SheetDetailPage', () => {
@@ -99,5 +101,30 @@ describe('SheetDetailPage', () => {
 
     expect(store.delete).toHaveBeenCalledWith(TEST_SHEET.id);
     expect(navigate).toHaveBeenCalledWith('/my-sheets');
+  });
+
+  it('ouvre la fenêtre de partage depuis le bouton « Partager » du propriétaire', async () => {
+    const { dialog, element } = await createPage();
+
+    Array.from(element.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent?.includes('Partager'))
+      ?.click();
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      ShareDialogComponent,
+      expect.objectContaining({
+        data: {
+          sheetId: TEST_SHEET.id,
+          title: TEST_SHEET.title,
+          visibility: TEST_SHEET.visibility,
+        },
+      }),
+    );
+  });
+
+  it('ne propose pas de partager la fiche d’un autre', async () => {
+    const { element } = await createPage({ viewer: OTHER_USER });
+
+    expect(element.textContent).not.toContain('Partager');
   });
 });

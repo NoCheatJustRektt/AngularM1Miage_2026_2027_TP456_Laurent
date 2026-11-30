@@ -1,13 +1,21 @@
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { MAX_FILES_PER_SHEET, USER_QUOTA_BYTES } from '@studyshare/shared';
 
 import { createApp } from '../../app.js';
 import { getStorage } from '../../storage/index.js';
 import type { MemoryStorage } from '../../storage/memory.storage.js';
-import { authHeader, createSheet, createUser, type TestUser } from '../../tests/factories.js';
+import {
+  authHeader,
+  createGroup,
+  createSheet,
+  createUser,
+  makeFriends,
+  type TestUser,
+} from '../../tests/factories.js';
 import { FAKE_PDF_BYTES, PDF_BYTES, PNG_BYTES } from '../../tests/fixtures.js';
+import { ShareModel } from '../shares/share.model.js';
 import { UserModel } from '../users/user.model.js';
 import { type SheetDocument, SheetModel } from './sheet.model.js';
 
@@ -16,6 +24,11 @@ const storage = getStorage() as MemoryStorage;
 
 let owner: TestUser;
 let other: TestUser;
+
+beforeAll(async () => {
+  // La recherche plein texte exige que l'index texte soit construit.
+  await SheetModel.init();
+});
 
 beforeEach(async () => {
   owner = await createUser({ username: 'lea' });
@@ -548,5 +561,87 @@ describe('GET /api/sheets/search', () => {
 
   it('exige une connexion', async () => {
     expect((await request(app).get('/api/sheets/search')).status).toBe(401);
+  });
+});
+
+describe('fiches partagées', () => {
+  async function shareWith(sheet: SheetDocument, target: TestUser) {
+    await ShareModel.create({
+      sheet: sheet._id,
+      sharedBy: sheet.owner,
+      targetType: 'user',
+      targetUser: target.user._id,
+    });
+  }
+
+  it('GET /shared-with-me : fiches publiées partagées avec moi ou mes groupes, sans les miennes', async () => {
+    await makeFriends(owner.user, other.user);
+    const direct = await createSheet(owner.user, { title: 'Directe', status: 'published' });
+    const draft = await createSheet(owner.user, { title: 'Brouillon', status: 'draft' });
+    const viaGroup = await createSheet(owner.user, { title: 'Par le groupe', status: 'published' });
+    const mine = await createSheet(other.user, { title: 'La mienne', status: 'published' });
+    const group = await createGroup(owner.user, [other.user], 'BDD M1');
+    await shareWith(direct, other);
+    await shareWith(draft, other);
+    for (const sheet of [viaGroup, mine]) {
+      await ShareModel.create({
+        sheet: sheet._id,
+        sharedBy: sheet.owner,
+        targetType: 'group',
+        targetGroup: group._id,
+      });
+    }
+
+    const response = await request(app)
+      .get('/api/sheets/shared-with-me')
+      .set(authHeader(other.token));
+
+    expect(response.status).toBe(200);
+    expect(response.body.total).toBe(2);
+    expect(response.body.items).toEqual([
+      expect.objectContaining({
+        title: 'Par le groupe',
+        sharedBy: expect.objectContaining({ username: 'lea' }),
+        sharedVia: { id: group.id, name: 'BDD M1' },
+      }),
+      expect.objectContaining({ title: 'Directe', sharedVia: 'direct' }),
+    ]);
+  });
+
+  it('ne compte qu’une fois une fiche partagée directement et par un groupe', async () => {
+    const sheet = await createSheet(owner.user, { status: 'published' });
+    const group = await createGroup(owner.user, [other.user]);
+    await shareWith(sheet, other);
+    await ShareModel.create({
+      sheet: sheet._id,
+      sharedBy: owner.user._id,
+      targetType: 'group',
+      targetGroup: group._id,
+    });
+
+    const response = await request(app)
+      .get('/api/sheets/shared-with-me')
+      .set(authHeader(other.token));
+
+    expect(response.body.total).toBe(1);
+  });
+
+  it('la recherche et le profil montrent une fiche privée partagée avec moi', async () => {
+    const sheet = await createSheet(owner.user, {
+      title: 'Jointures partagées',
+      status: 'published',
+      visibility: 'private',
+    });
+    await shareWith(sheet, other);
+
+    const search = await request(app).get('/api/sheets/search').set(authHeader(other.token));
+    const profile = await request(app)
+      .get(`/api/users/${owner.user.id}/sheets`)
+      .set(authHeader(other.token));
+
+    expect(search.body.items.map((item: { title: string }) => item.title)).toEqual([
+      'Jointures partagées',
+    ]);
+    expect(profile.body.total).toBe(1);
   });
 });

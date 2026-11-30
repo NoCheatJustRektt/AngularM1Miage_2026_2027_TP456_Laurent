@@ -3,11 +3,13 @@ import { Router } from 'express';
 import { requireAuth } from '../../core/middlewares/auth.middleware.js';
 import { uploadFiles } from '../../core/middlewares/upload.middleware.js';
 import { validate } from '../../core/middlewares/validate.middleware.js';
+import { sharesRouter } from '../shares/share.routes.js';
 import * as sheetController from './sheet.controller.js';
 import {
   changeStatusSchema,
   createSheetSchema,
   listMySheetsQuerySchema,
+  paginationQuerySchema,
   recentSheetsQuerySchema,
   searchSheetsQuerySchema,
   sheetFileParamsSchema,
@@ -27,7 +29,7 @@ sheetsRouter.post(
   sheetController.create,
 );
 
-// Les chemins fixes (/mine, /recent, /search) sont déclarés avant /:sheetId.
+// Les chemins fixes (/mine, /recent, /search, /shared-with-me) sont déclarés avant /:sheetId.
 sheetsRouter.get('/mine', validate({ query: listMySheetsQuerySchema }), sheetController.listMine);
 sheetsRouter.get(
   '/recent',
@@ -35,6 +37,11 @@ sheetsRouter.get(
   sheetController.listRecent,
 );
 sheetsRouter.get('/search', validate({ query: searchSheetsQuerySchema }), sheetController.search);
+sheetsRouter.get(
+  '/shared-with-me',
+  validate({ query: paginationQuerySchema }),
+  sheetController.listSharedWithMe,
+);
 
 sheetsRouter.get('/:sheetId', validate({ params: sheetParamsSchema }), sheetController.getOne);
 
@@ -70,3 +77,6 @@ sheetsRouter.get(
   validate({ params: sheetFileParamsSchema }),
   sheetController.download,
 );
+
+// Partages d'une fiche (propriétaire) : /api/sheets/:sheetId/shares.
+sheetsRouter.use('/:sheetId/shares', sharesRouter);

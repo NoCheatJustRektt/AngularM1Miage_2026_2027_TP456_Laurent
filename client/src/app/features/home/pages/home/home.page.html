@@ -34,6 +34,46 @@
   }
 </section>
 
+<section class="shared" aria-labelledby="shared-title">
+  <div class="section-header">
+    <h2 id="shared-title">Partagées avec moi</h2>
+  </div>
+  @switch (shared().state) {
+    @case ('loading') {
+      <mat-progress-spinner
+        mode="indeterminate"
+        diameter="40"
+        aria-label="Chargement des fiches partagées"
+      />
+    }
+    @case ('error') {
+      <p class="error" role="alert">Les fiches partagées avec vous n'ont pas pu être chargées.</p>
+    }
+    @case ('loaded') {
+      @if (sharedSheets().length === 0) {
+        <app-empty-state icon="share" message="Aucune fiche partagée avec vous pour l'instant.">
+          <a mat-stroked-button routerLink="/friends">Trouver des amis</a>
+        </app-empty-state>
+      } @else {
+        <ul class="grid">
+          @for (sheet of sharedSheets(); track sheet.id) {
+            <li>
+              <app-sheet-card [sheet]="sheet">
+                <span class="shared-by">
+                  Partagée par {{ sheet.sharedBy.username }}
+                  @if (sheet.sharedVia !== 'direct') {
+                    · groupe {{ sheet.sharedVia.name }}
+                  }
+                </span>
+              </app-sheet-card>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
 <mat-card class="status" appearance="outlined">
   <mat-card-header>
     <mat-card-title>État du serveur</mat-card-title>

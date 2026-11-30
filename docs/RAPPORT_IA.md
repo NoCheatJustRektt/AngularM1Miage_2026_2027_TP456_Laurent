@@ -696,3 +696,99 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 5 (groupes et partage, avec l'arrêt du partage) à démarrer.
+
+---
+
+## Prompt n°20 — 2026-11-30 02:12:33
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub, à la demande de l'utilisateur.
+
+**Étape :** 4 — Amis (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`e1526b9..5aa725a`). `main` n'a pas été touchée.
+- Vérification du port 4200 : libre, plus aucun serveur de développement des vérifications précédentes.
+- Compte rendu rédigé au début de la branche suivante, `feature/05-groups-and-sharing` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 5 à démarrer.
+
+---
+
+## Prompt n°21 — 2026-11-30 02:14:15
+
+### Prompt
+
+````text
+On met en place l'étape 5 sur la gestion des groupes et du partage des fichiers
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation de l'étape 5 (groupes et partage) sur la branche `feature/05-groups-and-sharing` : groupes, partages directs et de groupe, arrêt du partage, règle d'accès complète, cascades, « Partagées avec moi », pages Angular et fenêtre de partage.
+
+**Étape :** 5 — Groupes et partage.
+
+**Actions réalisées :**
+- **Partagé :** `group.constants.ts` et `group.types.ts` (`Group`, `GroupRef`, `Share`, `SharedSheet`, corps des requêtes).
+- **Serveur :** modules `groups` (modèle, service, schémas, controller, routes) et `shares` (modèle avec index unique partiel, `share-access.ts` pour l'accès et les cascades, `share.service.ts` pour le propriétaire, routes imbriquées `/api/sheets/:sheetId/shares`) ; `findVisibleSheet` tient compte des partages ; recherche et fiches d'un utilisateur avec les fiches partagées ; « Partagées avec moi » et fiches d'un groupe par agrégation ; `areFriends` ; arrêt des partages au retrait d'un ami ; suppression des partages avec la fiche ; fabriques `makeFriends` et `createGroup`.
+- **Client :** fonctionnalité `groups` (API, store, liste, détail, fenêtre de groupe, sélecteur de membre) ; `shares.api`, `shares.store` et fenêtre de partage dans les fiches, bouton « Partager » ; section « Partagées avec moi » ; entrée « Groupes » ; entrée du menu active sur ses sous-pages.
+- **Corrections :** typage des membres d'un groupe remplacé par `$addToSet` / `$pull` ; test de recherche qui n'attendait pas l'index texte ; `MatDialog` remplacé au niveau du composant dans le test de la fenêtre de partage ; menu actif sur les sous-pages (repéré dans le navigateur).
+- **Vérification dans le navigateur** avec deux comptes de test locaux, dont l'accès du destinataire contrôlé avant et après l'arrêt d'un partage.
+- Commits : `feat(sharing): add groups, sheet shares, shared-with-me and access cascades`, `feat(sharing): add groups pages, share dialog and shared-with-me on home`, `fix(client): keep menu entries active on their sub-pages`, puis la documentation.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/group.constants.ts`, `shared/src/types/group.types.ts`, `shared/src/index.ts`
+- `server/src/modules/groups/*`, `server/src/modules/shares/*` (nouveaux) ; `server/src/modules/sheets/` (`sheet.service.ts`, `sheet-search.service.ts`, `sheet.policy.ts`, schémas, controller, routes, specs) ; `server/src/modules/friends/friend.service.ts` ; `server/src/app.ts` ; `server/src/tests/factories.ts`
+- `client/src/app/features/groups/*` (nouveau) ; `client/src/app/features/sheets/` (`shares.api.ts`, `shares.store.ts`, `components/share-dialog/*`, `pages/sheet-detail/*`) ; `client/src/app/features/home/*` ; `client/src/app/core/layout/shell/*` ; `client/src/app/app.routes.ts` ; `client/src/testing/fixtures.ts`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/MODELE_DONNEES.md`, `docs/FONCTIONNALITES.md`, `docs/SECURITE.md`, `docs/CONVENTIONS.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/ROADMAP.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-027 (accès recalculé à chaque requête, historique des partages, cascades centralisées dans `share-access.ts`, agrégation pour « Partagées avec moi »). Cascade ajoutée à la conception : quitter un groupe arrête ses propres partages vers lui.
+
+**Tests :** 34 tests serveur et 37 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 271/271 (lignes 96,2 %), client 256/256 (lignes 79,3 %, objectifs par type de fichier tenus) ; `npm run build` OK (bundle initial 490 Ko).
+
+**Points en suspens :** validation de la fusion de `feature/05-groups-and-sharing` dans `develop` ; un serveur Angular resté actif à fermer (pid 21300).
+
+---
+
+## Prompt n°22 — 2026-11-30 02:36:53
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 5 par l'utilisateur, puis fusion de `feature/05-groups-and-sharing` dans `develop`.
+
+**Étape :** 5 — Groupes et partage (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/05-groups-and-sharing` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°22
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 271 tests serveur et 256 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 6 (fil d'activité) à démarrer.

@@ -1,5 +1,7 @@
-// Listes de fiches à découvrir : fiches récentes et recherche (« partagées avec moi » : étape 5).
-// Toute liste passe par buildVisibleSheetsFilter (sheet.policy.ts).
+// Listes de fiches à découvrir : fiches récentes, recherche, fiches d'un utilisateur,
+// « partagées avec moi » et fiches d'un groupe.
+// La recherche et les fiches d'un utilisateur passent par buildVisibleSheetsFilter (sheet.policy.ts) ;
+// les listes de partages ne contiennent que des fiches publiées avec un partage actif (même règle).
 import mongoose, { type SortOrder } from 'mongoose';
 import type { z } from 'zod';
 
@@ -7,10 +9,18 @@ import type {
   AcceptedMimeType,
   FileTypeFilter,
   Paginated,
+  SharedSheet,
   SheetSort,
   SheetSummary,
 } from '@studyshare/shared';
 
+import { GroupModel } from '../groups/group.model.js';
+import {
+  findSharedSheetIds,
+  listSharedSheetRefs,
+  type SharedSheetRef,
+} from '../shares/share-access.js';
+import { toPublicUser } from '../users/user.mapper.js';
 import type { UserDocument } from '../users/user.model.js';
 import { findUsersByIds } from '../users/user.service.js';
 import { toSheetSummary } from './sheet.mapper.js';
@@ -59,7 +69,8 @@ export async function listUserSheets(
   ownerId: string,
   { page, limit }: { page: number; limit: number },
 ): Promise<Paginated<SheetSummary>> {
-  const filter = { ...buildVisibleSheetsFilter(viewer), owner: ownerId };
+  const sharedSheetIds = await findSharedSheetIds(viewer.id);
+  const filter = { ...buildVisibleSheetsFilter(viewer, { sharedSheetIds }), owner: ownerId };
   const [sheets, total] = await Promise.all([
     SheetModel.find(filter)
       .sort(SORTS.recent)
@@ -79,7 +90,7 @@ export async function searchSheets(
   { q, subject, level, fileType, sort, page, limit }: SearchSheetsQuery,
 ): Promise<Paginated<SheetSummary>> {
   const filter: Record<string, unknown> = {
-    ...buildVisibleSheetsFilter(user),
+    ...buildVisibleSheetsFilter(user, { sharedSheetIds: await findSharedSheetIds(user.id) }),
     ...(subject ? { subject } : {}),
     ...(level ? { level } : {}),
     // trusted() : opérateurs voulus par le code, à ne pas neutraliser par sanitizeFilter
@@ -106,4 +117,51 @@ export async function searchSheets(
     SheetModel.countDocuments(filter),
   ]);
   return { items: await toSummaries(sheets), page, limit, total };
+}
+
+/** Transforme des références de partage en fiches partagées : fiche, qui l'a partagée, par où. */
+async function toSharedSheets(refs: SharedSheetRef[]): Promise<SharedSheet[]> {
+  const sheetIds = refs.map((ref) => ref.sheetId);
+  const groupIds = refs.flatMap((ref) => (ref.targetGroup ? [ref.targetGroup] : []));
+  const [sheets, sharers, groups] = await Promise.all([
+    // trusted() : opérateurs voulus par le code, à ne pas neutraliser par sanitizeFilter (core/db.ts).
+    SheetModel.find({ _id: mongoose.trusted({ $in: sheetIds }) }),
+    findUsersByIds(refs.map((ref) => ref.sharedBy.toString())),
+    GroupModel.find({ _id: mongoose.trusted({ $in: groupIds }) }),
+  ]);
+  const summaries = new Map((await toSummaries(sheets)).map((summary) => [summary.id, summary]));
+  const groupNames = new Map(groups.map((group) => [group.id, group.name]));
+
+  return refs.flatMap((ref) => {
+    const summary = summaries.get(ref.sheetId.toString());
+    const sharer = sharers.get(ref.sharedBy.toString());
+    if (!summary || !sharer) return [];
+    const groupId = ref.targetGroup?.toString();
+    return [
+      {
+        ...summary,
+        sharedBy: toPublicUser(sharer),
+        sharedVia: groupId ? { id: groupId, name: groupNames.get(groupId) ?? '' } : 'direct',
+        sharedAt: ref.sharedAt.toISOString(),
+      },
+    ];
+  });
+}
+
+/** Fiches publiées partagées avec moi (directement ou par un de mes groupes), hors les miennes. */
+export async function listSharedWithMe(
+  user: UserDocument,
+  { page, limit }: { page: number; limit: number },
+): Promise<Paginated<SharedSheet>> {
+  const { refs, total } = await listSharedSheetRefs({ userId: user.id, page, limit });
+  return { items: await toSharedSheets(refs), page, limit, total };
+}
+
+/** Fiches publiées partagées avec un groupe (l'appelant vérifie que je suis membre). */
+export async function listGroupSheets(
+  groupId: string,
+  { page, limit }: { page: number; limit: number },
+): Promise<Paginated<SharedSheet>> {
+  const { refs, total } = await listSharedSheetRefs({ groupId, page, limit });
+  return { items: await toSharedSheets(refs), page, limit, total };
 }

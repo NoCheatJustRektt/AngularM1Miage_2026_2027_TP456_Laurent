@@ -11,6 +11,7 @@ import type {
 } from '@studyshare/shared';
 
 import { AppError, isDuplicateKeyError } from '../../core/errors.js';
+import { revokeSharesBetween } from '../shares/share-access.js';
 import { toPublicUser } from '../users/user.mapper.js';
 import type { UserDocument } from '../users/user.model.js';
 import { findUserById, findUsersByIds } from '../users/user.service.js';
@@ -96,7 +97,7 @@ export async function listFriends(me: UserDocument): Promise<PublicUser[]> {
   return [...users.values()].sort((a, b) => a.username.localeCompare(b.username)).map(toPublicUser);
 }
 
-/** Retire un ami (dans les deux sens). Les partages directs s'arrêteront à l'étape 5. */
+/** Retire un ami (dans les deux sens) et arrête les partages directs entre nous deux. */
 export async function removeFriend(me: UserDocument, userId: string): Promise<void> {
   const { deletedCount } = await FriendshipModel.deleteOne({
     pairKey: toPairKey(me.id, userId),
@@ -105,6 +106,17 @@ export async function removeFriend(me: UserDocument, userId: string): Promise<vo
   if (deletedCount === 0) {
     throw new AppError(404, 'NOT_FRIENDS', 'Cet utilisateur ne fait pas partie de vos amis.');
   }
+  await revokeSharesBetween(me.id, userId);
+}
+
+/** Sommes-nous amis ? */
+export async function areFriends(userId: string, otherUserId: string): Promise<boolean> {
+  if (userId === otherUserId) return false;
+  const friendship = await FriendshipModel.exists({
+    pairKey: toPairKey(userId, otherUserId),
+    status: 'accepted',
+  });
+  return friendship !== null;
 }
 
 /** Invitations en attente que j'ai reçues ou envoyées, les plus récentes d'abord. */

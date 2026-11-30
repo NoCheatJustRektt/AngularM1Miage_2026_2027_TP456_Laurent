@@ -27,8 +27,8 @@ erDiagram
 | `users` | Comptes utilisateurs | ✅ étape 1 |
 | `sheets` | Fiches, avec leurs fichiers (sous-documents) | ✅ |
 | `friendships` | Invitations et liens d'amitié | ✅ |
-| `groups` | Groupes de révision | 🔲 |
-| `shares` | Partages d'une fiche avec un ami ou un groupe | 🔲 |
+| `groups` | Groupes de révision | ✅ |
+| `shares` | Partages d'une fiche avec un ami ou un groupe | ✅ |
 | `reports` | Signalements | 🔲 |
 | `activities` | Événements du fil d'activité | 🔲 |
 | `favorites` | Fiches mises en favori (bonus) | 🔲 |
@@ -115,7 +115,8 @@ Retirer un ami supprime le document ; annuler une invitation aussi. Un refus le 
 | `name` | string | Requis, 3 à 60 caractères |
 | `description` | string | Facultatif, 500 caractères au maximum |
 | `owner` | ObjectId → `users` | Le créateur |
-| `members` | ObjectId[] → `users` | Contient toujours le créateur, 50 membres au maximum |
+| `members` | ObjectId[] → `users` | Contient toujours le créateur, 50 membres au maximum ; ajout par `$addToSet` (pas de doublon) |
+| `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose |
 
 **Index :** `members` (pour retrouver « mes groupes »).
 
@@ -129,11 +130,12 @@ Retirer un ami supprime le document ; annuler une invitation aussi. Un refus le 
 | `targetUser` | ObjectId → `users` | Requis si `targetType = 'user'` |
 | `targetGroup` | ObjectId → `groups` | Requis si `targetType = 'group'` |
 | `revokedAt` | Date \| null | `null` tant que le partage est actif |
+| `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose ; `createdAt` est la date de partage |
 
 Un partage arrêté n'est **pas supprimé** : `revokedAt` est renseigné, ce qui garde un historique.
 
 **Index :**
-- unique partiel `{ sheet, targetType, targetUser, targetGroup }` quand `revokedAt` est `null` (pas deux partages actifs identiques) ;
+- unique partiel `{ sheet, targetType, targetUser, targetGroup }` quand `revokedAt` est `null` (pas deux partages actifs identiques). La condition s'écrit `{ revokedAt: { $type: 'null' } }` : MongoDB n'accepte pas une égalité à `null` dans un index partiel. `targetUser` et `targetGroup` valent `null` quand ils ne servent pas, pour que la clé soit complète ;
 - `{ targetUser: 1, revokedAt: 1 }` et `{ targetGroup: 1, revokedAt: 1 }` pour « Partagées avec moi ».
 
 ## `reports`
@@ -243,6 +245,10 @@ Un utilisateur peut voir une fiche si **au moins une** de ces conditions est vra
 
 Sinon, l'API répond `404 SHEET_NOT_FOUND`, sans révéler que la fiche existe.
 
+### Pour une fiche donnée, côté code
+
+`sheet.service.ts` ne cherche un partage actif (`hasActiveShare`, dans `shares/share-access.ts`) que si la réponse en dépend : fiche publiée et privée d'un autre utilisateur.
+
 ### Pour une liste de fiches : `buildVisibleSheetsFilter(user, { sharedSheetIds })`
 
 Pour la recherche et « Partagées avec moi », la même règle est traduite en **requête MongoDB**, utilisée partout. Les fiches récentes, elles, ne montrent que les fiches **publiées et publiques** (un sous-ensemble). Une fiche signalée n'apparaît dans aucune liste, même pour un modérateur (il les retrouve dans sa file, étape 7) :
@@ -269,6 +275,6 @@ Seul le **propriétaire** peut modifier, changer l'état, partager ou supprimer 
 | Événement | Conséquence |
 |---|---|
 | Un ami est retiré | Les partages directs entre les deux utilisateurs sont arrêtés |
-| Un membre quitte un groupe ou en est retiré | Il perd l'accès aux fiches partagées avec ce groupe (automatique, par la règle) |
+| Un membre quitte un groupe ou en est retiré | Il perd l'accès aux fiches partagées avec ce groupe (automatique, par la règle) ; **les partages qu'il avait faits vers ce groupe sont arrêtés** |
 | Un groupe est supprimé | Les partages vers ce groupe sont arrêtés |
 | Une fiche est supprimée | Ses fichiers sont supprimés de Supabase ; ses partages, signalements, activités et favoris sont supprimés ; le quota du propriétaire est libéré |

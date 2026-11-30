@@ -1,0 +1,45 @@
+<header class="header">
+  <h1>Groupes</h1>
+  <button mat-flat-button type="button" (click)="createGroup()">
+    <mat-icon aria-hidden="true">group_add</mat-icon>
+    Créer un groupe
+  </button>
+</header>
+
+@if (store.isLoadingGroups()) {
+  <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement des groupes" />
+} @else if (store.groupsError(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+} @else if (store.groups().length === 0) {
+  <app-empty-state
+    icon="groups"
+    message="Vous ne faites partie d'aucun groupe. Créez-en un pour partager vos fiches avec plusieurs amis d'un coup."
+  />
+} @else {
+  <ul class="grid">
+    @for (group of store.groups(); track group.id) {
+      <li>
+        <mat-card appearance="outlined" class="card">
+          <mat-card-header>
+            <mat-card-title>
+              <a class="name" [routerLink]="['/groups', group.id]">{{ group.name }}</a>
+            </mat-card-title>
+            <mat-card-subtitle>
+              {{ group.members.length }} membre{{ group.members.length > 1 ? 's' : '' }}
+              @if (group.owner.id === myId()) {
+                · vous l'avez créé
+              } @else {
+                · créé par {{ group.owner.username }}
+              }
+            </mat-card-subtitle>
+          </mat-card-header>
+          @if (group.description) {
+            <mat-card-content>
+              <p class="description">{{ group.description }}</p>
+            </mat-card-content>
+          }
+        </mat-card>
+      </li>
+    }
+  </ul>
+}

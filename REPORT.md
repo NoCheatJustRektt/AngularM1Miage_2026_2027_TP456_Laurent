@@ -30,7 +30,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | 2. Fiches et fichiers | Fiches, envoi et téléchargement de fichiers, états, quota, pages Angular | ✅ Terminée |
 | 3. Découverte | Fiches récemment ajoutées, recherche plein texte, filtres, tri, pagination | ✅ Terminée |
 | 4. Amis | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ Terminée |
-| 5 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 5. Groupes et partage | Groupes, partage avec un ami ou un groupe, arrêt du partage, « Partagées avec moi » | ✅ Terminée |
+| 6 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
@@ -113,6 +114,23 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 - Dans les tests, le changement d'onglet de Material n'affichait jamais le nouveau contenu : l'environnement de test n'émet pas la fin des transitions CSS. Les tests utilisent le harnais de Material et désactivent l'animation des onglets.
 - Les serveurs de développement lancés pendant les vérifications restaient actifs après leur arrêt (Windows n'arrête pas les processus enfants) : à fermer à la main.
 
+### Étape 5 — Groupes et partage
+
+**Objectif :** le cœur du sujet : partager ses fiches avec ses amis, et pouvoir arrêter ce partage.
+
+**Réalisé :**
+- **Groupes** : création, modification, suppression par le créateur ; ajout de membres parmi ses amis (50 au plus) ; départ d'un membre ; fiches partagées avec le groupe.
+- **Partages** : une fiche est partagée avec un ami ou un groupe dont on est membre ; **arrêter le partage retire l'accès immédiatement** (lecture et téléchargement), et le partage reste dans l'historique.
+- **Règle d'accès complète** : une fiche publiée privée est visible par les destinataires de ses partages actifs, directement ou par un groupe ; la recherche, les profils et le téléchargement en tiennent compte. Jamais un brouillon ni une fiche archivée.
+- **Cascades** : retirer un ami arrête les partages directs dans les deux sens ; quitter un groupe retire l'accès à ses fiches et arrête ses propres partages vers lui ; supprimer un groupe arrête les partages vers lui ; supprimer une fiche supprime ses partages (ADR-027).
+- **Angular** : pages **Groupes** et **détail d'un groupe**, **fenêtre de partage** sur le détail d'une fiche, section **Partagées avec moi** sur l'accueil, entrée « Groupes » du menu.
+
+**Difficultés :**
+- Les fiches, les amis et les groupes ont tous besoin des partages, et les partages ont besoin des fiches : les requêtes d'accès et les cascades sont dans un fichier sans dépendance (`share-access.ts`) pour éviter les imports circulaires.
+- MongoDB n'accepte pas une égalité à `null` dans un index partiel : l'unicité des partages actifs s'écrit avec `{ $type: 'null' }`.
+- Un test de recherche existant échouait par intermittence : il n'attendait pas la construction de l'index texte.
+- Dans les tests, la fenêtre de partage utilisait le vrai service de fenêtres de Material au lieu du faux : un composant qui importe `MatDialogModule` fournit son propre `MatDialog`.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -124,6 +142,7 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 | Hébergement | Render | Express fonctionne comme en local, déploiement automatique |
 | Fichiers | Envoi via Express, téléchargement par URL signée | Simple, aucun fichier orphelin, partage vraiment révocable |
 | Recherche | Index texte MongoDB (`$text`), recherche décrite par l'adresse de la page | Gratuit, testable hors ligne ; recherche rechargeable et partageable |
+| Partage | Accès recalculé à chaque requête à partir des partages actifs ; arrêt par `revokedAt` | Arrêt du partage immédiat, historique gardé |
 | Authentification | JWT (en-tête Bearer), bcrypt (`bcryptjs`), limitation des tentatives | Simple, sans état côté serveur, sans compilation native |
 | Session côté Angular | Restauration non bloquante attendue par les guards | Pas d'écran blanc pendant le réveil du serveur |
 | État du front | Stores à base de signals | Suffisant, sans la lourdeur de NgRx |
@@ -148,7 +167,8 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Fiches récemment ajoutées (accueil) | 3 | ✅ |
 | Recherche par mots-clés, matière, niveau, type de fichier ; tri ; pagination | 3 | ✅ |
 | Amis : recherche d'étudiants, invitations, liste, retrait ; profils | 4 | ✅ |
-| Groupes, partage et arrêt du partage, activité, modération | 5 à 8 | 🔲 |
+| Groupes ; partage avec un ami ou un groupe ; **arrêt du partage** ; « Partagées avec moi » | 5 | ✅ |
+| Fil d'activité, modération | 6 à 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -156,6 +176,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 5) | Serveur | 271 | 271 | 0 | 96,2 % |
+| 2026-11-30 (étape 5) | Client | 256 | 256 | 0 | 79,3 % |
 | 2026-11-30 (étape 4) | Serveur | 237 | 237 | 0 | 95,3 % |
 | 2026-11-30 (étape 4) | Client | 219 | 219 | 0 | 85,2 % |
 | 2026-11-30 (étape 3) | Serveur | 202 | 202 | 0 | 94,1 % |
@@ -167,7 +189,7 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) et de l'étape 4 (invitations, acceptation, annulation, retrait, profils) ont aussi été vérifiés à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) de l'étape 4 (invitations, acceptation, annulation, retrait, profils) et de l'étape 5 (groupes, partage, arrêt du partage vérifié du côté du destinataire, départ d'un groupe) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 

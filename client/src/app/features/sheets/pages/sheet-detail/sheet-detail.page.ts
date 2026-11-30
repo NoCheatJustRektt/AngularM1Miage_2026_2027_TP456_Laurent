@@ -27,6 +27,7 @@ import { openConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { VisibilityIconComponent } from '../../../../shared/ui/visibility-icon/visibility-icon.component';
 import { getApiErrorMessage } from '../../../../shared/utils/api-errors';
+import { openShareDialog } from '../../components/share-dialog/share-dialog.component';
 import { StatusActionsComponent } from '../../components/status-actions/status-actions.component';
 import { SheetsStore, STATUS_CHANGE_MESSAGES } from '../../data/sheets.store';
 
@@ -71,6 +72,16 @@ export class SheetDetailPage {
     effect(() => {
       const sheetId = this.sheetId();
       untracked(() => this.store.loadSheet(sheetId));
+    });
+  }
+
+  protected openSharing(): void {
+    const sheet = this.sheet();
+    if (!sheet) return;
+    openShareDialog(this.dialog, {
+      sheetId: sheet.id,
+      title: sheet.title,
+      visibility: sheet.visibility,
     });
   }
 

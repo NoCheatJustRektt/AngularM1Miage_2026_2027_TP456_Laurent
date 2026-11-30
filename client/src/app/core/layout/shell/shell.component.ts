@@ -25,6 +25,25 @@ interface NavigationItem {
   label: string;
   icon: string;
   path: string;
+  activeOptions: IsActiveMatchOptions;
+}
+
+/**
+ * Une entrée du menu reste active sur ses sous-pages (/groups/:id…), quels que soient les
+ * paramètres (?q=…). L'accueil (« / ») ne l'est que sur son chemin exact.
+ */
+function navigationItem(label: string, icon: string, path: string): NavigationItem {
+  return {
+    label,
+    icon,
+    path,
+    activeOptions: {
+      paths: path === '/' ? 'exact' : 'subset',
+      queryParams: 'ignored',
+      matrixParams: 'ignored',
+      fragment: 'ignored',
+    },
+  };
 }
 
 /** Structure commune à toutes les pages : barre du haut, menu latéral et contenu. */
@@ -54,19 +73,12 @@ export class ShellComponent {
 
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
   protected readonly navigationItems: NavigationItem[] = [
-    { label: 'Accueil', icon: 'home', path: '/' },
-    { label: 'Recherche', icon: 'search', path: '/search' },
-    { label: 'Mes fiches', icon: 'description', path: '/my-sheets' },
-    { label: 'Amis', icon: 'group', path: '/friends' },
+    navigationItem('Accueil', 'home', '/'),
+    navigationItem('Recherche', 'search', '/search'),
+    navigationItem('Mes fiches', 'description', '/my-sheets'),
+    navigationItem('Amis', 'group', '/friends'),
+    navigationItem('Groupes', 'groups', '/groups'),
   ];
-
-  /** Une entrée du menu est active sur son chemin exact, quels que soient les paramètres (?q=…). */
-  protected readonly activeLinkOptions: IsActiveMatchOptions = {
-    paths: 'exact',
-    queryParams: 'ignored',
-    matrixParams: 'ignored',
-    fragment: 'ignored',
-  };
 
   protected readonly quickSearch = new FormControl('', { nonNullable: true });
   protected readonly searchMaxLength = SEARCH_QUERY_MAX_LENGTH;

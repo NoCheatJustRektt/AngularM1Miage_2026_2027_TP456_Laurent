@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 5 | server (22 fichiers) | 271 | 271 | 0 | 96,2 % | Groupes, partages, règle d'accès avec partages, cascades, « partagées avec moi » |
+| 2026-11-30 | 5 | client (55 fichiers) | 256 | 256 | 0 | 79,3 % (fonctions 75,0 %) | Pages des groupes, fenêtre de partage, accueil, menu actif |
 | 2026-11-30 | 4 | server (20 fichiers) | 237 | 237 | 0 | 95,3 % | Invitations, amis, recherche d'utilisateurs, profils |
 | 2026-11-30 | 4 | client (47 fichiers) | 219 | 219 | 0 | 85,2 % (fonctions 74,8 %) | Page Amis, profil d'un utilisateur, bouton de relation |
 | 2026-11-30 | 3 | server (18 fichiers) | 202 | 202 | 0 | 94,1 % | Fiches récentes, recherche plein texte, règle d'accès des listes |
@@ -111,6 +113,23 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 5
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/modules/shares/share.routes.spec.ts` | **Partager** : avec un ami (qui voit alors la fiche), refus pour un non-ami ou moi-même (400), doublon actif (409), avec un groupe dont je suis membre (tous ses membres voient la fiche), refus pour un groupe dont je ne suis pas membre (403) ou inconnu (404), propriétaire seulement (403 / 404), corps invalide (400). **Lister et arrêter** : partages actifs, **arrêt effectif immédiat** (lecture et téléchargement refusés, historique gardé), nouveau partage possible, 404 pour un partage arrêté ou d'une autre fiche, le destinataire ne voit ni n'arrête les partages. **Règle d'accès** : jamais un brouillon ni une fiche archivée, un non-membre ne voit pas la fiche du groupe ; **cascades** : retrait d'un ami (dans les deux sens), départ d'un groupe (accès perdu et partages du membre arrêtés), suppression d'un groupe, suppression de la fiche |
+| `server/src/modules/groups/group.routes.spec.ts` | Création (nom nettoyé, description vide → null, champ en plus refusé), liste de mes groupes par nom, groupe visible par ses membres seulement ; modification et suppression par le créateur seulement ; membres : ajout d'un ami, refus d'un non-ami, d'un doublon, d'un ajout par un simple membre, groupe plein (51e membre), départ, retrait par le créateur, le créateur ne peut pas partir, un membre ne retire pas un autre, membre inconnu ; fiches du groupe (publiées seulement, membres seulement) |
+| `server/src/modules/sheets/sheet.routes.spec.ts` (nouveaux cas) | « Partagées avec moi » : partages directs et de groupe, fiches publiées seulement, sans les miennes, une seule fois par fiche ; la recherche et le profil montrent une fiche privée partagée avec moi |
+| `client/src/app/features/groups/data/*.spec.ts` | Requêtes HTTP des groupes ; store : chargement, « Groupe introuvable », création triée, retrait d'un membre |
+| `client/src/app/features/groups/components/*.spec.ts` | Sélecteur de membre (seulement les amis non membres) ; fenêtre de groupe (validation, valeurs nettoyées, préremplissage) |
+| `client/src/app/features/groups/pages/*.spec.ts` | Liste (lien, nombre de membres, créateur, création puis ouverture, annulation, liste vide) ; détail (membres, fiches partagées, ajout, retrait, suppression par le créateur, départ d'un simple membre, confirmation annulée, groupe introuvable) |
+| `client/src/app/features/sheets/data/shares.store.spec.ts`, `components/share-dialog/share-dialog.component.spec.ts` | Destinataires possibles (sans ceux qui ont déjà accès), partage, arrêt après confirmation, annulation, erreur de chargement, rappel pour une fiche publique |
+| `client/src/app/features/sheets/pages/sheet-detail/sheet-detail.page.spec.ts`, `features/home/*`, `core/layout/shell/shell.component.spec.ts` (nouveaux cas) | Bouton « Partager » du propriétaire seulement ; « Partagées avec moi » sur l'accueil ; entrée du menu active sur ses sous-pages, accueil seulement sur « / » |
+
+**Corrigé dans les tests :** `sheet.routes.spec.ts` attend maintenant la construction de l'index texte (`SheetModel.init()`) : la recherche par mots-clés y passait jusqu'ici par chance, et a échoué (500) quand la suite est devenue plus longue.
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** avec deux comptes amis : accueil « Partagées avec moi » (partage direct et partage de groupe), liste et détail du groupe (vue d'un simple membre), fenêtre de partage (amis et groupes proposés, partage avec le groupe, arrêt après confirmation), **accès de l'autre compte vérifié avant (200) et après l'arrêt (404)**, départ du groupe (retour à la liste, partage de groupe disparu de l'accueil), entrée « Groupes » du menu active sur le détail (défaut repéré et corrigé), affichage sur téléphone.
 
 ### Détail de l'étape 4
 

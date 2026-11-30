@@ -18,6 +18,7 @@ import { AppError } from '../../core/errors.js';
 import { logger } from '../../core/logger.js';
 import type { UploadedFile } from '../../core/middlewares/upload.middleware.js';
 import { getStorage } from '../../storage/index.js';
+import { deleteSheetShares, hasActiveShare } from '../shares/share-access.js';
 import type { UserDocument } from '../users/user.model.js';
 import { findUserById, releaseStorage, reserveStorage } from '../users/user.service.js';
 import { toSheet, toSheetSummary } from './sheet.mapper.js';
@@ -113,14 +114,24 @@ async function toSheetResponse(sheet: SheetDocument, currentUser: UserDocument):
 /** La fiche, si l'utilisateur a le droit de la voir ; sinon 404, sans révéler qu'elle existe. */
 async function findVisibleSheet(user: UserDocument, sheetId: string): Promise<SheetDocument> {
   const sheet = await SheetModel.findById(sheetId);
-  if (!sheet || !canViewSheet(user, sheet)) {
+  if (!sheet) {
+    throw sheetNotFound();
+  }
+  // On ne cherche un partage que s'il peut changer la réponse (fiche publiée privée d'un autre).
+  const needsShare =
+    !canViewSheet(user, sheet) && canViewSheet(user, sheet, { hasActiveShare: true });
+  const visible = needsShare ? await hasActiveShare(user.id, sheet.id) : canViewSheet(user, sheet);
+  if (!visible) {
     throw sheetNotFound();
   }
   return sheet;
 }
 
 /** La fiche, si l'utilisateur en est le propriétaire (404 si invisible, 403 si visible). */
-async function findEditableSheet(user: UserDocument, sheetId: string): Promise<SheetDocument> {
+export async function findEditableSheet(
+  user: UserDocument,
+  sheetId: string,
+): Promise<SheetDocument> {
   const sheet = await findVisibleSheet(user, sheetId);
   if (!canEditSheet(user, sheet)) {
     throw new AppError(403, 'FORBIDDEN', 'Seul le propriétaire peut modifier cette fiche.');
@@ -236,6 +247,7 @@ export async function changeSheetStatus(
 export async function deleteSheet(user: UserDocument, sheetId: string): Promise<void> {
   const sheet = await findEditableSheet(user, sheetId);
   await sheet.deleteOne();
+  await deleteSheetShares(sheet.id);
   await discardFiles(
     user.id,
     sheet.files.map((file) => file.storageKey),

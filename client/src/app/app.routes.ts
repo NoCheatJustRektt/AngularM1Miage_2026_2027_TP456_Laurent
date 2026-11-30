@@ -40,6 +40,10 @@ export const routes: Routes = [
           import('./features/friends/friends.routes').then((m) => m.FRIENDS_ROUTES),
       },
       {
+        path: 'groups',
+        loadChildren: () => import('./features/groups/groups.routes').then((m) => m.GROUPS_ROUTES),
+      },
+      {
         path: 'users',
         loadChildren: () => import('./features/profile/profile.routes').then((m) => m.USER_ROUTES),
       },

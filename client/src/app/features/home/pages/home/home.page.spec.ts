@@ -4,9 +4,9 @@ import { provideRouter } from '@angular/router';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { HealthResponse, SheetSummary } from '@studyshare/shared';
+import type { HealthResponse, Paginated, SharedSheet, SheetSummary } from '@studyshare/shared';
 
-import { TEST_SHEET_SUMMARY } from '../../../../../testing/fixtures';
+import { TEST_OTHER_USER, TEST_SHEET_SUMMARY } from '../../../../../testing/fixtures';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HealthApi } from '../../../../core/health/health.api';
 import { HomeApi } from '../../data/home.api';
@@ -15,9 +15,14 @@ import { HomePage } from './home.page';
 async function createPage(
   getHealth: () => Observable<HealthResponse>,
   getRecentSheets: () => Observable<SheetSummary[]> = () => of([]),
+  getSharedWithMe: () => Observable<Paginated<SharedSheet>> = () =>
+    of({ items: [], page: 1, limit: 6, total: 0 }),
 ) {
   const healthApi = { getHealth: vi.fn(getHealth) };
-  const homeApi = { getRecentSheets: vi.fn(getRecentSheets) };
+  const homeApi = {
+    getRecentSheets: vi.fn(getRecentSheets),
+    getSharedWithMe: vi.fn(getSharedWithMe),
+  };
   await TestBed.configureTestingModule({
     imports: [HomePage],
     providers: [
@@ -112,6 +117,33 @@ describe('HomePage', () => {
 
     expect(element.querySelector('.recent [role="alert"]')?.textContent).toContain(
       "n'ont pas pu être chargées",
+    );
+  });
+
+  it('affiche les fiches partagées avec moi, avec qui les a partagées et par quel groupe', async () => {
+    const shared: SharedSheet = {
+      ...TEST_SHEET_SUMMARY,
+      sharedBy: TEST_OTHER_USER,
+      sharedVia: { id: 'g1', name: 'BDD M1' },
+      sharedAt: '2026-11-30T10:00:00.000Z',
+    };
+    const { element } = await createPage(
+      () => of({ status: 'ok', uptime: 1 }),
+      () => of([]),
+      () => of({ items: [shared], page: 1, limit: 6, total: 1 }),
+    );
+
+    const section = element.querySelector('.shared');
+    expect(section?.querySelectorAll('app-sheet-card')).toHaveLength(1);
+    expect(section?.textContent).toContain('Partagée par tom.dupont');
+    expect(section?.textContent).toContain('groupe BDD M1');
+  });
+
+  it('invite à trouver des amis quand rien n’est partagé avec moi', async () => {
+    const { element } = await createPage(() => of({ status: 'ok', uptime: 1 }));
+
+    expect(element.querySelector('.shared')?.textContent).toContain(
+      "Aucune fiche partagée avec vous pour l'instant.",
     );
   });
 });

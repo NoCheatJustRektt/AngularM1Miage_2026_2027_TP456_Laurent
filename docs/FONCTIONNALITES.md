@@ -15,10 +15,10 @@
 | [Recherche](#recherche) | `/search` | Connecté | ✅ |
 | [Mes fiches](#mes-fiches) | `/my-sheets` | Connecté | ✅ |
 | [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | ✅ |
-| [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | ✅ propriétaire et fiches publiques · 🔲 fiches partagées (étape 5) |
-| [Fenêtre de partage](#fenêtre-de-partage) | (dans le détail) | Propriétaire | 🔲 |
+| [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | ✅ |
+| [Fenêtre de partage](#fenêtre-de-partage) | (dans le détail) | Propriétaire | ✅ |
 | [Amis](#amis) | `/friends` | Connecté | ✅ |
-| [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | 🔲 |
+| [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | ✅ |
 | [Modération](#modération) | `/moderation` | Modérateur | 🔲 |
 | [Profil](#profil) | `/profile`, `/users/:id` | Connecté | ✅ |
 
@@ -66,7 +66,7 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
-> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche**, **Mes fiches** et **Amis** ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
+> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche**, **Mes fiches**, **Amis** et **Groupes** (l'entrée reste en évidence sur ses sous-pages, par exemple le détail d'un groupe) ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
@@ -74,7 +74,7 @@ Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, a
 
 **Objectif :** voir d'un coup d'œil ce qui est nouveau pour moi.
 
-> **Disponible aujourd'hui (étape 3) :** « Bonjour *mon nom*, bienvenue sur StudyShare », la section **Récemment ajoutées** (les 12 dernières fiches publiques, en cartes, avec **Voir tout** qui ouvre la recherche triée par date ; si aucune fiche publique n'existe, un bouton invite à partager la première) et une carte **« État du serveur »** (« Le serveur répond. » ou « Le serveur ne répond pas. » avec **Réessayer**). « Partagées avec moi » arrive à l'étape 5, l'activité des amis à l'étape 6.
+> **Disponible aujourd'hui (étape 3) :** « Bonjour *mon nom*, bienvenue sur StudyShare », la section **Récemment ajoutées** (les 12 dernières fiches publiques, en cartes, avec **Voir tout** qui ouvre la recherche triée par date ; si aucune fiche publique n'existe, un bouton invite à partager la première) et une carte **« État du serveur »** (« Le serveur répond. » ou « Le serveur ne répond pas. » avec **Réessayer**). Depuis l'étape 5, la section **Partagées avec moi** montre les 6 dernières fiches partagées avec moi, directement ou par un de mes groupes, avec « Partagée par *nom* » et le groupe ; sans partage, un bouton **Trouver des amis**. L'activité des amis arrive à l'étape 6.
 
 **Ce que je verrai, en trois sections :**
 1. **Récemment ajoutées** : les dernières fiches publiques publiées sur la plateforme.
@@ -156,7 +156,7 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 
 **Si je n'ai pas accès** (fiche privée non partagée avec moi, brouillon d'un autre, partage arrêté) : la page affiche « Fiche introuvable », exactement comme si elle n'existait pas.
 
-> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (lien vers son profil depuis l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Le partage arrive à l'étape 5, le signalement à l'étape 7.
+> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (lien vers son profil depuis l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Depuis l'étape 5, le bouton **Partager** du propriétaire ouvre la fenêtre de partage, et une fiche privée partagée avec moi s'ouvre normalement. Le signalement arrive à l'étape 7.
 
 ## Fenêtre de partage
 
@@ -173,6 +173,8 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 - Je ne peux partager qu'avec **mes amis** ou des **groupes dont je suis membre**.
 - Si je retire un ami, tous mes partages directs avec lui sont arrêtés automatiquement.
 - Une fiche publique est déjà visible par tous ; le partage sert alors seulement à la mettre en avant dans « Partagées avec moi ».
+
+> **Disponible aujourd'hui (étape 5) :** tout ce qui précède. Le choix se fait dans une liste qui regroupe **Amis** et **Groupes** et ne propose que ceux qui n'ont pas encore accès ; le bouton **Partager** valide. Chaque partage est confirmé par un message. Si la fiche est publique, la fenêtre le rappelle. Si je n'ai ni ami ni groupe, elle m'invite à en ajouter. Si je quitte un groupe, les partages que j'avais faits vers lui sont arrêtés.
 
 ## Amis
 
@@ -208,6 +210,8 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 - Seul le créateur du groupe peut ajouter des membres, et seulement parmi ses amis.
 - Le créateur ne peut pas quitter son groupe : il peut le supprimer.
 - Supprimer un groupe arrête tous les partages faits avec lui.
+
+> **Disponible aujourd'hui (étape 5) :** la liste des groupes (cartes avec le nombre de membres et le créateur) et **Créer un groupe** (fenêtre avec nom et description, puis ouverture du groupe). Le détail montre la description, les membres (liens vers leurs profils), les fiches partagées avec le groupe (« Partagée par… », 12 par page) et, pour le créateur, **Ajouter un ami** (liste de mes amis pas encore membres), le retrait d'un membre, **Modifier** et **Supprimer** ; un simple membre voit **Quitter le groupe**. Chaque action importante demande une confirmation. Un groupe dont je ne fais pas partie affiche « Groupe introuvable ».
 
 ## Modération
 
