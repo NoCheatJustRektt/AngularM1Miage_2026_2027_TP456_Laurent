@@ -761,3 +761,34 @@ On met en place l'étape 5 sur la gestion des groupes et du partage des fichiers
 **Tests :** 34 tests serveur et 37 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 271/271 (lignes 96,2 %), client 256/256 (lignes 79,3 %, objectifs par type de fichier tenus) ; `npm run build` OK (bundle initial 490 Ko).
 
 **Points en suspens :** validation de la fusion de `feature/05-groups-and-sharing` dans `develop` ; un serveur Angular resté actif à fermer (pid 21300).
+
+---
+
+## Prompt n°22 — 2026-11-30 02:36:53
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 5 par l'utilisateur, puis fusion de `feature/05-groups-and-sharing` dans `develop`.
+
+**Étape :** 5 — Groupes et partage (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/05-groups-and-sharing` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°22
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 271 tests serveur et 256 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 6 (fil d'activité) à démarrer.
