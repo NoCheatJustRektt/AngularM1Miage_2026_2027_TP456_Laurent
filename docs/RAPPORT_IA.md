@@ -1252,3 +1252,33 @@ Où trouver la cle service role supabase?
 **Tests :** aucun.
 
 **Points en suspens :** création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur ; préparation de `render.yaml` à sa demande.
+
+---
+
+## Prompt n°38 — 2026-11-30 19:59:39
+
+### Prompt
+
+````text
+Donc dans mon .env, dans "SUPABASE_SERVICE_ROLE_KEY" je met quoi ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** explication de la valeur à mettre dans `SUPABASE_SERVICE_ROLE_KEY` du fichier `server/.env`, et mise en garde contre un mélange base en mémoire / stockage Supabase en local.
+
+**Étape :** 8 — Déploiement et finitions (préparation des comptes par l'utilisateur).
+
+**Actions réalisées :**
+- Vérification que `server/.env` est bien ignoré par Git (`.gitignore`, ligne `.env`) : la clé ne peut pas être commitée par erreur. Le contenu du fichier n'a pas été lu.
+- Explication : la valeur est la clé secrète copiée dans Supabase (clé `service_role`, qui commence par `eyJ`, ou nouvelle clé `sb_secret_…`), collée telle quelle, sans guillemets ; jamais la clé publique (`anon` ou `sb_publishable_…`). Avec elle : `STORAGE_DRIVER=supabase` et `SUPABASE_URL` (`https://xxxx.supabase.co`).
+- Mise en garde : en local, `STORAGE_DRIVER=supabase` sans `MONGODB_URI` mélange une base effacée à chaque redémarrage avec des fichiers qui restent dans le bucket (fichiers orphelins). Recommandation : soit garder `STORAGE_DRIVER=memory` en local et ne mettre la clé que sur Render, soit brancher aussi une base Atlas de développement (`studyshare-dev`).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°38
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** configuration choisie par l'utilisateur pour le local ; préparation de `render.yaml` à sa demande.
