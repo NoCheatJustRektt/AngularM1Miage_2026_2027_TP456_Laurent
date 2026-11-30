@@ -218,9 +218,11 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │   ├── public/
 │   │   └── favicon.ico                         ✅
 │   └── src/
-│       ├── index.html                          ✅ langue fr, polices Roboto et Material Icons
+│       ├── index.html                          ✅ langue fr, polices Inter, Outfit et Material Icons
 │       ├── main.ts                             ✅
-│       ├── styles.scss                         ✅ thème Angular Material 3, styles globaux
+│       ├── styles.scss                         ✅ thème Material 3 aux couleurs de l'université (ADR-031), variables --uca-* et --app-*, styles globaux
+│       ├── theme/
+│       │   └── _theme-colors.scss              ✅ palettes Material générées (bleu #004864, orangé #F9B054)
 │       ├── environments/
 │       │   ├── environment.ts                  ✅ production : apiUrl = adresse de l'API sur Render (à confirmer étape 8)
 │       │   └── environment.development.ts      ✅ développement : apiUrl = /api (proxy)
@@ -229,7 +231,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       └── app/
 │           ├── app.component.ts                ✅ composant racine : bandeau de réveil + <router-outlet>
 │           ├── app.component.spec.ts           ✅
-│           ├── app.config.ts                   ✅ providers : routeur, HttpClient avec authInterceptor et errorInterceptor
+│           ├── app.config.ts                   ✅ providers : routeur (liaison des entrées, transitions de page), HttpClient avec authInterceptor et errorInterceptor
 │           ├── app.routes.ts                   ✅ /login et /register hors structure ; le reste dans le shell, protégé par authGuard
 │           ├── app.routes.spec.ts              ✅ redirections d'un visiteur (dont /search avec ses paramètres)
 │           ├── core/                           services uniques pour toute l'application
@@ -252,8 +254,10 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
 │           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral en sections (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
+│           │       ├── account-card/           ✅ carte du compte en bas du menu latéral (initiale, nom, formation ou rôle, lien vers le profil)
+│           │       │   ├── account-card.component.ts | .html | .scss | .spec.ts
 │           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
 │           ├── shared/                         réutilisable, sans logique métier

@@ -1,25 +1,121 @@
-// Thème Angular Material (Material 3) et styles globaux.
+// Thème Angular Material (Material 3) aux couleurs de l'Université Côte d'Azur, et styles globaux.
+// Couleurs relevées sur univ-cotedazur.fr (docs/DECISIONS.md, ADR-031) :
+// bleu UCA #004864, orangé #F9B054, framboise #C10045, gris chaud #F1F0EF.
 @use '@angular/material' as mat;
+@use './theme/theme-colors' as uca;
 
 html {
   height: 100%;
-  color-scheme: light;
+  // Clair ou sombre selon le réglage du système : les couleurs Material s'adaptent seules.
+  color-scheme: light dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: uca.$primary-palette,
+        tertiary: uca.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: (
+        brand-family: 'Outfit, Inter, system-ui, sans-serif',
+        plain-family: 'Inter, system-ui, sans-serif',
+      ),
       density: 0,
     )
   );
+
+  // En clair, le primaire est exactement le bleu UCA (le ton généré est un peu plus clair).
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#004864, #98cdef),
+      on-primary: light-dark(#ffffff, #00344a),
+    )
+  );
+
+  // Couleurs de la marque, utilisables partout (bandeaux, accents).
+  --uca-blue: #004864;
+  --uca-blue-dark: #00324a;
+  --uca-amber: #f9b054;
+  --uca-raspberry: #c10045;
+  --app-page-background: light-dark(#f6f5f3, var(--mat-sys-surface));
+  --app-radius: 16px;
+  --app-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 72 100 / 6%);
+  --app-shadow-hover: 0 4px 12px rgb(0 0 0 / 8%), 0 12px 28px rgb(0 72 100 / 12%);
+  --app-transition: 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  scroll-behavior: smooth;
 }
 
 body {
   height: 100%;
   margin: 0;
-  background: var(--mat-sys-surface);
+  background: var(--app-page-background);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Titres de page : police de la marque, bleu UCA.
+h1,
+h2 {
+  font-family: var(--mat-sys-headline-medium-font);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  color: var(--mat-sys-primary);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--uca-amber) 45%, transparent);
+}
+
+// Focus clavier bien visible, sans gêner la souris.
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--uca-amber) 80%, transparent);
+  outline-offset: 2px;
+}
+
+// Cartes : coins arrondis, ombre douce qui se renforce au survol.
+.mat-mdc-card {
+  --mat-card-elevated-container-shape: var(--app-radius);
+  --mat-card-outlined-container-shape: var(--app-radius);
+}
+
+.mat-mdc-card-outlined {
+  border-color: var(--mat-sys-outline-variant);
+  box-shadow: var(--app-shadow);
+  transition:
+    box-shadow var(--app-transition),
+    transform var(--app-transition);
+}
+
+// Boutons : coins arrondis et transitions homogènes.
+.mat-mdc-button-base {
+  transition:
+    background-color var(--app-transition),
+    box-shadow var(--app-transition),
+    color var(--app-transition);
+}
+
+// Changement de page en fondu (View Transitions, voir app.config.ts).
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// Respect du réglage « réduire les animations ».
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

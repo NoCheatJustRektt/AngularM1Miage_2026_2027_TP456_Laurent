@@ -100,6 +100,9 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | — (menu latéral) | client (62 fichiers) | 289 | 289 | 0 | — | Sections du menu, page courante, carte du compte |
+| 2026-11-30 | — (identité visuelle) | server (26 fichiers) | 308 | 308 | 0 | — | Inchangé (aucun code serveur modifié) |
+| 2026-11-30 | — (identité visuelle) | client (61 fichiers) | 281 | 281 | 0 | — | Styles seulement : aucun test ajouté, aucun test cassé par les nouveaux gabarits |
 | 2026-11-30 | 7 | server (26 fichiers) | 308 | 308 | 0 | 95,3 % | Signalements, seuil, file de modération, décisions, comptes de démonstration |
 | 2026-11-30 | 7 | client (61 fichiers) | 281 | 281 | 0 | 77,4 % (fonctions 75,2 %) | Fenêtre de signalement, file de modération, roleGuard, menu |
 | 2026-11-30 | 6 | server (25 fichiers) | 288 | 288 | 0 | 96,4 % | Bus d'événements, fil d'activité |
@@ -119,6 +122,21 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Menu latéral (2026-11-30)
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `client/src/app/core/layout/shell/shell.component.spec.ts` (4 nouveaux cas) | Sections « Découvrir », « Mon espace », « Communauté », et « Administration » pour un modérateur seulement ; `aria-current="page"` sur la seule entrée active ; carte du compte présente avec un lien vers le profil ; sur téléphone, un clic sur la carte referme le menu |
+| `client/src/app/core/layout/account-card/account-card.component.spec.ts` (4) | Initiale, nom, lien et libellé accessible ; « Étudiant » par défaut ; « MIAGE · M1 » avec formation et niveau ; « Modérateur » en priorité |
+
+**Vérification dans le navigateur :** sur une instance temporaire (API en mémoire sur le port 3001, Angular sur 4300), connecté avec le compte modérateur de démonstration. À 1280 × 800 en clair : quatre sections, entrée active en pastille avec repère orangé, carte du compte en bas (y = 698 px) et mention de l'université dessous, dans la hauteur de l'écran. En sombre à 375 × 812 : menu en surimpression, couleurs lisibles, aucun défilement horizontal. Vérifié avant de sortir la carte dans `AccountCardComponent` (mêmes styles, déplacés). Une première suite client lancée pendant que l'instance temporaire tournait a eu 4 échecs dus à la charge ; deux relances complètes passent.
+
+### Identité visuelle (2026-11-30)
+
+Changement de styles uniquement (ADR-031) : pas de nouvelle logique, donc pas de nouveau test unitaire. `npm run lint`, `npm test` et `npm run build` passent.
+
+**Vérification dans le navigateur :** page de connexion à 1280 × 800 en mode sombre (fond sombre, titre et bouton en bleu clair, panneau d'accueil en dégradé bleu, pastille orangée) et en mode clair (fond gris chaud `#f6f5f3`) ; à 375 × 812, panneau compact de 156 px au-dessus du formulaire, points forts masqués, aucun défilement horizontal. **Non vérifié dans le navigateur :** les pages connectées (accueil, barre du haut, menu, cartes), le compte de démonstration n'existant pas dans la base utilisée par l'API lancée ; ces pages compilent et leurs tests passent.
 
 ### Détail de l'étape 7
 

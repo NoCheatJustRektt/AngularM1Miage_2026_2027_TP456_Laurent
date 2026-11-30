@@ -30,7 +30,7 @@
 
 **Objectif :** créer mon compte StudyShare.
 
-**Ce que je vois :** un formulaire avec nom d'utilisateur, e-mail, mot de passe et confirmation, et un lien vers la connexion.
+**Ce que je vois :** un formulaire avec nom d'utilisateur, e-mail, mot de passe et confirmation, et un lien vers la connexion. À gauche, un panneau bleu aux couleurs de l'Université Côte d'Azur présente StudyShare (même présentation que la connexion).
 
 **Comment ça marche :**
 1. Je remplis le formulaire. Une aide sous le nom d'utilisateur et le mot de passe rappelle les règles ; les erreurs s'affichent sous chaque champ dès que je le quitte.
@@ -48,6 +48,8 @@
 ## Connexion
 
 **Objectif :** accéder à mon espace.
+
+**Ce que je vois :** à gauche, un panneau bleu aux couleurs de l'Université Côte d'Azur (logo StudyShare, « Les fiches de révision de la MIAGE, partagées entre étudiants. » et trois points forts : déposer ses fiches, les partager avec ses amis et ses groupes, retrouver celles des autres) ; à droite, le formulaire. Sur téléphone, le panneau devient un bandeau compact au-dessus du formulaire.
 
 **Comment ça marche :**
 1. Je saisis mon e-mail et mon mot de passe, puis je clique sur **Se connecter**.
@@ -70,11 +72,13 @@ Une fois connecté, chaque page contient :
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
+**Apparence (ADR-031) :** couleurs de l'Université Côte d'Azur. La barre du haut est bleue avec un liseré orangé et la marque « StudyShare · MIAGE · Université Côte d'Azur » ; le menu latéral range ses entrées en sections (**Découvrir** : Accueil, Recherche ; **Mon espace** : Mes fiches ; **Communauté** : Amis, Groupes ; **Administration** : Modération, pour un modérateur), l'entrée active est une pastille bleu clair avec un repère orangé à gauche, et le bas du menu montre une **carte de mon compte** (initiale, nom, formation et niveau, ou « Modérateur ») qui ouvre mon profil ; les cartes ont un liseré bleu à gauche, qui passe à l'orangé quand la carte se soulève au survol. Les changements de page se font en fondu. Le site suit le mode clair ou sombre du système, et coupe les animations si le système demande de les réduire.
+
 ## Accueil
 
 **Objectif :** voir d'un coup d'œil ce qui est nouveau pour moi.
 
-> **Disponible aujourd'hui (étape 3) :** « Bonjour *mon nom*, bienvenue sur StudyShare », la section **Récemment ajoutées** (les 12 dernières fiches publiques, en cartes, avec **Voir tout** qui ouvre la recherche triée par date ; si aucune fiche publique n'existe, un bouton invite à partager la première) et une carte **« État du serveur »** (« Le serveur répond. » ou « Le serveur ne répond pas. » avec **Réessayer**). Depuis l'étape 5, la section **Partagées avec moi** montre les 6 dernières fiches partagées avec moi, directement ou par un de mes groupes, avec « Partagée par *nom* » et le groupe ; sans partage, un bouton **Trouver des amis**. Depuis l'étape 6, la section **Activité de mes amis** liste, avec la date et l'heure, les fiches publiées par mes amis (si je peux les voir), leurs nouvelles amitiés et les ajouts à mes groupes (« Léa vous a ajouté au groupe *BDD M1* »). Chaque nom, fiche et groupe est un lien. **Voir plus** charge les 10 activités suivantes ; sans activité, un bouton **Trouver des amis**.
+> **Disponible aujourd'hui (étape 3) :** un bandeau bleu « Bonjour *mon nom*, bienvenue sur StudyShare » avec deux boutons, **Nouvelle fiche** (orangé) et **Rechercher**, la section **Récemment ajoutées** (les 12 dernières fiches publiques, en cartes, avec **Voir tout** qui ouvre la recherche triée par date ; si aucune fiche publique n'existe, un bouton invite à partager la première) et une carte **« État du serveur »** (« Le serveur répond. » ou « Le serveur ne répond pas. » avec **Réessayer**). Depuis l'étape 5, la section **Partagées avec moi** montre les 6 dernières fiches partagées avec moi, directement ou par un de mes groupes, avec « Partagée par *nom* » et le groupe ; sans partage, un bouton **Trouver des amis**. Depuis l'étape 6, la section **Activité de mes amis** liste, avec la date et l'heure, les fiches publiées par mes amis (si je peux les voir), leurs nouvelles amitiés et les ajouts à mes groupes (« Léa vous a ajouté au groupe *BDD M1* »). Chaque nom, fiche et groupe est un lien. **Voir plus** charge les 10 activités suivantes ; sans activité, un bouton **Trouver des amis**.
 
 **Ce que je verrai, en trois sections :**
 1. **Récemment ajoutées** : les dernières fiches publiques publiées sur la plateforme.

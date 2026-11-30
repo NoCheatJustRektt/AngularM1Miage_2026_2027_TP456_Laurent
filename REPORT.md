@@ -49,7 +49,7 @@ Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base e
 - **Monorepo npm** (workspaces) : `shared` (types et constantes communs), `server` (API Express), `client` (Angular).
 - **Outillage commun** : TypeScript strict, ESLint (TypeScript, Angular, ordre des imports), Prettier, `.editorconfig`, fins de ligne LF imposées par `.gitattributes`.
 - **API Express** : configuration validée au démarrage (Zod), gestion centralisée des erreurs au format `{ error: { code, message, details } }`, middleware de validation (messages en français), en-têtes de sécurité (helmet), CORS limité au front, interface de stockage avec une implémentation en mémoire, route `GET /api/health` (avec vérification de MongoDB et du stockage via `deep=1`).
-- **Application Angular 22** : thème Material 3, structure de page (barre du haut, menu latéral replié sur téléphone), page d'accueil qui affiche l'état du serveur, proxy `/api` en développement.
+- **Application Angular 22** : thème Material 3 (aux couleurs de l'Université Côte d'Azur depuis ADR-031), structure de page (barre du haut, menu latéral replié sur téléphone), page d'accueil qui affiche l'état du serveur, proxy `/api` en développement.
 - **Tests** : 49 tests unitaires (Vitest), une base MongoDB en mémoire pour les tests, aucun service externe nécessaire.
 - **Intégration continue** : GitHub Actions lance le lint, les tests et le build à chaque push.
 

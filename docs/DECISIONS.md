@@ -244,3 +244,16 @@
   - Le rôle est donné par `npm run make-moderator -- <email>` (`src/scripts/make-moderator.ts`, compilé, donc utilisable aussi sur Render). Avec la base en mémoire, que le script ne peut pas joindre, un **compte modérateur de démonstration** est créé au démarrage, comme le compte étudiant (ADR-028).
   - Côté Angular, `roleGuard('moderator')` protège `/moderation` et l'entrée du menu n'apparaît que pour les modérateurs ; l'API vérifie le rôle de toute façon.
 - **Conséquences :** pas de retrait abusif par une seule personne ; la file ne contient que des fiches réellement signalées. Une personne qui a signalé une fiche republiée ne peut pas la signaler une deuxième fois.
+
+## ADR-031 — Identité visuelle aux couleurs de l'Université Côte d'Azur
+
+- **Contexte :** le thème Material par défaut (palette azur, police Roboto) donnait une interface générique. L'utilisateur a demandé une interface propre et fluide, inspirée des couleurs de la MIAGE de l'Université Côte d'Azur. Aucune charte graphique n'est publiée en ligne.
+- **Options :** recopier des couleurs à la main dans chaque composant ; un thème Material entièrement fait main ; **des palettes Material 3 générées à partir des couleurs de l'université**, complétées par quelques variables CSS de marque.
+- **Décision :**
+  - Couleurs relevées sur univ-cotedazur.fr (variables CSS du site) : bleu `#004864` (primaire), orangé `#F9B054` (tertiaire, accents), framboise `#C10045` (réservée), gris chaud `#F1F0EF` (fond).
+  - Palettes générées par `ng generate @angular/material:theme-color` dans `client/src/theme/_theme-colors.scss`, utilisées par `mat.theme` dans `styles.scss` ; en clair, le primaire est forcé au bleu exact de l'université (`mat.theme-overrides`).
+  - Variables globales `--uca-*` (couleurs de marque) et `--app-*` (fond, rayon, ombres, durée des transitions), utilisées par les composants au lieu de couleurs codées en dur.
+  - Polices **Outfit** (titres) et **Inter** (texte), chargées depuis Google Fonts : la police de l'université (« Brother 1816 ») est commerciale.
+  - **Mode sombre automatique** (`color-scheme: light dark`, `light-dark()`) : le site suit le réglage du système.
+  - Fluidité : transitions de page du navigateur (`withViewTransitions()`), animations courtes (180 ms) et désactivées si le système demande de réduire les animations.
+- **Conséquences :** l'identité tient dans deux fichiers (`theme/_theme-colors.scss`, `styles.scss`) ; changer une couleur ne demande pas de toucher aux composants. La barre du haut et les bandeaux (accueil, connexion) gardent le bleu de l'université en mode sombre. Les navigateurs sans View Transitions changent de page sans fondu.

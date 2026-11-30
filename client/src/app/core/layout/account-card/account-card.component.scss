@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+// Carte claire avec ombre douce, qui se soulève au survol.
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--app-radius);
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  box-shadow: var(--app-shadow);
+  transition:
+    box-shadow var(--app-transition),
+    transform var(--app-transition);
+
+  &:hover {
+    box-shadow: var(--app-shadow-hover);
+    transform: translateY(-1px);
+
+    .chevron {
+      transform: translateX(2px);
+    }
+  }
+}
+
+// Pastille bleu UCA cerclée d'orangé, avec l'initiale du compte.
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--uca-blue), #0a6185);
+  color: #ffffff;
+  font-family: var(--mat-sys-title-medium-font);
+  font-weight: 600;
+  box-shadow: 0 0 0 2px var(--uca-amber);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.name,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font: var(--mat-sys-label-large);
+  font-weight: 600;
+}
+
+.subtitle {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chevron {
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+  transition: transform var(--app-transition);
+}

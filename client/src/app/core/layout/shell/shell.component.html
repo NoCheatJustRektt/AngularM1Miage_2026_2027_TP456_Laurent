@@ -10,9 +10,12 @@
       <mat-icon>menu</mat-icon>
     </button>
   }
-  <a class="brand" routerLink="/">
-    <mat-icon aria-hidden="true">menu_book</mat-icon>
-    <span>StudyShare</span>
+  <a class="brand" routerLink="/" aria-label="StudyShare, accueil">
+    <span class="brand-mark" aria-hidden="true"><mat-icon>menu_book</mat-icon></span>
+    <span class="brand-text">
+      <span class="brand-name">StudyShare</span>
+      <span class="brand-tagline">MIAGE · Université Côte d'Azur</span>
+    </span>
   </a>
 
   <span class="spacer"></span>
@@ -68,22 +71,34 @@
     [opened]="isMenuOpen()"
     (closedStart)="closeMenuOnHandset()"
   >
-    <mat-nav-list aria-label="Menu principal">
-      @for (item of navigationItems(); track item.path) {
-        <a
-          mat-list-item
-          [routerLink]="item.path"
-          routerLinkActive
-          #link="routerLinkActive"
-          [routerLinkActiveOptions]="item.activeOptions"
-          [activated]="link.isActive"
-          (click)="closeMenuOnHandset()"
-        >
-          <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
-        </a>
+    <div class="sidenav-body">
+      <mat-nav-list class="nav" aria-label="Menu principal">
+        @for (section of navigationSections(); track section.title) {
+          <h2 class="nav-section" matSubheader>{{ section.title }}</h2>
+          @for (item of section.items; track item.path) {
+            <a
+              mat-list-item
+              class="nav-item"
+              [routerLink]="item.path"
+              routerLinkActive
+              #link="routerLinkActive"
+              [routerLinkActiveOptions]="item.activeOptions"
+              [activated]="link.isActive"
+              [attr.aria-current]="link.isActive ? 'page' : null"
+              (click)="closeMenuOnHandset()"
+            >
+              <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        }
+      </mat-nav-list>
+
+      @if (user(); as currentUser) {
+        <app-account-card class="account" [user]="currentUser" (click)="closeMenuOnHandset()" />
       }
-    </mat-nav-list>
+      <p class="sidenav-footer">MIAGE · Université Côte d'Azur</p>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>

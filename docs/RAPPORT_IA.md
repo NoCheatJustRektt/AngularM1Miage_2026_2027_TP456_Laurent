@@ -1074,3 +1074,353 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 8 (déploiement sur Render avec MongoDB Atlas et Supabase, finitions, rapport final) à démarrer.
+
+---
+
+## Prompt n°32 — 2026-11-30 19:16:54
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub (modération), à la demande de l'utilisateur.
+
+**Étape :** 7 — Modération (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`917a2f7..31c822f`). `main` n'a pas été touchée.
+- Compte rendu rédigé au début de la branche suivante, `feature/08-deployment` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 8 à démarrer.
+
+---
+
+## Prompt n°33 — 2026-11-30 19:19:27
+
+### Prompt
+
+````text
+On commence l'étape 8. Donne moi les étapes à faire
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** lancement de l'étape 8 (déploiement et finitions) : création de la branche `feature/08-deployment` et plan détaillé des étapes, en séparant ce que fait l'assistant (code et configuration) de ce que fait l'utilisateur (comptes cloud, secrets).
+
+**Étape :** 8 — Déploiement et finitions (préparation).
+
+**Actions réalisées :**
+- Relecture de `docs/DEPLOIEMENT.md`, de la feuille de route de l'étape 8, de `client/src/environments/environment.ts` (adresse de l'API de production encore provisoire), de la CI GitHub Actions et des dépendances.
+- Constats : pas encore de `render.yaml` ; les commandes de build documentées utilisent `npm ci`, qui ignore les dépendances de développement (TypeScript, Angular CLI) quand `NODE_ENV=production` : il faudra `npm ci --include=dev` ; le nom choisi pour le service de l'API fixe son adresse, à reporter dans `environment.ts` et dans `CORS_ORIGIN`.
+- Plan proposé en cinq temps : (1) préparation du code par l'assistant (`render.yaml`, commandes de build, adresse de l'API, vérifications) ; (2) comptes et secrets par l'utilisateur (MongoDB Atlas, Supabase, Render) ; (3) premier déploiement et réglage des adresses ; (4) vérifications en production ; (5) finitions (revue de sécurité, `npm audit`, bonus éventuels, appel planifié de santé, rapport final).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — comptes rendus des prompts n°32 et 33
+
+**Décisions prises :** aucune ; deux choix sont soumis à l'utilisateur (fonctionnalités bonus, appel planifié pour garder les services éveillés).
+
+**Tests :** aucun.
+
+**Points en suspens :** accord de l'utilisateur pour préparer le code de déploiement ; création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur.
+
+---
+
+## Prompt n°34 — 2026-11-30 19:42:00
+
+### Prompt
+
+````text
+Vu que je n'ai pas merge dans main, Render pourra pas créer les deux services non ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réponse à la question de l'utilisateur : Render peut-il créer les services alors que `main` n'a pas été mise à jour ? Explication du fonctionnement de Render (une branche par Blueprint et par service) et du déroulé recommandé.
+
+**Étape :** 8 — Déploiement et finitions (préparation).
+
+**Actions réalisées :**
+- Vérification sur GitHub : `origin/main` a 43 commits de retard sur `origin/develop` (dernière fusion il y a 21 heures, avant l'étape 2 environ) et ne contient pas de `render.yaml`.
+- Explication : un Blueprint Render lit `render.yaml` dans la branche choisie à sa création (par défaut la branche par défaut du dépôt, `main`) et chaque service déploie une seule branche (champ `branch`, modifiable). Sans `render.yaml` dans la branche choisie, Render ne crée rien.
+- Recommandation : garder `main` comme branche de production. Déroulé : l'assistant prépare `render.yaml` sur `feature/08-deployment` ; fusion dans `develop` après validation ; l'utilisateur fusionne `develop` dans `main` et pousse ; création du Blueprint sur `main`. Alternative possible : déployer `develop` pour un essai, puis basculer sur `main`.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°34
+
+**Décisions prises :** aucune (déroulé proposé à l'utilisateur).
+
+**Tests :** aucun.
+
+**Points en suspens :** accord de l'utilisateur pour préparer `render.yaml` et le code de déploiement.
+
+---
+
+## Prompt n°35 — 2026-11-30 19:42:59
+
+### Prompt
+
+````text
+Pas maintenant
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'utilisateur reporte la préparation du code de déploiement. Aucune modification du projet en dehors de ce journal.
+
+**Étape :** 8 — Déploiement et finitions (en attente).
+
+**Actions réalisées :**
+- Prise en compte de la réponse : `render.yaml` et les réglages de déploiement ne sont pas préparés pour l'instant.
+- La branche `feature/08-deployment` reste ouverte (elle ne contient que les comptes rendus du journal).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°35
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur (préparation de `render.yaml`, puis comptes MongoDB Atlas, Supabase et Render).
+
+---
+
+## Prompt n°36 — 2026-11-30 19:46:31
+
+### Prompt
+
+````text
+Kill le projet actif en local
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** arrêt du projet qui tournait en local, à la demande de l'utilisateur.
+
+**Étape :** hors étapes — environnement de développement.
+
+**Actions réalisées :**
+- Vérification des ports du projet : 3000, 4300 et 4400 libres ; 4200 occupé par le serveur de développement Angular (`ng serve`, pid 21300), lancé lors des vérifications des étapes précédentes.
+- Arrêt de ce processus et de ses deux processus parents liés au projet (`npm run start`), avec `Stop-Process`.
+- Contrôle : le port 4200 est libre ; plus aucun serveur du projet ne tourne (l'API était déjà arrêtée).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°36
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** reprise de l'étape 8 à la demande de l'utilisateur.
+
+---
+
+## Prompt n°37 — 2026-11-30 19:51:07
+
+### Prompt
+
+````text
+Où trouver la cle service role supabase?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** indication de l'endroit où trouver la clé `service_role` de Supabase et de l'endroit où la saisir, avec un rappel de sécurité.
+
+**Étape :** 8 — Déploiement et finitions (préparation des comptes par l'utilisateur).
+
+**Actions réalisées :**
+- Chemin dans le tableau de bord Supabase : **Project Settings → API Keys** ; selon l'interface du projet, onglet **Legacy API Keys** (clé `service_role`, à révéler) ou nouvelle **Secret key** (`sb_secret_…`), qui convient aussi côté serveur.
+- URL du projet : **Project Settings → Data API**, ou bouton **Connect**.
+- Où la saisir : variable `SUPABASE_SERVICE_ROLE_KEY` du service API sur Render (avec `SUPABASE_URL` et `STORAGE_DRIVER=supabase`), ou `server/.env` en local (ignoré par Git).
+- Rappel : la clé donne tous les droits sur le stockage ; ne jamais la coller dans le chat, le code, Angular ni un fichier commité.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°37
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur ; préparation de `render.yaml` à sa demande.
+
+---
+
+## Prompt n°38 — 2026-11-30 19:59:39
+
+### Prompt
+
+````text
+Donc dans mon .env, dans "SUPABASE_SERVICE_ROLE_KEY" je met quoi ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** explication de la valeur à mettre dans `SUPABASE_SERVICE_ROLE_KEY` du fichier `server/.env`, et mise en garde contre un mélange base en mémoire / stockage Supabase en local.
+
+**Étape :** 8 — Déploiement et finitions (préparation des comptes par l'utilisateur).
+
+**Actions réalisées :**
+- Vérification que `server/.env` est bien ignoré par Git (`.gitignore`, ligne `.env`) : la clé ne peut pas être commitée par erreur. Le contenu du fichier n'a pas été lu.
+- Explication : la valeur est la clé secrète copiée dans Supabase (clé `service_role`, qui commence par `eyJ`, ou nouvelle clé `sb_secret_…`), collée telle quelle, sans guillemets ; jamais la clé publique (`anon` ou `sb_publishable_…`). Avec elle : `STORAGE_DRIVER=supabase` et `SUPABASE_URL` (`https://xxxx.supabase.co`).
+- Mise en garde : en local, `STORAGE_DRIVER=supabase` sans `MONGODB_URI` mélange une base effacée à chaque redémarrage avec des fichiers qui restent dans le bucket (fichiers orphelins). Recommandation : soit garder `STORAGE_DRIVER=memory` en local et ne mettre la clé que sur Render, soit brancher aussi une base Atlas de développement (`studyshare-dev`).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°38
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** configuration choisie par l'utilisateur pour le local ; préparation de `render.yaml` à sa demande.
+
+---
+
+## Prompt n°39 — 2026-11-30 20:08:48
+
+### Prompt
+
+````text
+Il faut faire une amélioration du style visuel de l'ensemble du site. Prends en exemple les couleurs de la MIAGE de l'université côte d'Azur.
+
+Il faut une interface propre, fluide...
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** nouvelle identité visuelle de tout le site aux couleurs de l'Université Côte d'Azur (thème Material 3 généré, polices, barre du haut, menu, cartes, accueil, connexion et inscription), avec mode sombre automatique et transitions fluides, sur la branche `enhancement/visual-identity`.
+
+**Étape :** amélioration hors étape (entre les étapes 7 et 8).
+
+**Actions réalisées :**
+- Recherche des couleurs : aucune charte publiée en ligne ; couleurs relevées dans les variables CSS de univ-cotedazur.fr avec le navigateur intégré : bleu `#004864`, orangé `#F9B054`, framboise `#C10045`, gris chaud `#F1F0EF`, police « Brother 1816 » (commerciale, remplacée par Outfit et Inter).
+- Palettes Material 3 générées par `ng generate @angular/material:theme-color` (bleu en primaire, orangé en tertiaire) ; fichier déplacé dans `src/theme/` (le générateur avait collé le chemin).
+- `styles.scss` réécrit : thème, typographie, primaire forcé au bleu exact en clair, variables `--uca-*` et `--app-*`, cartes arrondies avec ombre, focus clavier orangé, transitions de page, respect de « réduire les animations ».
+- Barre du haut en dégradé bleu avec liseré orangé et nouvelle marque ; recherche rapide translucide ; menu latéral en pastilles ; arrivée des pages en fondu.
+- Cartes de fiches (liseré, soulèvement au survol), pastilles d'état adaptées au mode sombre, état vide avec icône en pastille.
+- Accueil : bandeau bleu avec boutons « Nouvelle fiche » et « Rechercher », titres de section soulignés d'orangé.
+- Connexion et inscription : panneau d'accueil bleu à gauche, formulaire à droite ; bandeau compact sur téléphone.
+- Correction du hook de journalisation : les rapports d'agents (`<agent-message>`) étaient enregistrés comme des prompts (fausse entrée n°40 supprimée).
+- Vérification dans le navigateur de la page de connexion en clair, en sombre et sur téléphone. Les pages connectées n'ont pas pu être vues : l'API lancée utilise une base où le compte de démonstration n'existe pas.
+
+**Fichiers créés ou modifiés :**
+- `client/src/theme/_theme-colors.scss` — nouveau : palettes générées
+- `client/src/styles.scss` — thème UCA et styles globaux
+- `client/src/index.html` — polices Inter et Outfit
+- `client/src/app/app.config.ts` — `withViewTransitions()`
+- `client/src/app/core/layout/shell/shell.component.html` et `.scss` — barre du haut, marque, menu
+- `client/src/app/features/home/pages/home/home.page.html` et `.scss` — bandeau d'accueil
+- `client/src/app/features/auth/pages/auth-page.scss`, `login/login.page.*`, `register/register.page.*` — panneau d'accueil
+- `client/src/app/shared/ui/sheet-card/sheet-card.component.scss`, `status-badge/status-badge.component.scss`, `empty-state/empty-state.component.ts` — cartes, pastilles, état vide
+- `.claude/hooks/log-prompt.mjs` — messages `<agent-message>` ignorés
+- `docs/DECISIONS.md` (ADR-031), `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/FONCTIONNALITES.md`, `docs/TESTS.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-031 — identité visuelle UCA (palettes générées, variables de marque, polices Outfit et Inter, mode sombre automatique, transitions de page).
+
+**Tests :** `npm run lint` OK ; `npm test` : serveur 308/308, client 281/281 ; `npm run build` OK. Pas de nouveau test (styles seulement).
+
+**Points en suspens :** vérifier les pages connectées dans le navigateur ; choix de l'utilisateur entre mode sombre automatique et mode clair forcé ; validation avant fusion dans `develop`.
+
+
+---
+
+## Prompt n°40 — 2026-11-30 20:19:42
+
+### Prompt
+
+````text
+Améliore le style de la side-bar
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** menu latéral repensé : entrées rangées en sections, entrée active mieux marquée, carte du compte en bas, mention de l'université, sur la branche `enhancement/visual-identity`.
+
+**Étape :** amélioration hors étape (identité visuelle, ADR-031).
+
+**Actions réalisées :**
+- Entrées regroupées en sections titrées : « Découvrir » (Accueil, Recherche), « Mon espace » (Mes fiches), « Communauté » (Amis, Groupes), « Administration » (Modération, modérateurs seulement).
+- Entrées de 44 px aux coins arrondis ; l'entrée active est une pastille bleu clair, en gras, avec un repère orangé à gauche ; au survol, l'icône passe au bleu et glisse légèrement ; `aria-current="page"` sur l'entrée active.
+- Fond du menu en léger dégradé ; carte du compte poussée en bas (pastille bleue cerclée d'orangé avec l'initiale, nom, formation et niveau ou « Modérateur », chevron), qui ouvre le profil et referme le menu sur téléphone ; mention « MIAGE · Université Côte d'Azur » dessous.
+- Carte sortie dans `AccountCardComponent` : les styles de la structure de page dépassaient le budget de 4 ko du build (5,2 ko).
+- Vérification dans le navigateur sur une instance temporaire (API en mémoire sur le port 3001, Angular sur 4300, lancée hors de `server/.env`), car l'API de l'utilisateur utilise sa vraie base où le compte de démonstration n'existe pas. Instance arrêtée ensuite.
+
+**Fichiers créés ou modifiés :**
+- `client/src/app/core/layout/shell/shell.component.ts`, `.html`, `.scss`, `.spec.ts` — sections, styles du menu, nouveaux tests
+- `client/src/app/core/layout/account-card/account-card.component.ts`, `.html`, `.scss`, `.spec.ts` — nouveau composant et ses tests
+- `docs/ARCHITECTURE.md`, `docs/FONCTIONNALITES.md`, `docs/TESTS.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** aucune nouvelle ADR (application d'ADR-031).
+
+**Tests :** 8 cas ajoutés (4 dans la structure de page, 4 pour la carte du compte). `npm run lint` OK ; `npm test -w client` : 289/289 ; `npm run build` OK, sans avertissement de budget. Une première suite lancée sous charge a eu 4 échecs passagers ; deux relances passent.
+
+**Points en suspens :** validation de la branche `enhancement/visual-identity` avant fusion dans `develop` ; choix entre mode sombre automatique et mode clair forcé.
+
+---
+
+## Prompt n°41 — 2026-11-30 20:30:26
+
+### Prompt
+
+````text
+Tout semble bon pour moi, est-ce que c'est prêt pour une fusion dans main ? Manque-t-il quelque chose?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** état des lieux avant une fusion dans `main` : la branche d'identité visuelle n'est pas encore dans `develop`, et l'étape 8 (déploiement) n'est pas faite ; recommandation de fusionner d'abord dans `develop`, puis de terminer l'étape 8 avant de fusionner dans `main` si Render déploie depuis `main`.
+
+**Étape :** amélioration hors étape (identité visuelle), avant l'étape 8.
+
+**Actions réalisées :**
+- Vérification des branches : `enhancement/visual-identity` a 8 commits d'avance sur `develop` (elle contient aussi les commits de journal de `feature/08-deployment`) ; `develop` est à jour avec `origin/develop` ; `origin/main` a 43 commits de retard sur `develop`.
+- Vérification de l'étape 8 : pas de `render.yaml` ; adresse de l'API de production encore marquée « à confirmer » dans `client/src/environments/environment.ts` ; cases de l'étape 8 non cochées dans `docs/ROADMAP.md` (services Render, CORS et variables, appel de santé planifié, revue de sécurité, `REPORT.md` final).
+- `npm audit --omit=dev` : 0 vulnérabilité dans les dépendances de production.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°41
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun relancé (derniers résultats : lint OK, client 289/289, serveur 308/308, build OK).
+
+**Points en suspens :** « oui » de l'utilisateur pour fusionner `enhancement/visual-identity` dans `develop` (et supprimer `feature/08-deployment`, déjà contenue) ; étape 8 avant la fusion dans `main`.
+
+---
+
+## Prompt n°42 — 2026-11-30 20:31:16
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** fusion de `enhancement/visual-identity` dans `develop` (`--no-ff`), puis suppression des branches `enhancement/visual-identity` et `feature/08-deployment`, dont les commits de journal sont inclus.
+
+**Étape :** amélioration hors étape (identité visuelle, ADR-031), avant l'étape 8.
+
+**Actions réalisées :**
+- Compte rendu de ce prompt écrit sur la branche avant la fusion (le garde-fou interdit toute modification sur `develop`).
+- `git switch develop`, `git merge --no-ff enhancement/visual-identity`, puis `git branch -d enhancement/visual-identity` et `git branch -d feature/08-deployment`.
+- Rien n'est poussé vers GitHub ; `main` n'est pas touchée.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°42
+
+**Décisions prises :** aucune.
+
+**Tests :** derniers résultats sur la branche : lint OK, client 289/289, serveur 308/308, build OK ; relancés sur `develop` après la fusion.
+
+**Points en suspens :** pousser `develop` si l'utilisateur le demande ; étape 8 avant la fusion dans `main`.
