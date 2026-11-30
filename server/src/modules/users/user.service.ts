@@ -19,6 +19,17 @@ export async function findUserById(userId: string): Promise<UserDocument | null>
   return UserModel.findById(userId);
 }
 
+/** Les utilisateurs existants parmi ces identifiants, indexés par identifiant. */
+export async function findUsersByIds(userIds: string[]): Promise<Map<string, UserDocument>> {
+  const ids = [...new Set(userIds)].filter((id) => isValidObjectId(id));
+  if (ids.length === 0) {
+    return new Map();
+  }
+  // trusted() : opérateur voulu par le code, à ne pas neutraliser par sanitizeFilter (core/db.ts).
+  const users = await UserModel.find({ _id: mongoose.trusted({ $in: ids }) });
+  return new Map(users.map((user) => [user.id, user]));
+}
+
 /** Met à jour les champs modifiables du profil (filière, niveau, présentation). */
 export async function updateProfile(
   userId: string,

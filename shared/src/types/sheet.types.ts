@@ -1,6 +1,13 @@
 // Fiches renvoyées par l'API (voir docs/APIs.md, « Objets renvoyés »).
 import type { AcceptedMimeType } from '../constants/files.constants.js';
-import type { Level, SheetStatus, SheetVisibility, Subject } from '../constants/sheet.constants.js';
+import type {
+  FileTypeFilter,
+  Level,
+  SheetSort,
+  SheetStatus,
+  SheetVisibility,
+  Subject,
+} from '../constants/sheet.constants.js';
 import type { PublicUser } from './user.types.js';
 
 /** Un fichier attaché à une fiche. Son chemin de stockage n'est jamais exposé. */
@@ -69,4 +76,16 @@ export interface QuotaResponse {
 export interface DownloadLinkResponse {
   url: string;
   expiresAt: string;
+}
+
+/** Paramètres de GET /api/sheets/search (tous facultatifs). */
+export interface SheetSearchQuery {
+  q?: string;
+  subject?: Subject;
+  level?: Level;
+  fileType?: FileTypeFilter;
+  /** Défaut : `relevance` si `q` est renseigné, sinon `recent`. */
+  sort?: SheetSort;
+  page?: number;
+  limit?: number;
 }

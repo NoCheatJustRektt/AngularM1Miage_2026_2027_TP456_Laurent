@@ -35,3 +35,17 @@ export const DOWNLOAD_LINK_TTL_SECONDS = 300;
 
 /** Nombre de signalements ouverts à partir duquel une fiche passe à l'état « signalée ». */
 export const REPORT_THRESHOLD = 3;
+
+/** Tris proposés par la recherche. */
+export const SHEET_SORTS = ['relevance', 'recent', 'downloads'] as const;
+export type SheetSort = (typeof SHEET_SORTS)[number];
+
+/** Filtre « type de fichier » de la recherche. */
+export const FILE_TYPE_FILTERS = ['pdf', 'image'] as const;
+export type FileTypeFilter = (typeof FILE_TYPE_FILTERS)[number];
+
+/** Longueur maximale des mots-clés tapés dans la recherche. */
+export const SEARCH_QUERY_MAX_LENGTH = 100;
+
+/** Nombre de fiches de la section « Récemment ajoutées ». */
+export const RECENT_SHEETS_DEFAULT_LIMIT = 12;

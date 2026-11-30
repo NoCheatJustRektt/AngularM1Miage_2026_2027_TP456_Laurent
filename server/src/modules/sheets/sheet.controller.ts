@@ -7,11 +7,14 @@ import {
   changeStatusSchema,
   createSheetSchema,
   listMySheetsQuerySchema,
+  recentSheetsQuerySchema,
+  searchSheetsQuerySchema,
   sheetFileParamsSchema,
   sheetParamsSchema,
   updateSheetSchema,
 } from './sheet.schemas.js';
 import * as sheetService from './sheet.service.js';
+import * as sheetSearchService from './sheet-search.service.js';
 
 function getSheetId(req: Request): string {
   return validated(sheetParamsSchema, req.params).sheetId;
@@ -29,6 +32,16 @@ export async function create(req: Request, res: Response): Promise<void> {
 export async function listMine(req: Request, res: Response): Promise<void> {
   const query = validated(listMySheetsQuerySchema, req.query);
   res.json(await sheetService.listMySheets(getAuthenticatedUser(req), query));
+}
+
+export async function listRecent(req: Request, res: Response): Promise<void> {
+  const { limit } = validated(recentSheetsQuerySchema, req.query);
+  res.json(await sheetSearchService.listRecentSheets(limit));
+}
+
+export async function search(req: Request, res: Response): Promise<void> {
+  const query = validated(searchSheetsQuerySchema, req.query);
+  res.json(await sheetSearchService.searchSheets(getAuthenticatedUser(req), query));
 }
 
 export async function getOne(req: Request, res: Response): Promise<void> {

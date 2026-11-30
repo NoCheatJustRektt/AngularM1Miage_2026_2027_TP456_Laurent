@@ -8,6 +8,8 @@ import {
   changeStatusSchema,
   createSheetSchema,
   listMySheetsQuerySchema,
+  recentSheetsQuerySchema,
+  searchSheetsQuerySchema,
   sheetFileParamsSchema,
   sheetParamsSchema,
   updateSheetSchema,
@@ -25,8 +27,14 @@ sheetsRouter.post(
   sheetController.create,
 );
 
-// Les chemins fixes (/mine…) sont déclarés avant /:sheetId.
+// Les chemins fixes (/mine, /recent, /search) sont déclarés avant /:sheetId.
 sheetsRouter.get('/mine', validate({ query: listMySheetsQuerySchema }), sheetController.listMine);
+sheetsRouter.get(
+  '/recent',
+  validate({ query: recentSheetsQuerySchema }),
+  sheetController.listRecent,
+);
+sheetsRouter.get('/search', validate({ query: searchSheetsQuerySchema }), sheetController.search);
 
 sheetsRouter.get('/:sheetId', validate({ params: sheetParamsSchema }), sheetController.getOne);
 
