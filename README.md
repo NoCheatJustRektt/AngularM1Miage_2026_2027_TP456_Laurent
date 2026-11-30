@@ -47,9 +47,19 @@ npm test
 | `npm run format` | Remet le code en forme (Prettier) |
 | `npm run build` | Compile le projet pour la production |
 
-Ouvrir ensuite http://localhost:4200 : l'application affiche la page de connexion. Cliquer sur **Créer un compte** pour s'inscrire.
+Ouvrir ensuite http://localhost:4200 : l'application affiche la page de connexion. Se connecter avec le **compte de démonstration** ci-dessous, ou cliquer sur **Créer un compte**.
 
-En développement sans `MONGODB_URI` ni `JWT_SECRET`, la base et le secret de session sont recréés à chaque redémarrage de l'API : il faut alors recréer son compte. Pour les garder, renseigner ces deux variables dans `server/.env` (voir `server/.env.example`).
+### Compte de démonstration
+
+Tant que la base de données n'est pas branchée (pas de `MONGODB_URI`), l'API crée ce compte à chaque démarrage :
+
+| E-mail | Mot de passe | Nom d'utilisateur |
+|---|---|---|
+| `demo@studyshare.test` | `Etudiant2026` | `demo.etudiant` |
+
+Ce compte n'existe que dans la base **en mémoire**, sur votre poste : il disparaît à l'arrêt de l'API et revient au démarrage suivant. Il n'est jamais créé avec une vraie base (`MONGODB_URI` renseignée) ni en production. Les comptes créés en plus (inscription) sont perdus à chaque redémarrage.
+
+En développement sans `MONGODB_URI` ni `JWT_SECRET`, la base et le secret de session sont recréés à chaque redémarrage de l'API : il faut alors se reconnecter. Pour les garder, renseigner ces deux variables dans `server/.env` (voir `server/.env.example`).
 
 La configuration se fait dans `server/.env` (modèle : `server/.env.example`). En développement, aucun compte cloud n'est nécessaire : sans `MONGODB_URI`, l'API démarre une base MongoDB **en mémoire** (données perdues à l'arrêt), et les fichiers sont stockés en mémoire. Le premier lancement télécharge le binaire MongoDB (environ 100 Mo).
 

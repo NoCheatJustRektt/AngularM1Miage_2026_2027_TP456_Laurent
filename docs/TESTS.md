@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | — (compte de démonstration) | server (23 fichiers) | 274 | 274 | 0 | 96,2 % | `demo-account.spec.ts` : création, connexion, pas de doublon, mot de passe haché |
+| 2026-11-30 | — (compte de démonstration) | client (55 fichiers) | 256 | 256 | 0 | 79,3 % | Inchangé |
 | 2026-11-30 | 5 | server (22 fichiers) | 271 | 271 | 0 | 96,2 % | Groupes, partages, règle d'accès avec partages, cascades, « partagées avec moi » |
 | 2026-11-30 | 5 | client (55 fichiers) | 256 | 256 | 0 | 79,3 % (fonctions 75,0 %) | Pages des groupes, fenêtre de partage, accueil, menu actif |
 | 2026-11-30 | 4 | server (20 fichiers) | 237 | 237 | 0 | 95,3 % | Invitations, amis, recherche d'utilisateurs, profils |
@@ -113,6 +115,14 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Compte de démonstration (2026-11-30)
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/dev/demo-account.spec.ts` (3) | Le compte est créé et peut se connecter (profil MIAGE, M1, rôle `user`) ; un deuxième appel ne crée pas de doublon ; le mot de passe est enregistré haché (bcrypt), jamais en clair |
+
+**Vérification manuelle (2026-11-30) :** au démarrage de l'API sans `MONGODB_URI`, le journal annonce le compte (e-mail seulement) ; connexion par le formulaire de l'application avec les identifiants du README, arrivée sur l'accueil « Bonjour demo.etudiant ».
 
 ### Détail de l'étape 5
 

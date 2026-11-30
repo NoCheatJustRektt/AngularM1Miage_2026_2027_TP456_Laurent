@@ -792,3 +792,64 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 6 (fil d'activité) à démarrer.
+
+---
+
+## Prompt n°23 — 2026-11-30 02:39:06
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub, à la demande de l'utilisateur.
+
+**Étape :** 5 — Groupes et partage (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`5aa725a..e1750fa`). `main` n'a pas été touchée.
+- Compte rendu rédigé au début de la branche suivante, `chore/dev-demo-account` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur.
+
+---
+
+## Prompt n°24 — 2026-11-30 02:41:09
+
+### Prompt
+
+````text
+La base de données n'étant toujours pas branchée, peux tu me créer un utilisateur fictif temporairement?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** création d'un compte de démonstration, ajouté automatiquement au démarrage de l'API tant que la base de données n'est pas branchée (base en mémoire), sur la branche `chore/dev-demo-account`.
+
+**Étape :** hors étapes — outil de développement (avant l'étape 6).
+
+**Actions réalisées :**
+- `server/src/dev/demo-account.ts` : identifiants de démonstration et `ensureDemoAccount()`, qui passe par le service d'inscription (mot de passe haché) puis renseigne un profil ; ne fait rien si le compte existe.
+- `server.ts` : appel seulement quand `MONGODB_URI` est absente (base en mémoire) ; le journal n'affiche que l'e-mail et renvoie au README pour le mot de passe.
+- Tests : création et connexion, pas de doublon, mot de passe haché.
+- Vérification : démarrage de l'API (message du journal), puis connexion par le formulaire de l'application. Le panneau du navigateur étant masqué, le formulaire a été rempli et soumis par le DOM ; l'accueil « Bonjour demo.etudiant » s'est affiché.
+- Identifiants indiqués dans `README.md`, « Compte de démonstration » (pas répétés dans le compte rendu de la conversation).
+
+**Fichiers créés ou modifiés :**
+- `server/src/dev/demo-account.ts`, `server/src/dev/demo-account.spec.ts` (nouveaux), `server/src/server.ts`
+- `README.md`, `REPORT.md`, `docs/ARCHITECTURE.md`, `docs/SECURITE.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-028 (compte créé au démarrage avec la base en mémoire seulement ; jamais avec une vraie base ni en production).
+
+**Tests :** 3 tests serveur ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 274/274 (lignes 96,2 %), client 256/256 ; `npm run build` OK.
+
+**Points en suspens :** validation de la fusion de `chore/dev-demo-account` dans `develop`. Le compte ne crée ni amis ni fiches ; des données de démonstration plus complètes sont possibles si besoin.
