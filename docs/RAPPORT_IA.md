@@ -1535,4 +1535,254 @@ Oui, pousse
 
 ### Compte rendu de la réponse
 
-_À compléter par Claude à la fin de la réponse._
+**Résumé :** `develop` poussée vers GitHub, à la demande de l'utilisateur, pour qu'il puisse la fusionner dans `main` et lancer le déploiement.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- `git push origin develop` (aucune action sur `main`, fusionnée ensuite par l'utilisateur).
+- Rappel de l'ordre des opérations de `docs/DEPLOIEMENT.md` : Atlas, Supabase, fusion dans `main`, Blueprint Render, vérifications.
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau (lint, tests et build déjà verts sur `develop`).
+
+**Points en suspens :** fusion dans `main` et création des services par l'utilisateur.
+
+---
+
+## Prompt n°47 — 2026-11-30 21:07:13
+
+### Prompt
+
+````text
+<pasted_content id="49ce">
+npm error Lifecycle script `start` failed with error:
+npm error code 1
+npm error path /opt/render/project/src/server
+npm error workspace @studyshare/server@0.1.0
+npm error location /opt/render/project/src/server
+npm error command failed
+npm error command sh -c node dist/server.js
+==> Exited with status 1
+==> Common ways to troubleshoot your deploy: https://render.com/docs/troubleshooting-deploys
+==> Instance srv-dc6tcbtg1s2s739patf0-hjhlz restarted
+==> Running 'npm run start -w server'
+
+> @studyshare/server@0.1.0 start
+> node dist/server.js
+
+==> No open ports detected, continuing to scan...
+==> Docs on specifying a port: https://render.com/docs/web-services#port-binding
+</pasted_content id="49ce">
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** analyse de l'échec du démarrage de l'API sur Render (« Exited with status 1 », « No open ports detected »). Le code n'est pas en cause : l'API compilée démarre en production et répond 200 dans un test local.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Lecture du journal collé : `server.ts` se connecte à MongoDB avant d'ouvrir le port, donc un échec de connexion (environ 10 s) arrête le processus avant toute écoute.
+- Test de fumée local : `server/dist/server.js` lancé avec `NODE_ENV=production`, une base en mémoire et des variables factices, puis `GET /api/health` → 200.
+- Causes probables données à l'utilisateur : `MONGODB_URI` incorrecte (mot de passe, nom de base), accès réseau Atlas sans `0.0.0.0/0`, variable obligatoire manquante.
+
+**Fichiers créés ou modifiés :** aucun (script de test dans le dossier temporaire de la session).
+
+**Décisions prises :** aucune.
+
+**Tests :** test de fumée local en production : réussi.
+
+**Points en suspens :** correction de la configuration par l'utilisateur dans Atlas ou Render.
+
+---
+
+## Prompt n°48 — 2026-11-30 21:12:16
+
+### Prompt
+
+````text
+Le deploy est bien passé
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** début des vérifications en ligne. Les adresses prévues ne répondent pas : `studyshare.onrender.com` donne « Not Found » et `studyshare-api.onrender.com` reste sur la page de réveil de Render. Les services ont sans doute reçu d'autres noms.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Ouverture des deux adresses dans le navigateur intégré (`curl` n'a pas accès au réseau).
+- Explication des conséquences (mauvaise `apiUrl`, `CORS_ORIGIN` qui refuse le site) et demande des adresses réelles.
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** adresses réelles des deux services.
+
+---
+
+## Prompt n°49 — 2026-11-30 22:25:34
+
+### Prompt
+
+````text
+Le front marche mais pas l'API,
+https://studyshare-veld.onrender.com sur mon dashboard
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** le site est en ligne à `https://studyshare-veld.onrender.com` (page de connexion affichée, aucune erreur dans la console). Branche `fix/render-service-urls` créée et `CORS_ORIGIN` corrigée. L'adresse de l'API reste inconnue.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Vérification du site dans le navigateur intégré : tous les fichiers en 200, redirection vers `/login`.
+- Essai de `https://studyshare-api-veld.onrender.com/api/health` : 404 de Render (aucun service sous ce nom).
+- `git switch -c fix/render-service-urls develop`.
+- `CORS_ORIGIN` remplacée par `https://studyshare-veld.onrender.com` dans `render.yaml` et dans le tableau des variables de `docs/DEPLOIEMENT.md`.
+
+**Fichiers créés ou modifiés :**
+- `render.yaml` — `CORS_ORIGIN` = adresse réelle du site
+- `docs/DEPLOIEMENT.md` — exemple de `CORS_ORIGIN`
+- `docs/RAPPORT_IA.md` — comptes rendus n°46 à 50
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun pour l'instant (correction de configuration en cours).
+
+**Points en suspens :** adresse réelle de l'API pour corriger `apiUrl`.
+
+---
+
+## Prompt n°50 — 2026-11-30 22:32:26
+
+### Prompt
+
+````text
+srv-dc6tcbtg1s2s739patfg
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'utilisateur a donné l'identifiant du service API (`srv-…`), pas son adresse. L'identifiant ne permet pas de construire l'adresse `*.onrender.com` : nouvelle demande, avec l'endroit où la trouver.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Essai de `https://srv-dc6tcbtg1s2s739patfg.onrender.com/api/health` : 404 de Render.
+- Comptes rendus n°46 à 50 complétés sur `fix/render-service-urls`.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — comptes rendus n°46 à 50
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun.
+
+**Points en suspens :** adresse de l'API (lien affiché sous le nom du service sur sa page Render), puis correction d'`apiUrl`, lint, tests, build et vérifications en ligne.
+
+---
+
+## Prompt n°51 — 2026-11-30 22:34:08
+
+### Prompt
+
+````text
+j'ai uniquement ces environnements, ce serait pas ça le problème ?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'utilisateur montre des variables d'environnement Render réduites à `NODE_VERSION`. C'est normal pour le site Angular (Static Site), mais pas pour l'API : sans ses variables, elle ne peut pas démarrer, ce qui correspond au journal du prompt n°47.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Comparaison avec `render.yaml` : le Static Site ne déclare que `NODE_VERSION` ; l'API en déclare onze.
+- Explication : sans `MONGODB_URI`, l'API tente `localhost`, la connexion échoue au bout de 10 s, le processus s'arrête avant d'ouvrir le port (« No open ports detected »).
+- Liste des variables à saisir dans **Environment** du service API, avec les valeurs non secrètes. Les secrets ne passent pas par le chat ; `JWT_SECRET` est généré par Render (bouton **Generate**).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°51
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun (diagnostic de configuration).
+
+**Points en suspens :** savoir à quel service appartient la capture ; adresse de l'API pour corriger `apiUrl` ; vérifications en ligne.
+
+---
+
+## Prompt n°52 — 2026-11-30 22:35:38
+
+### Prompt
+
+````text
+https://studyshare-api-6vw7.onrender.com
+C'est ça l'api
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'API répond à `https://studyshare-api-6vw7.onrender.com`. `apiUrl` est corrigée sur `fix/render-service-urls`. Deux problèmes restent en ligne : l'API refuse encore le site (CORS, corrigé par la branche une fois en production), et le contrôle du stockage Supabase échoue. Un message de journal donne désormais la cause de cet échec.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- `GET /api/health` → 200 `{ "status": "ok" }` après le réveil de l'API ; `GET /api/health?deep=1` → 503, `database: ok`, `storage: error`.
+- Appel de l'API depuis le site (navigateur intégré) : bloqué par CORS, l'API renvoie `Access-Control-Allow-Origin: https://studyshare.onrender.com`. L'API a donc bien ses variables : la capture du prompt n°51 était celle du site.
+- `apiUrl` = `https://studyshare-api-6vw7.onrender.com/api` ; adresse reprise dans `keep-alive.yml` (commentaire) et `DEPLOIEMENT.md` (variable `API_URL`).
+- `SupabaseStorage.isHealthy()` écrit dans les journaux le message de Supabase et le nom du bucket quand le contrôle échoue (sans la clé), avec un test unitaire.
+- Documentation : adresses réelles et cas du service créé à la main (`DEPLOIEMENT.md`), section « Site en ligne » (`README.md`), journaux (`SECURITE.md`), résultats (`TESTS.md`).
+
+**Fichiers créés ou modifiés :**
+- `client/src/environments/environment.ts` — adresse réelle de l'API
+- `.github/workflows/keep-alive.yml` — exemple d'adresse
+- `server/src/storage/supabase.storage.ts` — cause de l'échec du contrôle dans les journaux
+- `server/src/storage/supabase.storage.spec.ts` — nouveau test
+- `docs/DEPLOIEMENT.md`, `README.md`, `docs/SECURITE.md`, `docs/TESTS.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** aucune nouvelle (adresses alignées comme prévu par `DEPLOIEMENT.md`).
+
+**Tests :** 1 test ajouté. `npm run lint` OK ; `npm test` : serveur 309/309, client 289/289 ; `npm run build` OK ; le bundle contient la nouvelle adresse.
+
+**Points en suspens :** fusion dans `develop` (accord de l'utilisateur), puis dans `main` par l'utilisateur ; cause de `storage: error` (bucket `studyshare-files`, `SUPABASE_URL`, clé `service_role`) ; vérifications de l'inscription et des fichiers en ligne ; variable `API_URL` sur GitHub.
+
+---
+
+## Prompt n°53 — 2026-11-30 22:40:54
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** fusion de `fix/render-service-urls` (adresses réelles des services Render, cause d'un stockage indisponible dans les journaux) dans `develop` (`--no-ff`), puis suppression de la branche.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Compte rendu de ce prompt écrit sur la branche avant la fusion (le garde-fou interdit toute modification sur `develop`).
+- `git switch develop`, `git merge --no-ff fix/render-service-urls`, `git branch -d fix/render-service-urls`.
+- Lint, tests et build relancés sur `develop` après la fusion.
+- Rien n'est poussé vers GitHub ; `main` n'est pas touchée.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°53
+
+**Décisions prises :** aucune.
+
+**Tests :** relancés sur `develop` après la fusion (résultats donnés dans la réponse).
+
+**Points en suspens :** pousser `develop` si l'utilisateur le demande ; fusion dans `main` par l'utilisateur ; cause de `storage: error` dans les journaux de Render ; vérifications en ligne (CORS, inscription, fichiers) ; variable `API_URL` sur GitHub.

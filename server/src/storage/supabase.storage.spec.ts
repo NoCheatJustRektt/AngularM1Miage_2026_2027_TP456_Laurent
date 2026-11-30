@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../core/logger.js';
 import { SupabaseStorage, type SupabaseStorageClient } from './supabase.storage.js';
 
 function createFakeClient(responses: { error?: { message: string } | null } = {}) {
@@ -83,5 +84,24 @@ describe('SupabaseStorage', () => {
         'b',
       ).isHealthy(),
     ).toBe(false);
+  });
+
+  it('écrit la cause dans les journaux quand le bucket ne répond pas', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const unreachable = createFakeClient();
+    unreachable.storageApi.getBucket.mockRejectedValueOnce(new Error('fetch failed'));
+
+    await new SupabaseStorage(
+      createFakeClient({ error: { message: 'Bucket not found' } }).client,
+      'studyshare-files',
+    ).isHealthy();
+    expect(await new SupabaseStorage(unreachable.client, 'b').isHealthy()).toBe(false);
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('studyshare-files'),
+      'Bucket not found',
+    );
+    expect(warn).toHaveBeenCalledWith(expect.any(String), 'fetch failed');
+    warn.mockRestore();
   });
 });

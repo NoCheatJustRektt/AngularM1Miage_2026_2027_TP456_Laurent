@@ -69,7 +69,7 @@
 | Validation au démarrage | `config/env.ts` refuse de démarrer si une variable manque ou est invalide ; en production, `MONGODB_URI`, `CORS_ORIGIN` et `JWT_SECRET` sont obligatoires et `STORAGE_DRIVER` doit valoir `supabase` (avec `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY`) | ✅ |
 | Clé Supabase `service_role` | Donne tous les droits sur le stockage : **uniquement côté serveur**, dans les variables Render. Jamais dans Angular, jamais dans Git. Lue seulement par `config/env.ts` et passée à `SupabaseStorage` | ✅ |
 | MongoDB Atlas | Utilisateur dédié avec droits limités à la base du projet ; mot de passe long et aléatoire. Render n'ayant pas d'IP fixe, l'accès réseau est ouvert (`0.0.0.0/0`) : la sécurité repose sur ces identifiants | 🔲 |
-| Journaux | Ne contiennent ni mot de passe, ni jeton, ni clé, ni URL signée : l'API ne journalise pas les requêtes, seulement le démarrage et les erreurs inattendues (revue du 2026-11-30, étape 8) | ✅ |
+| Journaux | Ne contiennent ni mot de passe, ni jeton, ni clé, ni URL signée : l'API ne journalise pas les requêtes, seulement le démarrage, les erreurs inattendues et la cause d'un stockage Supabase indisponible (message de Supabase et nom du bucket, jamais la clé) (revue du 2026-11-30, étape 8) | ✅ |
 | `JWT_SECRET` en production | **Généré par Render** (`generateValue: true` dans `render.yaml`) : il n'est jamais tapé, copié ni connu en dehors du service | ✅ |
 | Secrets du Blueprint | `render.yaml` ne contient aucune valeur secrète : `MONGODB_URI`, `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont déclarées `sync: false` et saisies dans Render à la création | ✅ |
 | Dépôt Git | Revue du 2026-11-30 : aucune clé, aucun jeton ni URI avec identifiants dans les fichiers suivis par Git | ✅ |

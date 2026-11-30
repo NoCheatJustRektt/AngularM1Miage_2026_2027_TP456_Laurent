@@ -135,6 +135,17 @@ Pas de nouveau test unitaire : `render.yaml`, `keep-alive.yml` et la documentati
 - **Échecs passagers :** une suite complète lancée juste après `npm audit fix` a eu 8 échecs côté serveur (inscription, compte de démonstration, quota), et la première suite après la fusion de l'identité visuelle 13 côté client ; les relances passent. Ils coïncident avec une recompilation des serveurs de développement ouverts à côté (dépendances ou branche modifiées) : surcharge de la machine, pas d'erreur du code.
 - **Non vérifié :** le déploiement lui-même (services pas encore créés) et la tâche planifiée (elle ne tourne que sur `main`). Voir la liste de [DEPLOIEMENT.md](DEPLOIEMENT.md), section 4.
 
+### Étape 8 — adresses réelles des services Render (2026-11-30)
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/storage/supabase.storage.spec.ts` | Nouveau cas : quand le bucket ne répond pas (erreur Supabase ou réseau), la cause est écrite dans les journaux avec le nom du bucket |
+
+- `npm run lint` ; `npm test` : serveur 309/309, client 289/289 ; `npm run build` : passent.
+- Le build de production contient l'adresse `https://studyshare-api-6vw7.onrender.com/api`.
+- **En ligne :** site `https://studyshare-veld.onrender.com` affiché (page de connexion, aucune erreur) ; `GET /api/health` → 200 `{ "status": "ok" }` ; `GET /api/health?deep=1` → 503, `database: ok` mais `storage: error` ; appel de l'API depuis le site bloqué par CORS (l'API autorise encore `https://studyshare.onrender.com`), corrigé par cette branche.
+- **Non vérifié :** inscription, envoi et téléchargement de fichiers en production (après la fusion dans `main` et la correction de Supabase).
+
 ### Menu latéral (2026-11-30)
 
 | Fichier de test | Ce qui est vérifié |
