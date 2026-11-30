@@ -7,6 +7,7 @@ import {
   changeStatusSchema,
   createSheetSchema,
   listMySheetsQuerySchema,
+  paginationQuerySchema,
   recentSheetsQuerySchema,
   searchSheetsQuerySchema,
   sheetFileParamsSchema,
@@ -42,6 +43,11 @@ export async function listRecent(req: Request, res: Response): Promise<void> {
 export async function search(req: Request, res: Response): Promise<void> {
   const query = validated(searchSheetsQuerySchema, req.query);
   res.json(await sheetSearchService.searchSheets(getAuthenticatedUser(req), query));
+}
+
+export async function listSharedWithMe(req: Request, res: Response): Promise<void> {
+  const query = validated(paginationQuerySchema, req.query);
+  res.json(await sheetSearchService.listSharedWithMe(getAuthenticatedUser(req), query));
 }
 
 export async function getOne(req: Request, res: Response): Promise<void> {

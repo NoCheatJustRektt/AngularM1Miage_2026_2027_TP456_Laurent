@@ -14,6 +14,8 @@ import type {
 
 import { env } from '../config/env.js';
 import { createToken } from '../modules/auth/auth.service.js';
+import { FriendshipModel, toPairKey } from '../modules/friends/friendship.model.js';
+import { type GroupDocument, GroupModel } from '../modules/groups/group.model.js';
 import { type SheetDocument, SheetModel } from '../modules/sheets/sheet.model.js';
 import { type UserDocument, UserModel } from '../modules/users/user.model.js';
 import { getStorage } from '../storage/index.js';
@@ -113,5 +115,28 @@ export async function createSheet(
     downloadsCount: options.downloadsCount ?? 0,
     publishedAt: options.publishedAt ?? (status === 'draft' ? null : new Date()),
     files,
+  });
+}
+
+/** Rend deux utilisateurs amis (invitation déjà acceptée). */
+export async function makeFriends(a: UserDocument, b: UserDocument): Promise<void> {
+  await FriendshipModel.create({
+    requester: a._id,
+    recipient: b._id,
+    pairKey: toPairKey(a.id, b.id),
+    status: 'accepted',
+  });
+}
+
+/** Crée un groupe de `owner`, avec ces autres membres. */
+export async function createGroup(
+  owner: UserDocument,
+  members: UserDocument[] = [],
+  name = 'Groupe de révision',
+): Promise<GroupDocument> {
+  return GroupModel.create({
+    name,
+    owner: owner._id,
+    members: [owner._id, ...members.map((member) => member._id)],
   });
 }
