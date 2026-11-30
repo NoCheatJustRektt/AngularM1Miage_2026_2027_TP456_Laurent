@@ -1074,3 +1074,61 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 8 (déploiement sur Render avec MongoDB Atlas et Supabase, finitions, rapport final) à démarrer.
+
+---
+
+## Prompt n°32 — 2026-11-30 19:16:54
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub (modération), à la demande de l'utilisateur.
+
+**Étape :** 7 — Modération (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`917a2f7..31c822f`). `main` n'a pas été touchée.
+- Compte rendu rédigé au début de la branche suivante, `feature/08-deployment` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 8 à démarrer.
+
+---
+
+## Prompt n°33 — 2026-11-30 19:19:27
+
+### Prompt
+
+````text
+On commence l'étape 8. Donne moi les étapes à faire
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** lancement de l'étape 8 (déploiement et finitions) : création de la branche `feature/08-deployment` et plan détaillé des étapes, en séparant ce que fait l'assistant (code et configuration) de ce que fait l'utilisateur (comptes cloud, secrets).
+
+**Étape :** 8 — Déploiement et finitions (préparation).
+
+**Actions réalisées :**
+- Relecture de `docs/DEPLOIEMENT.md`, de la feuille de route de l'étape 8, de `client/src/environments/environment.ts` (adresse de l'API de production encore provisoire), de la CI GitHub Actions et des dépendances.
+- Constats : pas encore de `render.yaml` ; les commandes de build documentées utilisent `npm ci`, qui ignore les dépendances de développement (TypeScript, Angular CLI) quand `NODE_ENV=production` : il faudra `npm ci --include=dev` ; le nom choisi pour le service de l'API fixe son adresse, à reporter dans `environment.ts` et dans `CORS_ORIGIN`.
+- Plan proposé en cinq temps : (1) préparation du code par l'assistant (`render.yaml`, commandes de build, adresse de l'API, vérifications) ; (2) comptes et secrets par l'utilisateur (MongoDB Atlas, Supabase, Render) ; (3) premier déploiement et réglage des adresses ; (4) vérifications en production ; (5) finitions (revue de sécurité, `npm audit`, bonus éventuels, appel planifié de santé, rapport final).
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — comptes rendus des prompts n°32 et 33
+
+**Décisions prises :** aucune ; deux choix sont soumis à l'utilisateur (fonctionnalités bonus, appel planifié pour garder les services éveillés).
+
+**Tests :** aucun.
+
+**Points en suspens :** accord de l'utilisateur pour préparer le code de déploiement ; création des comptes MongoDB Atlas, Supabase et Render par l'utilisateur.
