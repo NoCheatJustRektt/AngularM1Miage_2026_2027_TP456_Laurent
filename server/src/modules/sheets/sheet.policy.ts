@@ -75,5 +75,5 @@ export function buildVisibleSheetsFilter(
     // trusted() : opérateur voulu par le code, à ne pas neutraliser par sanitizeFilter (core/db.ts).
     allowed.push({ _id: mongoose.trusted({ $in: sharedSheetIds }) });
   }
-  return { status: 'published', $or: allowed };
+  return { status: 'published' as const, $or: allowed };
 }

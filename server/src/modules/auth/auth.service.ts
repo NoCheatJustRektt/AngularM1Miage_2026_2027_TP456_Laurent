@@ -5,7 +5,7 @@ import type { z } from 'zod';
 import type { UserRole } from '@studyshare/shared';
 
 import { env } from '../../config/env.js';
-import { AppError } from '../../core/errors.js';
+import { AppError, isDuplicateKeyError } from '../../core/errors.js';
 import { type UserDocument, UserModel } from '../users/user.model.js';
 import type { loginSchema, registerSchema } from './auth.schemas.js';
 
@@ -39,10 +39,6 @@ let dummyHash: Promise<string> | undefined;
 function getDummyHash(): Promise<string> {
   dummyHash ??= bcrypt.hash('studyshare-dummy-password', env.BCRYPT_ROUNDS);
   return dummyHash;
-}
-
-function isDuplicateKeyError(error: unknown): error is { keyPattern: Record<string, unknown> } {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 }
 
 /** Crée un jeton JWT signé (HS256) pour cet utilisateur. */

@@ -48,6 +48,28 @@ export async function listRecentSheets(limit: number): Promise<SheetSummary[]> {
   return toSummaries(sheets);
 }
 
+/** Nombre de fiches publiques publiées d'un utilisateur (affiché sur son profil). */
+export function countPublicSheets(ownerId: string): Promise<number> {
+  return SheetModel.countDocuments({ owner: ownerId, status: 'published', visibility: 'public' });
+}
+
+/** Les fiches d'un utilisateur que je peux voir (profil d'un autre ou le mien), les plus récentes d'abord. */
+export async function listUserSheets(
+  viewer: UserDocument,
+  ownerId: string,
+  { page, limit }: { page: number; limit: number },
+): Promise<Paginated<SheetSummary>> {
+  const filter = { ...buildVisibleSheetsFilter(viewer), owner: ownerId };
+  const [sheets, total] = await Promise.all([
+    SheetModel.find(filter)
+      .sort(SORTS.recent)
+      .skip((page - 1) * limit)
+      .limit(limit),
+    SheetModel.countDocuments(filter),
+  ]);
+  return { items: await toSummaries(sheets), page, limit, total };
+}
+
 /**
  * Recherche parmi les fiches visibles : mots-clés (titre, mots-clés, description, en français),
  * filtres, tri et pagination.

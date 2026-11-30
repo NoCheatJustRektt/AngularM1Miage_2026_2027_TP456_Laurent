@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './core/middlewares/error-handler.middleware.js';
 import { notFound } from './core/middlewares/not-found.middleware.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { friendsRouter } from './modules/friends/friend.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { sheetsRouter } from './modules/sheets/sheet.routes.js';
 import { usersRouter } from './modules/users/user.routes.js';
@@ -31,6 +32,7 @@ export function createApp(): Express {
   app.use('/api/auth', createAuthRouter());
   app.use('/api/users', usersRouter);
   app.use('/api/sheets', sheetsRouter);
+  app.use('/api/friends', friendsRouter);
 
   // Stockage en mémoire (développement, tests) : l'API sert elle-même les liens signés.
   const storage = getStorage();
