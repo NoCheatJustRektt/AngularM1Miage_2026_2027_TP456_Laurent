@@ -1755,3 +1755,34 @@ C'est ça l'api
 **Tests :** 1 test ajouté. `npm run lint` OK ; `npm test` : serveur 309/309, client 289/289 ; `npm run build` OK ; le bundle contient la nouvelle adresse.
 
 **Points en suspens :** fusion dans `develop` (accord de l'utilisateur), puis dans `main` par l'utilisateur ; cause de `storage: error` (bucket `studyshare-files`, `SUPABASE_URL`, clé `service_role`) ; vérifications de l'inscription et des fichiers en ligne ; variable `API_URL` sur GitHub.
+
+---
+
+## Prompt n°53 — 2026-11-30 22:40:54
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** fusion de `fix/render-service-urls` (adresses réelles des services Render, cause d'un stockage indisponible dans les journaux) dans `develop` (`--no-ff`), puis suppression de la branche.
+
+**Étape :** 8 — Déploiement et finitions.
+
+**Actions réalisées :**
+- Compte rendu de ce prompt écrit sur la branche avant la fusion (le garde-fou interdit toute modification sur `develop`).
+- `git switch develop`, `git merge --no-ff fix/render-service-urls`, `git branch -d fix/render-service-urls`.
+- Lint, tests et build relancés sur `develop` après la fusion.
+- Rien n'est poussé vers GitHub ; `main` n'est pas touchée.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°53
+
+**Décisions prises :** aucune.
+
+**Tests :** relancés sur `develop` après la fusion (résultats donnés dans la réponse).
+
+**Points en suspens :** pousser `develop` si l'utilisateur le demande ; fusion dans `main` par l'utilisateur ; cause de `storage: error` dans les journaux de Render ; vérifications en ligne (CORS, inscription, fichiers) ; variable `API_URL` sur GitHub.
