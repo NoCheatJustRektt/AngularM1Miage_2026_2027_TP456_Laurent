@@ -35,6 +35,15 @@ export const routes: Routes = [
         loadChildren: () => import('./features/sheets/sheets.routes').then((m) => m.SHEETS_ROUTES),
       },
       {
+        path: 'friends',
+        loadChildren: () =>
+          import('./features/friends/friends.routes').then((m) => m.FRIENDS_ROUTES),
+      },
+      {
+        path: 'users',
+        loadChildren: () => import('./features/profile/profile.routes').then((m) => m.USER_ROUTES),
+      },
+      {
         path: 'profile',
         loadChildren: () =>
           import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),

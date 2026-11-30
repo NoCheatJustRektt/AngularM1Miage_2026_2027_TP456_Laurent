@@ -53,7 +53,7 @@ describe('ShellComponent', () => {
     expect(brand?.getAttribute('href')).toBe('/');
   });
 
-  it('affiche les liens Accueil, Recherche et Mes fiches dans le menu', async () => {
+  it('affiche les liens Accueil, Recherche, Mes fiches et Amis dans le menu', async () => {
     const { element } = await createShell(false);
 
     const titles = Array.from(element.querySelectorAll('mat-nav-list a [matListItemTitle]'));
@@ -61,6 +61,7 @@ describe('ShellComponent', () => {
       'Accueil',
       'Recherche',
       'Mes fiches',
+      'Amis',
     ]);
     expect(element.querySelector('mat-nav-list a')?.getAttribute('href')).toBe('/');
   });

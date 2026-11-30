@@ -73,3 +73,14 @@ h2 {
 mat-progress-spinner {
   margin: 32px auto;
 }
+
+.author {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}

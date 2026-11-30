@@ -36,6 +36,9 @@ describe('SheetCardComponent', () => {
     expect(title?.getAttribute('href')).toBe(`/sheets/${TEST_SHEET_SUMMARY.id}`);
     expect(element.textContent).toContain('Informatique · Master 1 · par lea.martin');
     expect(element.textContent).toContain('1 fichier');
+    expect(element.querySelector('.author')?.getAttribute('href')).toBe(
+      `/users/${TEST_SHEET_SUMMARY.owner.id}`,
+    );
   });
 
   it('affiche les mots-clés et le contenu projeté', async () => {

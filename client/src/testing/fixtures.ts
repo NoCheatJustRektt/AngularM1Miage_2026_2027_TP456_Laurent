@@ -1,5 +1,13 @@
 // Données communes aux tests du client.
-import type { MySheetsResponse, Sheet, SheetSummary, User } from '@studyshare/shared';
+import type {
+  FriendRequest,
+  MySheetsResponse,
+  PublicUser,
+  Sheet,
+  SheetSummary,
+  User,
+  UserProfile,
+} from '@studyshare/shared';
 
 export const TEST_USER: User = {
   id: '6650f1c2a1b2c3d4e5f60718',
@@ -76,3 +84,24 @@ export const TEST_MY_SHEETS: MySheetsResponse = {
 export function createTestFile(name = 'cours.pdf', type = 'application/pdf', size = 1024): File {
   return new File([new Uint8Array(size)], name, { type });
 }
+
+/** Un autre étudiant, tel que les autres le voient. */
+export const TEST_OTHER_USER: PublicUser = {
+  id: '6650f1c2a1b2c3d4e5f60799',
+  username: 'tom.dupont',
+  program: 'MIAGE',
+  level: 'M2',
+  bio: 'Passionné de bases de données.',
+};
+
+export const TEST_FRIEND_REQUEST: FriendRequest = {
+  id: '6650f1c2a1b2c3d4e5f607aa',
+  user: TEST_OTHER_USER,
+  createdAt: '2026-11-29T10:00:00.000Z',
+};
+
+export const TEST_USER_PROFILE: UserProfile = {
+  ...TEST_OTHER_USER,
+  relation: 'none',
+  publicSheetsCount: 3,
+};
