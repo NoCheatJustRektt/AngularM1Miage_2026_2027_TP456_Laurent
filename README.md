@@ -1,5 +1,5 @@
 # StudyShare
-
+Laurent DUPUIS - Vidéo explicative : https://youtu.be/vcFqfAvLHFc
 > Plateforme de partage de fiches de révision entre étudiants.
 > Projet WEB — M1 MIAGE 2026-2027, Technologies Web (TP4 à TP6).
 
