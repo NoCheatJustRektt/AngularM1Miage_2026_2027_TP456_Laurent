@@ -44,6 +44,13 @@
         (deleteRequest)="delete()"
       />
     </div>
+  } @else if (current.status === 'published') {
+    <div class="viewer-actions">
+      <button mat-button type="button" (click)="report()">
+        <mat-icon aria-hidden="true">flag</mat-icon>
+        Signaler
+      </button>
+    </div>
   }
 
   @if (current.description) {

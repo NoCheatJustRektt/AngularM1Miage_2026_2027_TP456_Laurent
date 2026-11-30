@@ -2,6 +2,7 @@ import type {
   FileTypeFilter,
   Level,
   PublicUser,
+  ReportReason,
   SheetSort,
   SheetStatus,
   SheetVisibility,
@@ -64,3 +65,11 @@ export function describeStudies(user: Pick<PublicUser, 'program' | 'level'>): st
     .filter((part): part is string => Boolean(part))
     .join(' · ');
 }
+
+/** Libellés des motifs de signalement. */
+export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
+  inappropriate: 'Contenu inapproprié',
+  copyright: 'Droits d’auteur',
+  spam: 'Spam',
+  other: 'Autre',
+};

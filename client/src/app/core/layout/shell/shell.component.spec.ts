@@ -27,9 +27,9 @@ const USER: User = {
 @Component({ template: '' })
 class EmptyPage {}
 
-async function createShell(isHandset: boolean) {
+async function createShell(isHandset: boolean, user: User = USER) {
   const state: BreakpointState = { matches: isHandset, breakpoints: {} };
-  const authStore = { user: signal<User | null>(USER), logout: vi.fn() };
+  const authStore = { user: signal<User | null>(user), logout: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [ShellComponent],
     providers: [
@@ -151,5 +151,14 @@ describe('ShellComponent', () => {
     await TestBed.inject(Router).navigateByUrl('/search?q=sql');
     await fixture.whenStable();
     expect(activeLinks()).toEqual(['Recherche']);
+  });
+
+  it('ajoute l’entrée « Modération » pour un modérateur seulement', async () => {
+    const { element } = await createShell(false, { ...USER, role: 'moderator' });
+
+    const titles = Array.from(element.querySelectorAll('mat-nav-list a [matListItemTitle]')).map(
+      (title) => title.textContent?.trim(),
+    );
+    expect(titles.at(-1)).toBe('Modération');
   });
 });

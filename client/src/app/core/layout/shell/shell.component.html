@@ -69,7 +69,7 @@
     (closedStart)="closeMenuOnHandset()"
   >
     <mat-nav-list aria-label="Menu principal">
-      @for (item of navigationItems; track item.path) {
+      @for (item of navigationItems(); track item.path) {
         <a
           mat-list-item
           [routerLink]="item.path"
