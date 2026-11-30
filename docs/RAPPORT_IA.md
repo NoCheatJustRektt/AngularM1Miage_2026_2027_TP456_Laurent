@@ -1364,3 +1364,33 @@ Améliore le style de la side-bar
 **Tests :** 8 cas ajoutés (4 dans la structure de page, 4 pour la carte du compte). `npm run lint` OK ; `npm test -w client` : 289/289 ; `npm run build` OK, sans avertissement de budget. Une première suite lancée sous charge a eu 4 échecs passagers ; deux relances passent.
 
 **Points en suspens :** validation de la branche `enhancement/visual-identity` avant fusion dans `develop` ; choix entre mode sombre automatique et mode clair forcé.
+
+---
+
+## Prompt n°41 — 2026-11-30 20:30:26
+
+### Prompt
+
+````text
+Tout semble bon pour moi, est-ce que c'est prêt pour une fusion dans main ? Manque-t-il quelque chose?
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** état des lieux avant une fusion dans `main` : la branche d'identité visuelle n'est pas encore dans `develop`, et l'étape 8 (déploiement) n'est pas faite ; recommandation de fusionner d'abord dans `develop`, puis de terminer l'étape 8 avant de fusionner dans `main` si Render déploie depuis `main`.
+
+**Étape :** amélioration hors étape (identité visuelle), avant l'étape 8.
+
+**Actions réalisées :**
+- Vérification des branches : `enhancement/visual-identity` a 8 commits d'avance sur `develop` (elle contient aussi les commits de journal de `feature/08-deployment`) ; `develop` est à jour avec `origin/develop` ; `origin/main` a 43 commits de retard sur `develop`.
+- Vérification de l'étape 8 : pas de `render.yaml` ; adresse de l'API de production encore marquée « à confirmer » dans `client/src/environments/environment.ts` ; cases de l'étape 8 non cochées dans `docs/ROADMAP.md` (services Render, CORS et variables, appel de santé planifié, revue de sécurité, `REPORT.md` final).
+- `npm audit --omit=dev` : 0 vulnérabilité dans les dépendances de production.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — compte rendu du prompt n°41
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun relancé (derniers résultats : lint OK, client 289/289, serveur 308/308, build OK).
+
+**Points en suspens :** « oui » de l'utilisateur pour fusionner `enhancement/visual-identity` dans `develop` (et supprimer `feature/08-deployment`, déjà contenue) ; étape 8 avant la fusion dans `main`.
