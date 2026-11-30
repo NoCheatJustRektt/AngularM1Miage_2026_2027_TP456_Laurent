@@ -14,7 +14,7 @@
 | 1 | **Authentification** | Inscription, connexion, JWT, profil, guards | ✅ |
 | 2 | **Fiches et fichiers** | Créer, modifier, supprimer, envoyer, télécharger, états | ✅ |
 | 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | ✅ |
-| 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | 🔲 |
+| 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ |
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | 🔲 |
 | 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | 🔲 |
 | 7 | **Modération** | Signalements, seuil, file de modération | 🔲 |
@@ -94,13 +94,18 @@
 
 **Reporté :** affichage des résultats en liste (les cartes suffisent) ; pipe « il y a 3 heures » abandonné (les dates restent au format jj/mm/aaaa).
 
-## 🔲 Étape 4 — Amis
+## ✅ Étape 4 — Amis (2026-11-30, branche `feature/04-friends`)
 
-- [ ] Modèle `Friendship` (`pairKey` unique)
-- [ ] Recherche d'utilisateurs, invitations (envoyer, accepter, refuser, annuler), liste, retrait d'un ami
-- [ ] Profil public d'un utilisateur et ses fiches visibles
-- [ ] Angular : page Amis (3 onglets), profil d'un utilisateur
-- [ ] Tests : invitation à soi-même, doublon, acceptation automatique croisée, retrait
+- [x] Modèle `Friendship` (`pairKey` unique) (ADR-026)
+- [x] Recherche d'utilisateurs, invitations (envoyer, accepter, refuser, annuler), liste, retrait d'un ami
+- [x] Profil public d'un utilisateur, notre lien et ses fiches visibles (`GET /api/users/:userId`, `/sheets`)
+- [x] Angular : page Amis (recherche + 3 onglets), profil d'un utilisateur, bouton de relation partagé, lien vers l'auteur sur les cartes et le détail d'une fiche, entrée « Amis » du menu
+- [x] Tests : invitation à soi-même, doublon, acceptation automatique croisée (y compris simultanée), refus puis nouvelle invitation, droits sur les invitations, retrait, profils sans données privées
+- [x] Vérification dans le navigateur (ordinateur et téléphone)
+
+**Résultat :** un étudiant trouve d'autres étudiants par leur nom, les invite, accepte ou refuse leurs invitations, consulte leur profil et leurs fiches, et peut retirer un ami. `npm test` (456 tests), `npm run lint` et `npm run build` passent.
+
+**Reporté :** arrêt des partages directs au retrait d'un ami (étape 5, avec les partages) ; activité « sont maintenant amis » (étape 6) ; pastille du nombre d'invitations reçues dans le menu (non prévue).
 
 ## 🔲 Étape 5 — Groupes et partage
 

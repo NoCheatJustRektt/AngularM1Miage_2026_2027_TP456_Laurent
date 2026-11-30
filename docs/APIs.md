@@ -118,8 +118,8 @@
 |---|---|---|---|---|
 | ✅ | PATCH | `/api/users/me` | Connecté | 1 |
 | ✅ | GET | `/api/users/me/quota` | Connecté | 2 |
-| 🔲 | GET | `/api/users/search` | Connecté | 4 |
-| 🔲 | GET | `/api/users/:userId` | Connecté | 4 |
+| ✅ | GET | `/api/users/search` | Connecté | 4 |
+| ✅ | GET | `/api/users/:userId` | Connecté | 4 |
 
 ### `PATCH /api/users/me`
 
@@ -140,13 +140,14 @@
 
 ### `GET /api/users/search?q=lea`
 
-- **Conditions :** `q` de 2 caractères au moins ; cherche dans `username` ; s'exclut soi-même ; 20 résultats au maximum.
-- **200** `[{ ...PublicUser, "relation": "none" | "friend" | "request_sent" | "request_received" }]`
+- **Conditions :** `q` de 2 à 30 caractères ; cherche les noms qui **contiennent** `q` (sans tenir compte des majuscules ; les caractères spéciaux sont pris comme du texte) ; s'exclut soi-même ; triés par nom ; 20 résultats au maximum.
+- **200** `UserSearchResult[]` = `[{ ...PublicUser, "relation": "none" | "friend" | "request_sent" | "request_received" }]`
+- **Erreurs :** `400 VALIDATION_ERROR` (moins de 2 caractères)
 
 ### `GET /api/users/:userId`
 
-- **200** `PublicUser` avec `relation` et `publicSheetsCount`
-- **Erreurs :** `404 USER_NOT_FOUND`
+- **200** `UserProfile` = `PublicUser` avec `relation` (`self` sur mon propre profil) et `publicSheetsCount` (fiches publiées et publiques)
+- **Erreurs :** `400 VALIDATION_ERROR` (identifiant mal formé), `404 USER_NOT_FOUND`
 
 ---
 
@@ -167,7 +168,7 @@
 | ✅ | GET | `/api/sheets/recent` | Connecté | 3 |
 | ✅ | GET | `/api/sheets/search` | Connecté | 3 |
 | 🔲 | GET | `/api/sheets/shared-with-me` | Connecté | 5 |
-| 🔲 | GET | `/api/users/:userId/sheets` | Connecté | 4 |
+| ✅ | GET | `/api/users/:userId/sheets` | Connecté | 4 |
 
 Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de recevoir le moindre fichier. Les chemins fixes (`/mine`, `/recent`…) sont déclarés avant `/:sheetId`.
 
@@ -268,8 +269,9 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 ### `GET /api/users/:userId/sheets?page=1`
 
-- **Conditions :** fiches de cet utilisateur qui me sont visibles.
+- **Conditions :** fiches de cet utilisateur qui me sont visibles (`buildVisibleSheetsFilter`), les plus récentes d'abord : ses fiches publiques publiées (et, sur mon propre profil, mes fiches publiées privées).
 - **200** `Paginated<SheetSummary>`
+- **Erreurs :** `404 USER_NOT_FOUND`
 
 ---
 
@@ -304,32 +306,33 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 | État | Méthode | Chemin | Accès | Étape |
 |---|---|---|---|---|
-| 🔲 | GET | `/api/friends` | Connecté | 4 |
-| 🔲 | DELETE | `/api/friends/:userId` | Connecté | 4 |
-| 🔲 | GET | `/api/friends/requests` | Connecté | 4 |
-| 🔲 | POST | `/api/friends/requests` | Connecté | 4 |
-| 🔲 | PATCH | `/api/friends/requests/:requestId` | Destinataire | 4 |
-| 🔲 | DELETE | `/api/friends/requests/:requestId` | Expéditeur | 4 |
+| ✅ | GET | `/api/friends` | Connecté | 4 |
+| ✅ | DELETE | `/api/friends/:userId` | Connecté | 4 |
+| ✅ | GET | `/api/friends/requests` | Connecté | 4 |
+| ✅ | POST | `/api/friends/requests` | Connecté | 4 |
+| ✅ | PATCH | `/api/friends/requests/:requestId` | Destinataire | 4 |
+| ✅ | DELETE | `/api/friends/requests/:requestId` | Expéditeur | 4 |
 
 ### `GET /api/friends`
 
-- **200** `PublicUser[]` — mes amis, triés par nom.
+- **200** `PublicUser[]` — mes amis (invitations acceptées, dans les deux sens), triés par nom.
 
 ### `DELETE /api/friends/:userId`
 
-- **Effets :** supprime l'amitié ; arrête les partages directs dans les deux sens. Ne retire pas l'ami des groupes (le créateur du groupe le fait s'il le souhaite).
+- **Effets :** supprime l'amitié ; arrêtera les partages directs dans les deux sens (étape 5). Ne retire pas l'ami des groupes (le créateur du groupe le fait s'il le souhaite).
 - **204**
 - **Erreurs :** `404 NOT_FRIENDS`
 
 ### `GET /api/friends/requests?direction=received`
 
 - **Paramètres :** `direction` = `received` (défaut) ou `sent`.
-- **200** `[{ "id", "user": PublicUser, "createdAt" }]` — invitations en attente.
+- **200** `FriendRequest[]` = `[{ "id", "user": PublicUser, "createdAt" }]` — invitations en attente, les plus récentes d'abord ; `user` est l'autre personne.
+- **Erreurs :** `400 VALIDATION_ERROR` (sens inconnu)
 
 ### `POST /api/friends/requests`
 
 - **Corps :** `{ "userId": "…" }`
-- **Conditions :** pas soi-même ; pas déjà amis ; pas d'invitation en attente dans ce sens. **Si l'autre utilisateur m'avait déjà invité, l'amitié est acceptée directement.**
+- **Conditions :** pas soi-même ; pas déjà amis ; pas d'invitation en attente dans ce sens. **Si l'autre utilisateur m'avait déjà invité, l'amitié est acceptée directement.** Après un refus, une nouvelle invitation est possible (le même lien est réutilisé). Aucun autre champ que `userId` n'est accepté.
 - **201** `{ "id", "status": "pending" | "accepted" }`
 - **Erreurs :** `400 CANNOT_FRIEND_SELF`, `404 USER_NOT_FOUND`, `409 ALREADY_FRIENDS`, `409 REQUEST_PENDING`
 
@@ -337,14 +340,15 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 - **Corps :** `{ "action": "accept" }` ou `{ "action": "decline" }`
 - **Conditions :** je suis le destinataire ; invitation en attente.
-- **Effets :** `accept` crée l'activité `friendship.accepted`.
+- **Effets :** `accept` créera l'activité `friendship.accepted` (étape 6).
 - **200** `{ "id", "status" }`
-- **Erreurs :** `404 REQUEST_NOT_FOUND`
+- **Erreurs :** `400 VALIDATION_ERROR` (action inconnue), `404 REQUEST_NOT_FOUND` (inconnue, déjà traitée, ou je n'en suis pas le destinataire)
 
 ### `DELETE /api/friends/requests/:requestId`
 
 - **Conditions :** je suis l'expéditeur ; invitation en attente.
 - **204**
+- **Erreurs :** `404 REQUEST_NOT_FOUND`
 
 ---
 

@@ -17,10 +17,10 @@
 | [Créer ou modifier une fiche](#créer-ou-modifier-une-fiche) | `/sheets/new`, `/sheets/:id/edit` | Propriétaire | ✅ |
 | [Détail d'une fiche](#détail-dune-fiche) | `/sheets/:id` | Selon la règle d'accès | ✅ propriétaire et fiches publiques · 🔲 fiches partagées (étape 5) |
 | [Fenêtre de partage](#fenêtre-de-partage) | (dans le détail) | Propriétaire | 🔲 |
-| [Amis](#amis) | `/friends` | Connecté | 🔲 |
+| [Amis](#amis) | `/friends` | Connecté | ✅ |
 | [Groupes](#groupes) | `/groups`, `/groups/:id` | Membre | 🔲 |
 | [Modération](#modération) | `/moderation` | Modérateur | 🔲 |
-| [Profil](#profil) | `/profile` | Connecté | ✅ mon profil · 🔲 profil des autres (étape 4) |
+| [Profil](#profil) | `/profile`, `/users/:id` | Connecté | ✅ |
 
 **Visiteur non connecté :** toute adresse autre que `/login` et `/register` le renvoie vers la page de connexion. Après connexion, il arrive sur la page qu'il voulait ouvrir.
 
@@ -66,7 +66,7 @@ Une fois connecté, chaque page contient :
 - **un menu latéral** : Accueil, Recherche, Mes fiches, Amis, Groupes, et Modération si je suis modérateur. Sur téléphone, il se replie derrière un bouton ☰ ;
 - **des messages temporaires** en bas de l'écran pour confirmer une action (« Fiche publiée ») ou signaler une erreur.
 
-> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche** et **Mes fiches** ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
+> **Disponible aujourd'hui (étape 3) :** la barre du haut avec le logo, la **recherche rapide** (Entrée ouvre la page Recherche avec ces mots-clés ; sur téléphone, une simple icône loupe), le bouton **+ Nouvelle fiche** et **mon nom d'utilisateur**, qui ouvre un menu **Mon profil / Se déconnecter** (sur téléphone, seules les icônes restent visibles) ; le menu latéral avec **Accueil**, **Recherche**, **Mes fiches** et **Amis** ; les messages temporaires. Les autres entrées du menu arrivent avec leurs étapes.
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
@@ -156,7 +156,7 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 
 **Si je n'ai pas accès** (fiche privée non partagée avec moi, brouillon d'un autre, partage arrêté) : la page affiche « Fiche introuvable », exactement comme si elle n'existait pas.
 
-> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (sans lien : les profils des autres arrivent à l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Le partage arrive à l'étape 5, le signalement à l'étape 7.
+> **Disponible aujourd'hui (étape 2) :** titre, visibilité, matière, niveau, auteur (lien vers son profil depuis l'étape 4), date de publication, nombre de téléchargements, mots-clés, description, et liste des fichiers avec une icône PDF ou image (pas encore de vignette). **Télécharger** demande à l'API un lien signé valable 5 minutes, puis l'ouvre ; mes propres téléchargements ne sont pas comptés. Les actions du propriétaire (changer l'état, modifier, supprimer) n'apparaissent que sur mes fiches. Le partage arrive à l'étape 5, le signalement à l'étape 7.
 
 ## Fenêtre de partage
 
@@ -189,6 +189,8 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 3. S'il m'avait déjà invité, nous devenons amis directement.
 
 **Règles :** je ne peux pas m'inviter moi-même ni inviter quelqu'un deux fois.
+
+> **Disponible aujourd'hui (étape 4) :** tout ce qui précède. La recherche se lance seule après une courte pause dans la frappe (au moins 2 caractères) et trouve les noms qui contiennent le texte tapé. Chaque résultat montre la filière et le niveau, un lien vers le profil et, selon notre lien, **Inviter**, **Accepter l'invitation**, « Invitation envoyée » ou « Ami ». Les onglets affichent leur nombre d'éléments. Retirer un ami demande une confirmation. Chaque action est confirmée par un message.
 
 ## Groupes
 
@@ -238,4 +240,4 @@ Une fiche **signalée** apparaît dans l'onglet Publiées avec la pastille orang
 
 **Ce que je ne peux pas changer :** mon nom d'utilisateur, mon e-mail et mon rôle.
 
-**Le profil d'un autre utilisateur** (étape 4) (`/users/:id`, depuis le nom d'un auteur) montre son nom, sa filière, son niveau, ses fiches publiques et un bouton **Inviter** si nous ne sommes pas encore amis.
+**Le profil d'un autre utilisateur** (`/users/:id`, depuis le nom d'un auteur sur une carte ou le détail d'une fiche, ou depuis la page Amis) montre son nom, sa filière, son niveau, sa présentation, son nombre de fiches publiques, ses fiches (12 par page) et, selon notre lien, **Inviter**, **Accepter l'invitation**, « Invitation envoyée » ou « Ami ». Sur mon propre profil, un bouton **Modifier mon profil** remplace l'invitation. Un compte inconnu affiche « Utilisateur introuvable ».

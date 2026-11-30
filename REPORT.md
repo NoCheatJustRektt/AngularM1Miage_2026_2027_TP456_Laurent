@@ -29,7 +29,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | 1. Authentification | Comptes, connexion, sessions JWT, profil, pages Angular protégées | ✅ Terminée |
 | 2. Fiches et fichiers | Fiches, envoi et téléchargement de fichiers, états, quota, pages Angular | ✅ Terminée |
 | 3. Découverte | Fiches récemment ajoutées, recherche plein texte, filtres, tri, pagination | ✅ Terminée |
-| 4 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 4. Amis | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ Terminée |
+| 5 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
@@ -98,6 +99,20 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 - Le serveur de développement d'Angular gardait en cache une ancienne version du paquet `shared`, sans les nouvelles constantes : page blanche. Le paquet est désormais exclu du pré-assemblage (ADR-018).
 - Sur téléphone, le nouveau bouton de recherche faisait déborder la barre du haut de 32 px : les boutons sans libellé prennent maintenant la largeur d'une icône.
 
+### Étape 4 — Amis
+
+**Objectif :** construire le réseau d'amis, prérequis du partage de l'étape 5.
+
+**Réalisé :**
+- **API** : recherche d'utilisateurs par nom, profil d'un utilisateur (avec notre lien et son nombre de fiches publiques) et ses fiches visibles ; invitations (envoyer, lister, accepter, refuser, annuler), liste d'amis et retrait.
+- **Règles** : un seul lien par paire d'utilisateurs (index unique `pairKey`) ; si l'autre m'avait déjà invité, mon invitation nous rend amis directement, même si les deux invitations partent au même moment ; après un refus, on peut réinviter (ADR-026). Seul le destinataire répond, seul l'expéditeur annule.
+- **Angular** : page **Amis** (recherche avec bouton d'invitation, onglets Mes amis / Invitations reçues / Invitations envoyées), page **profil d'un utilisateur** (`/users/:id`), bouton de relation réutilisable, nom de l'auteur cliquable sur les cartes et le détail d'une fiche, entrée « Amis » dans le menu.
+
+**Difficultés :**
+- Le service des utilisateurs, utilisé par les amis et les fiches, aurait dû importer leurs services pour la recherche et les profils : import circulaire. Ces fonctions vont dans un fichier séparé, `user-directory.service.ts`.
+- Dans les tests, le changement d'onglet de Material n'affichait jamais le nouveau contenu : l'environnement de test n'émet pas la fin des transitions CSS. Les tests utilisent le harnais de Material et désactivent l'animation des onglets.
+- Les serveurs de développement lancés pendant les vérifications restaient actifs après leur arrêt (Windows n'arrête pas les processus enfants) : à fermer à la main.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -132,7 +147,8 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Quota de stockage par utilisateur | 2 | ✅ |
 | Fiches récemment ajoutées (accueil) | 3 | ✅ |
 | Recherche par mots-clés, matière, niveau, type de fichier ; tri ; pagination | 3 | ✅ |
-| Amis, groupes, partage et arrêt du partage, activité, modération | 4 à 8 | 🔲 |
+| Amis : recherche d'étudiants, invitations, liste, retrait ; profils | 4 | ✅ |
+| Groupes, partage et arrêt du partage, activité, modération | 5 à 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -140,6 +156,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 4) | Serveur | 237 | 237 | 0 | 95,3 % |
+| 2026-11-30 (étape 4) | Client | 219 | 219 | 0 | 85,2 % |
 | 2026-11-30 (étape 3) | Serveur | 202 | 202 | 0 | 94,1 % |
 | 2026-11-30 (étape 3) | Client | 188 | 188 | 0 | 89,2 % |
 | 2026-11-30 (étape 2) | Serveur | 180 | 180 | 0 | 93,7 % |
@@ -149,7 +167,7 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) et de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) ont aussi été vérifiés à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) et de l'étape 4 (invitations, acceptation, annulation, retrait, profils) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 

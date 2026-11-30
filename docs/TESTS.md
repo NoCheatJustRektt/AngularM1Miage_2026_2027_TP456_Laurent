@@ -100,6 +100,8 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | 4 | server (20 fichiers) | 237 | 237 | 0 | 95,3 % | Invitations, amis, recherche d'utilisateurs, profils |
+| 2026-11-30 | 4 | client (47 fichiers) | 219 | 219 | 0 | 85,2 % (fonctions 74,8 %) | Page Amis, profil d'un utilisateur, bouton de relation |
 | 2026-11-30 | 3 | server (18 fichiers) | 202 | 202 | 0 | 94,1 % | Fiches récentes, recherche plein texte, règle d'accès des listes |
 | 2026-11-30 | 3 | client (41 fichiers) | 188 | 188 | 0 | 89,2 % (fonctions 75,9 %) | Page Recherche, accueil, recherche rapide |
 | 2026-11-30 | 2 | server (17 fichiers) | 180 | 180 | 0 | 93,7 % | Fiches, envoi de fichiers, stockage, quota, états, règle d'accès |
@@ -109,6 +111,24 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Détail de l'étape 4
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `server/src/modules/friends/friend.routes.spec.ts` | **Invitation** : en attente ; à soi-même refusée (400) ; utilisateur inconnu (404) ; doublon dans le même sens (409 `REQUEST_PENDING`) ; invitation croisée acceptée directement (un seul lien) ; déjà amis (409) ; refus puis nouvelle invitation avec le même lien ; identifiant mal formé ou champ en plus (400) ; connexion exigée. **Listes** : reçues (par défaut) et envoyées, sans e-mail ; invitation traitée retirée ; sens inconnu (400). **Réponse** : accepter (amis des deux côtés), refuser ; ni l'expéditeur, ni un tiers, ni une deuxième réponse (404) ; action inconnue (400). **Annulation** par l'expéditeur seulement. **Amis** : triés par nom, sans les invitations ; retrait dans les deux sens ; 404 `NOT_FRIENDS` |
+| `server/src/modules/friends/friend.service.spec.ts` | `toPairKey` indépendant de l'ordre ; **deux invitations croisées simultanées** : un seul lien, une invitation et une acceptation ; `getRelations` (self, request_sent, request_received, none) |
+| `server/src/modules/users/user.routes.spec.ts` (nouveaux cas) | Recherche d'utilisateurs : noms qui contiennent le texte, sans moi, triés, avec le lien, sans e-mail ; `.*` pris comme du texte ; moins de 2 caractères (400) ; connexion exigée. Profil : informations publiques, lien, nombre de fiches publiques seulement ; `self` ; 404 et 400. Fiches d'un utilisateur : seulement celles que je peux voir, mes fiches privées publiées sur mon profil, 404 |
+| `client/src/app/shared/ui/relation-button/relation-button.component.spec.ts` | Bouton selon chaque lien, demande émise, rien pour moi-même, bouton désactivé pendant l'envoi |
+| `client/src/app/features/friends/data/friends.api.spec.ts` / `friends.store.spec.ts` | Requêtes HTTP ; chargement et erreur ; recherche à partir de 2 caractères ; lien mis à jour après une invitation (envoyée ou croisée) ; refus et retrait enlevés des listes |
+| `client/src/app/features/friends/components/user-search/user-search.component.spec.ts` | Attente de la fin de la frappe ; résultats avec études, lien vers le profil et invitation ; aucun résultat |
+| `client/src/app/features/friends/pages/friends/friends.page.spec.ts` | Compteurs des onglets, lien vers le profil ; inviter, accepter, retirer après confirmation, annulation de la confirmation, erreur affichée, liste vide |
+| `client/src/app/features/profile/pages/user-profile/user-profile.page.spec.ts`, `data/users.api.spec.ts` (nouveaux cas) | Profil, études, présentation, nombre de fiches et fiches ; invitation ; « Modifier mon profil » sur ma page ; « Utilisateur introuvable » ; autre erreur ; requêtes HTTP |
+| `client/src/app/shared/ui/sheet-card/sheet-card.component.spec.ts`, `core/layout/shell/shell.component.spec.ts` (mis à jour) | Lien vers le profil de l'auteur ; entrée « Amis » du menu |
+
+**Remarque :** dans les tests de la page Amis, les onglets sont changés avec `MatTabGroupHarness` et sans animation (`MAT_TABS_CONFIG`) : l'environnement de test n'émet pas la fin des transitions CSS, et le contenu de l'onglet ne changerait jamais.
+
+**Vérification manuelle dans le navigateur (2026-11-30) :** avec quatre comptes de test : recherche « demo » (liens corrects, moi exclu), invitation de demo.ami, acceptation de l'invitation de demo.camille depuis la recherche, compteurs des onglets mis à jour, profil de demo.ami (« Invitation envoyée », sa fiche), annulation de l'invitation, retrait de demo.camille après confirmation, « Utilisateur introuvable », affichage sur téléphone sans défilement horizontal.
 
 ### Détail de l'étape 3
 

@@ -26,7 +26,7 @@ erDiagram
 |---|---|---|
 | `users` | Comptes utilisateurs | ✅ étape 1 |
 | `sheets` | Fiches, avec leurs fichiers (sous-documents) | ✅ |
-| `friendships` | Invitations et liens d'amitié | 🔲 |
+| `friendships` | Invitations et liens d'amitié | ✅ |
 | `groups` | Groupes de révision | 🔲 |
 | `shares` | Partages d'une fiche avec un ami ou un groupe | 🔲 |
 | `reports` | Signalements | 🔲 |
@@ -99,11 +99,14 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 | `recipient` | ObjectId → `users` | Celui qui est invité |
 | `pairKey` | string | Les deux identifiants triés et joints (`idA_idB`). Garantit **un seul lien** par paire |
 | `status` | `'pending'` \| `'accepted'` \| `'declined'` | Défaut `'pending'` |
-| `respondedAt` | Date | Date d'acceptation ou de refus |
+| `respondedAt` | Date \| null | Date d'acceptation ou de refus |
+| `createdAt`, `updatedAt` | Date | Ajoutés par Mongoose |
 
 **Index :** `pairKey` (unique), `{ recipient: 1, status: 1 }`, `{ requester: 1, status: 1 }`.
 
-Retirer un ami supprime le document. Un refus le passe à `declined`, ce qui permet de réinviter plus tard (le document est alors réutilisé).
+Retirer un ami supprime le document ; annuler une invitation aussi. Un refus le passe à `declined`, ce qui permet de réinviter plus tard (le document est alors réutilisé, dans le sens de la nouvelle invitation). Si deux invitations croisées arrivent en même temps, l'index unique sur `pairKey` refuse la seconde création, qui est rejouée et devient une acceptation.
+
+**Lien entre deux utilisateurs** (`relation`, calculé, non stocké) : `self` (moi), `none`, `friend` (`accepted`), `request_sent` (`pending`, je suis `requester`), `request_received` (`pending`, je suis `recipient`). Un refus redonne `none`.
 
 ## `groups`
 
