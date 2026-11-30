@@ -23,7 +23,7 @@
 | `JWT_SECRET` | 64 caractères aléatoires | **Secret.** Obligatoire en production, 32 caractères minimum, différent du développement. **Généré par Render** (`generateValue` dans `render.yaml`) : rien à saisir |
 | `JWT_EXPIRES_IN` | `7d` | Durée d'une session |
 | `BCRYPT_ROUNDS` | `12` | Coût du hachage des mots de passe (4 à 15) |
-| `CORS_ORIGIN` | `https://studyshare.onrender.com` | Adresse exacte du site Angular |
+| `CORS_ORIGIN` | `https://studyshare-veld.onrender.com` | Adresse exacte du site Angular |
 | `STORAGE_DRIVER` | `supabase` | **`supabase` obligatoire en production** (l'API refuse de démarrer sinon). `memory` en développement ou en test (défaut) |
 | `SUPABASE_URL` | `https://xxxx.supabase.co` | Obligatoire si `STORAGE_DRIVER=supabase` |
 | `SUPABASE_SERVICE_ROLE_KEY` | `…` | **Secret.** Obligatoire si `STORAGE_DRIVER=supabase`. Uniquement dans Render |
