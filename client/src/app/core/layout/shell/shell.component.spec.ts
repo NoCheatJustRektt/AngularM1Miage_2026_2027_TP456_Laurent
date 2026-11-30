@@ -161,4 +161,50 @@ describe('ShellComponent', () => {
     );
     expect(titles.at(-1)).toBe('Modération');
   });
+
+  it('range les entrées du menu en sections, « Administration » pour un modérateur seulement', async () => {
+    const sectionTitles = (element: HTMLElement) =>
+      Array.from(element.querySelectorAll('.nav-section')).map((title) =>
+        title.textContent?.trim(),
+      );
+
+    const { element } = await createShell(false);
+    expect(sectionTitles(element)).toEqual(['Découvrir', 'Mon espace', 'Communauté']);
+
+    TestBed.resetTestingModule();
+    const moderator = await createShell(false, { ...USER, role: 'moderator' });
+    expect(sectionTitles(moderator.element).at(-1)).toBe('Administration');
+  });
+
+  it('marque l’entrée active comme page courante pour les lecteurs d’écran', async () => {
+    const { fixture, element } = await createShell(false);
+
+    await TestBed.inject(Router).navigateByUrl('/friends');
+    await fixture.whenStable();
+
+    const current = element.querySelectorAll('mat-nav-list a[aria-current="page"]');
+    expect(current.length).toBe(1);
+    expect(current[0].getAttribute('href')).toBe('/friends');
+  });
+
+  it('affiche la carte du compte en bas du menu, avec un lien vers le profil', async () => {
+    const { element } = await createShell(false);
+
+    const card = element.querySelector('.sidenav app-account-card a');
+    expect(card?.getAttribute('href')).toBe('/profile');
+    expect(card?.textContent).toContain('lea.martin');
+  });
+
+  it('referme le menu sur téléphone quand on ouvre le profil depuis la carte du compte', async () => {
+    const { fixture, element, sidenav } = await createShell(true);
+    element
+      .querySelector<HTMLButtonElement>('button[aria-label="Ouvrir ou fermer le menu"]')
+      ?.click();
+    await fixture.whenStable();
+    expect(sidenav.opened).toBe(true);
+
+    element.querySelector<HTMLAnchorElement>('app-account-card a')?.click();
+    await fixture.whenStable();
+    expect(sidenav.opened).toBe(false);
+  });
 });

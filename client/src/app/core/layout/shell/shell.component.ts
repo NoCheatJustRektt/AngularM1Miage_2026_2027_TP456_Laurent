@@ -20,12 +20,19 @@ import { map } from 'rxjs';
 import { SEARCH_QUERY_MAX_LENGTH } from '@studyshare/shared';
 
 import { AuthStore } from '../../auth/auth.store';
+import { AccountCardComponent } from '../account-card/account-card.component';
 
 interface NavigationItem {
   label: string;
   icon: string;
   path: string;
   activeOptions: IsActiveMatchOptions;
+}
+
+/** Groupe d'entrées du menu, sous un petit titre. */
+interface NavigationSection {
+  title: string;
+  items: NavigationItem[];
 }
 
 /**
@@ -50,6 +57,7 @@ function navigationItem(label: string, icon: string, path: string): NavigationIt
 @Component({
   selector: 'app-shell',
   imports: [
+    AccountCardComponent,
     MatButtonModule,
     MatIconModule,
     MatListModule,
@@ -72,19 +80,35 @@ export class ShellComponent {
   protected readonly user = this.authStore.user;
 
   // Le menu s'enrichit à chaque étape de la feuille de route (docs/ROADMAP.md).
-  private readonly baseNavigationItems: NavigationItem[] = [
-    navigationItem('Accueil', 'home', '/'),
-    navigationItem('Recherche', 'search', '/search'),
-    navigationItem('Mes fiches', 'description', '/my-sheets'),
-    navigationItem('Amis', 'group', '/friends'),
-    navigationItem('Groupes', 'groups', '/groups'),
+  private readonly baseNavigationSections: NavigationSection[] = [
+    {
+      title: 'Découvrir',
+      items: [
+        navigationItem('Accueil', 'home', '/'),
+        navigationItem('Recherche', 'search', '/search'),
+      ],
+    },
+    { title: 'Mon espace', items: [navigationItem('Mes fiches', 'description', '/my-sheets')] },
+    {
+      title: 'Communauté',
+      items: [
+        navigationItem('Amis', 'group', '/friends'),
+        navigationItem('Groupes', 'groups', '/groups'),
+      ],
+    },
   ];
 
-  /** Les modérateurs ont en plus l'entrée « Modération ». */
-  protected readonly navigationItems = computed(() =>
+  /** Les modérateurs ont en plus la section « Administration ». */
+  protected readonly navigationSections = computed(() =>
     this.user()?.role === 'moderator'
-      ? [...this.baseNavigationItems, navigationItem('Modération', 'gavel', '/moderation')]
-      : this.baseNavigationItems,
+      ? [
+          ...this.baseNavigationSections,
+          {
+            title: 'Administration',
+            items: [navigationItem('Modération', 'gavel', '/moderation')],
+          },
+        ]
+      : this.baseNavigationSections,
   );
 
   protected readonly quickSearch = new FormControl('', { nonNullable: true });

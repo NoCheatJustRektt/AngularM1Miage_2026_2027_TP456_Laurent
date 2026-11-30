@@ -72,7 +72,7 @@ Une fois connecté, chaque page contient :
 
 Les fiches sont affichées sous forme de **cartes** : titre, matière, niveau, auteur, date, une pastille d'état (gris = brouillon, vert = publiée, orange = signalée, bleu = archivée) et un 🔒 si la fiche est privée.
 
-**Apparence (ADR-031) :** couleurs de l'Université Côte d'Azur. La barre du haut est bleue avec un liseré orangé et la marque « StudyShare · MIAGE · Université Côte d'Azur » ; l'entrée active du menu est une pastille bleu clair ; les cartes ont un liseré bleu à gauche, qui passe à l'orangé quand la carte se soulève au survol. Les changements de page se font en fondu. Le site suit le mode clair ou sombre du système, et coupe les animations si le système demande de les réduire.
+**Apparence (ADR-031) :** couleurs de l'Université Côte d'Azur. La barre du haut est bleue avec un liseré orangé et la marque « StudyShare · MIAGE · Université Côte d'Azur » ; le menu latéral range ses entrées en sections (**Découvrir** : Accueil, Recherche ; **Mon espace** : Mes fiches ; **Communauté** : Amis, Groupes ; **Administration** : Modération, pour un modérateur), l'entrée active est une pastille bleu clair avec un repère orangé à gauche, et le bas du menu montre une **carte de mon compte** (initiale, nom, formation et niveau, ou « Modérateur ») qui ouvre mon profil ; les cartes ont un liseré bleu à gauche, qui passe à l'orangé quand la carte se soulève au survol. Les changements de page se font en fondu. Le site suit le mode clair ou sombre du système, et coupe les animations si le système demande de les réduire.
 
 ## Accueil
 

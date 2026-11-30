@@ -100,6 +100,7 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 
 | Date | Étape | Suite | Tests | Réussis | Échoués | Couverture (lignes) | Remarques |
 |---|---|---|---|---|---|---|---|
+| 2026-11-30 | — (menu latéral) | client (62 fichiers) | 289 | 289 | 0 | — | Sections du menu, page courante, carte du compte |
 | 2026-11-30 | — (identité visuelle) | server (26 fichiers) | 308 | 308 | 0 | — | Inchangé (aucun code serveur modifié) |
 | 2026-11-30 | — (identité visuelle) | client (61 fichiers) | 281 | 281 | 0 | — | Styles seulement : aucun test ajouté, aucun test cassé par les nouveaux gabarits |
 | 2026-11-30 | 7 | server (26 fichiers) | 308 | 308 | 0 | 95,3 % | Signalements, seuil, file de modération, décisions, comptes de démonstration |
@@ -121,6 +122,15 @@ GitHub Actions (`.github/workflows/ci.yml`) lance `npm run lint` et `npm test` �
 | 2026-11-04 | 0 (correctif) | server (6 fichiers) | 39 | 39 | 0 | — | URI factices sans identifiants dans `env.spec.ts` ; ajout du cas `mongodb://` local |
 | 2026-11-04 | 0 | server (6 fichiers) | 38 | 38 | 0 | 95,2 % (instructions 92,6 %) | Seule partie peu couverte : `logger.ts`, muet pendant les tests |
 | 2026-11-04 | 0 | client (4 fichiers) | 11 | 11 | 0 | 97,0 % (instructions 96,5 %) | — |
+
+### Menu latéral (2026-11-30)
+
+| Fichier de test | Ce qui est vérifié |
+|---|---|
+| `client/src/app/core/layout/shell/shell.component.spec.ts` (4 nouveaux cas) | Sections « Découvrir », « Mon espace », « Communauté », et « Administration » pour un modérateur seulement ; `aria-current="page"` sur la seule entrée active ; carte du compte présente avec un lien vers le profil ; sur téléphone, un clic sur la carte referme le menu |
+| `client/src/app/core/layout/account-card/account-card.component.spec.ts` (4) | Initiale, nom, lien et libellé accessible ; « Étudiant » par défaut ; « MIAGE · M1 » avec formation et niveau ; « Modérateur » en priorité |
+
+**Vérification dans le navigateur :** sur une instance temporaire (API en mémoire sur le port 3001, Angular sur 4300), connecté avec le compte modérateur de démonstration. À 1280 × 800 en clair : quatre sections, entrée active en pastille avec repère orangé, carte du compte en bas (y = 698 px) et mention de l'université dessous, dans la hauteur de l'écran. En sombre à 375 × 812 : menu en surimpression, couleurs lisibles, aucun défilement horizontal. Vérifié avant de sortir la carte dans `AccountCardComponent` (mêmes styles, déplacés). Une première suite client lancée pendant que l'instance temporaire tournait a eu 4 échecs dus à la charge ; deux relances complètes passent.
 
 ### Identité visuelle (2026-11-30)
 

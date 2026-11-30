@@ -254,8 +254,10 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
 │           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral en sections (replié sur téléphone, entrée active sur ses sous-pages) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
+│           │       ├── account-card/           ✅ carte du compte en bas du menu latéral (initiale, nom, formation ou rôle, lien vers le profil)
+│           │       │   ├── account-card.component.ts | .html | .scss | .spec.ts
 │           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
 │           ├── shared/                         réutilisable, sans logique métier

@@ -1330,3 +1330,37 @@ Il faut une interface propre, fluide...
 
 **Points en suspens :** vérifier les pages connectées dans le navigateur ; choix de l'utilisateur entre mode sombre automatique et mode clair forcé ; validation avant fusion dans `develop`.
 
+
+---
+
+## Prompt n°40 — 2026-11-30 20:19:42
+
+### Prompt
+
+````text
+Améliore le style de la side-bar
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** menu latéral repensé : entrées rangées en sections, entrée active mieux marquée, carte du compte en bas, mention de l'université, sur la branche `enhancement/visual-identity`.
+
+**Étape :** amélioration hors étape (identité visuelle, ADR-031).
+
+**Actions réalisées :**
+- Entrées regroupées en sections titrées : « Découvrir » (Accueil, Recherche), « Mon espace » (Mes fiches), « Communauté » (Amis, Groupes), « Administration » (Modération, modérateurs seulement).
+- Entrées de 44 px aux coins arrondis ; l'entrée active est une pastille bleu clair, en gras, avec un repère orangé à gauche ; au survol, l'icône passe au bleu et glisse légèrement ; `aria-current="page"` sur l'entrée active.
+- Fond du menu en léger dégradé ; carte du compte poussée en bas (pastille bleue cerclée d'orangé avec l'initiale, nom, formation et niveau ou « Modérateur », chevron), qui ouvre le profil et referme le menu sur téléphone ; mention « MIAGE · Université Côte d'Azur » dessous.
+- Carte sortie dans `AccountCardComponent` : les styles de la structure de page dépassaient le budget de 4 ko du build (5,2 ko).
+- Vérification dans le navigateur sur une instance temporaire (API en mémoire sur le port 3001, Angular sur 4300, lancée hors de `server/.env`), car l'API de l'utilisateur utilise sa vraie base où le compte de démonstration n'existe pas. Instance arrêtée ensuite.
+
+**Fichiers créés ou modifiés :**
+- `client/src/app/core/layout/shell/shell.component.ts`, `.html`, `.scss`, `.spec.ts` — sections, styles du menu, nouveaux tests
+- `client/src/app/core/layout/account-card/account-card.component.ts`, `.html`, `.scss`, `.spec.ts` — nouveau composant et ses tests
+- `docs/ARCHITECTURE.md`, `docs/FONCTIONNALITES.md`, `docs/TESTS.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** aucune nouvelle ADR (application d'ADR-031).
+
+**Tests :** 8 cas ajoutés (4 dans la structure de page, 4 pour la carte du compte). `npm run lint` OK ; `npm test -w client` : 289/289 ; `npm run build` OK, sans avertissement de budget. Une première suite lancée sous charge a eu 4 échecs passagers ; deux relances passent.
+
+**Points en suspens :** validation de la branche `enhancement/visual-identity` avant fusion dans `develop` ; choix entre mode sombre automatique et mode clair forcé.

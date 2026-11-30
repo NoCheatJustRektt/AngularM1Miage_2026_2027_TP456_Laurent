@@ -147,21 +147,108 @@
   background: transparent;
 }
 
-// Menu latéral : entrée active en « pilule » bleue, survol doux.
+// Menu latéral : sections titrées, entrée active en pastille avec un repère orangé,
+// carte du compte en bas.
 .sidenav {
-  width: 248px;
-  padding: 12px 8px;
+  width: 256px;
   border-right: 1px solid var(--mat-sys-outline-variant);
-  background: var(--mat-sys-surface-container-low);
+  background: linear-gradient(
+    180deg,
+    var(--mat-sys-surface-container-low),
+    var(--mat-sys-surface-container) 100%
+  );
 
-  --mat-list-active-indicator-shape: 999px;
+  --mat-list-active-indicator-shape: 12px;
   --mat-list-active-indicator-color: var(--mat-sys-primary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-surface-variant);
+  --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-primary);
+  --mat-list-list-item-label-text-weight: 500;
+  --mat-list-list-item-one-line-container-height: 44px;
+}
 
-  a {
-    margin-bottom: 2px;
-    border-radius: 999px;
-    transition: background-color var(--app-transition);
+// Le contenu occupe toute la hauteur : la carte du compte reste en bas du menu.
+.sidenav-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 8px 12px 16px;
+}
+
+.nav {
+  padding: 0;
+}
+
+.nav-section {
+  margin: 0;
+  padding: 16px 12px 6px;
+  height: auto;
+  font: var(--mat-sys-label-small);
+  font-family: var(--mat-sys-label-small-font);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.nav-item {
+  position: relative;
+  margin-bottom: 2px;
+  border-radius: 12px;
+  transition: background-color var(--app-transition);
+
+  mat-icon {
+    transition:
+      color var(--app-transition),
+      transform var(--app-transition);
   }
+
+  &:hover mat-icon {
+    transform: translateX(2px);
+  }
+
+  // Repère orangé à gauche de l'entrée active.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--uca-amber);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition:
+      opacity var(--app-transition),
+      transform var(--app-transition);
+  }
+
+  &.mdc-list-item--activated {
+    --mat-list-list-item-leading-icon-color: var(--mat-sys-on-primary-container);
+    --mat-list-list-item-label-text-color: var(--mat-sys-on-primary-container);
+    --mat-list-list-item-label-text-weight: 600;
+
+    &::after {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+// Carte du compte (AccountCardComponent), poussée en bas du menu.
+.account {
+  margin-top: auto;
+}
+
+.sidenav-footer {
+  margin: 12px 0 0;
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+  opacity: 0.8;
 }
 
 .content {
