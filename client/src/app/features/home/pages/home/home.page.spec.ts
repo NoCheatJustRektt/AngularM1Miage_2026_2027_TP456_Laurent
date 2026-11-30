@@ -9,6 +9,7 @@ import type { HealthResponse, Paginated, SharedSheet, SheetSummary } from '@stud
 import { TEST_OTHER_USER, TEST_SHEET_SUMMARY } from '../../../../../testing/fixtures';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HealthApi } from '../../../../core/health/health.api';
+import { ActivityApi } from '../../../activity/data/activity.api';
 import { HomeApi } from '../../data/home.api';
 import { HomePage } from './home.page';
 
@@ -29,6 +30,11 @@ async function createPage(
       provideRouter([]),
       { provide: HealthApi, useValue: healthApi },
       { provide: HomeApi, useValue: homeApi },
+      // Le fil d'activité a ses propres tests : ici, un fil vide.
+      {
+        provide: ActivityApi,
+        useValue: { getFeed: () => of({ items: [], page: 1, limit: 10, total: 0 }) },
+      },
       { provide: AuthStore, useValue: { user: signal({ username: 'lea.martin' }) } },
     ],
   }).compileComponents();
@@ -145,5 +151,12 @@ describe('HomePage', () => {
     expect(element.querySelector('.shared')?.textContent).toContain(
       "Aucune fiche partagée avec vous pour l'instant.",
     );
+  });
+
+  it('affiche la section « Activité de mes amis »', async () => {
+    const { element } = await createPage(() => of({ status: 'ok', uptime: 1 }));
+
+    expect(element.querySelector('.activity h2')?.textContent).toBe('Activité de mes amis');
+    expect(element.querySelector('.activity app-activity-feed')).not.toBeNull();
   });
 });

@@ -31,7 +31,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | 3. Découverte | Fiches récemment ajoutées, recherche plein texte, filtres, tri, pagination | ✅ Terminée |
 | 4. Amis | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ Terminée |
 | 5. Groupes et partage | Groupes, partage avec un ami ou un groupe, arrêt du partage, « Partagées avec moi » | ✅ Terminée |
-| 6 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 6. Fil d'activité | Bus d'événements, activités des amis sur l'accueil | ✅ Terminée |
+| 7 et 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
@@ -133,6 +134,20 @@ Tant que la base MongoDB Atlas n'est pas branchée, l'API tourne avec une base e
 - Un test de recherche existant échouait par intermittence : il n'attendait pas la construction de l'index texte.
 - Dans les tests, la fenêtre de partage utilisait le vrai service de fenêtres de Material au lieu du faux : un composant qui importe `MatDialogModule` fournit son propre `MatDialog`.
 
+### Étape 6 — Fil d'activité
+
+**Objectif :** donner envie de revenir : voir sur l'accueil ce que font ses amis.
+
+**Réalisé :**
+- **Bus d'événements** typé (`core/events.ts`) : les fiches, les amis et les groupes annoncent ce qui s'est passé ; le module d'activité écoute et enregistre, sans que les autres modules dépendent de lui. Les écouteurs sont attendus avant la réponse, et leur échec ne fait jamais échouer l'action.
+- **Activités** : fiche publiée, amitié acceptée, membre ajouté à un groupe ; conservées 90 jours (index TTL).
+- **Fil** (`GET /api/activity/feed`) : seulement les activités de mes amis ; une fiche n'y apparaît que si je peux la voir (même règle d'accès, partages compris) ; un ajout à un groupe seulement si j'en fais partie. Les activités devenues fausses sont retirées (ADR-029).
+- **Angular** : section **Activité de mes amis** sur l'accueil, phrases en français (« Léa vous a ajouté au groupe BDD M1 »), liens, « Voir plus ».
+
+**Difficultés :**
+- Le fil doit rester juste quand une fiche change d'état ou qu'un partage s'arrête : plutôt que de modifier les activités, la règle d'accès est appliquée au moment de la lecture.
+- Afficher les ajouts à n'importe quel groupe aurait dévoilé la composition de groupes privés : ils ne sont visibles que par les membres.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -170,7 +185,8 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Recherche par mots-clés, matière, niveau, type de fichier ; tri ; pagination | 3 | ✅ |
 | Amis : recherche d'étudiants, invitations, liste, retrait ; profils | 4 | ✅ |
 | Groupes ; partage avec un ami ou un groupe ; **arrêt du partage** ; « Partagées avec moi » | 5 | ✅ |
-| Fil d'activité, modération | 6 à 8 | 🔲 |
+| Fil d'activité des amis sur l'accueil | 6 | ✅ |
+| Modération | 7 et 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -178,6 +194,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 6) | Serveur | 288 | 288 | 0 | 96,4 % |
+| 2026-11-30 (étape 6) | Client | 264 | 264 | 0 | 78,4 % |
 | 2026-11-30 (étape 5) | Serveur | 271 | 271 | 0 | 96,2 % |
 | 2026-11-30 (étape 5) | Client | 256 | 256 | 0 | 79,3 % |
 | 2026-11-30 (étape 4) | Serveur | 237 | 237 | 0 | 95,3 % |
@@ -191,7 +209,7 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) de l'étape 4 (invitations, acceptation, annulation, retrait, profils) et de l'étape 5 (groupes, partage, arrêt du partage vérifié du côté du destinataire, départ d'un groupe) ont aussi été vérifiés à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) de l'étape 4 (invitations, acceptation, annulation, retrait, profils) de l'étape 5 (groupes, partage, arrêt du partage vérifié du côté du destinataire, départ d'un groupe) et de l'étape 6 (fil d'activité) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 

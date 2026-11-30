@@ -225,3 +225,12 @@
 - **Options :** un script `npm run seed` à lancer à la main (inutile : la base en mémoire disparaît avec le processus qui l'a créée) ; **créer le compte au démarrage de l'API** quand elle utilise la base en mémoire ; un compte codé en dur dans l'authentification (refusé : contournerait les règles).
 - **Décision :** `server.ts` appelle `ensureDemoAccount()` (`src/dev/demo-account.ts`) seulement si `MONGODB_URI` est absente. Le compte passe par le service d'inscription (mot de passe haché, règles habituelles) et reçoit un profil. Ses identifiants sont publics, dans `README.md` ; les journaux n'affichent que l'e-mail.
 - **Conséquences :** on se connecte dès le lancement de `npm run dev`. Le compte n'existe jamais avec une vraie base ni en production (où `MONGODB_URI` est obligatoire). Il ne crée ni amis ni fiches : les autres données restent à créer à la main, et sont perdues au redémarrage.
+
+## ADR-029 — Fil d'activité : écouteurs du bus, règle d'accès appliquée à la lecture
+
+- **Contexte :** ADR-011 prévoit un bus d'événements et un fil d'activité des amis. Il reste à décider ce que le fil montre et comment il reste juste quand les fiches, les amitiés et les groupes changent.
+- **Décision :**
+  - `core/events.ts` : bus typé (`AppEvents`), écouteurs **attendus** dans l'ordre ; l'erreur d'un écouteur est journalisée et ne fait jamais échouer l'action. Les écouteurs du fil sont abonnés une seule fois par `createApp()`.
+  - **Visibilité calculée à la lecture** : le fil ne garde que les activités de mes amis, et une fiche publiée seulement si je peux la voir aujourd'hui (`buildVisibleSheetsFilter`, partages compris) ; une fiche dépubliée, archivée ou dont le partage est arrêté disparaît donc du fil sans rien modifier. Un ajout à un groupe n'est visible que par les membres du groupe, pour ne pas dévoiler la composition des autres groupes.
+  - **Tenue à jour à l'écriture** : une seule activité par fiche publiée (une republication remplace la précédente) ; les activités qui deviennent fausses sont supprimées (fiche supprimée, amitié rompue, groupe supprimé). L'index TTL efface le reste après 90 jours.
+- **Conséquences :** le fil respecte la règle d'accès sans la dupliquer. Les modules n'importent pas le module d'activité. Le calcul du fil demande quelques requêtes (amis, groupes, fiches visibles) avant la requête paginée, suffisant à l'échelle du projet.

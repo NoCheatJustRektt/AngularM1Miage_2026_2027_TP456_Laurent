@@ -884,3 +884,98 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 6 (fil d'activité) à démarrer.
+
+---
+
+## Prompt n°26 — 2026-11-30 02:45:37
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub (compte de démonstration), à la demande de l'utilisateur.
+
+**Étape :** hors étapes — compte de démonstration (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`e1750fa..8318263`). `main` n'a pas été touchée.
+- Compte rendu rédigé au début de la branche suivante, `feature/06-activity-feed` (le garde-fou interdit de modifier des fichiers sur `develop`).
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 6 à démarrer.
+
+---
+
+## Prompt n°27 — 2026-11-30 18:51:17
+
+### Prompt
+
+````text
+On commence l'étape 6
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation de l'étape 6 (fil d'activité) sur la branche `feature/06-activity-feed` : bus d'événements, activités, fil des amis filtré par la règle d'accès, section sur l'accueil.
+
+**Étape :** 6 — Fil d'activité.
+
+**Actions réalisées :**
+- **Partagé :** `activity.constants.ts` (`ACTIVITY_TYPES`, `ACTIVITY_RETENTION_DAYS`) et `activity.types.ts` (`Activity`).
+- **Serveur :** `core/events.ts` (bus typé, écouteurs attendus, erreurs journalisées) ; module `activity` (modèle avec index TTL, écouteurs, service du fil, controller, route) ; événements émis par `sheet.service` (publication, suppression), `friend.service` (amitié acceptée, y compris par invitation croisée, et retirée) et `group.service` (membre ajouté, groupe supprimé) ; `listFriendIds` et `summarizeSheets` extraits pour être réutilisés ; écouteurs abonnés par `createApp()`.
+- **Règles ajoutées à la conception :** un ajout à un groupe n'est visible que par les membres du groupe ; une seule activité par fiche publiée ; activités devenues fausses supprimées (ADR-029).
+- **Client :** fonctionnalité `activity` (API, store fourni par le composant, composant `activity-feed` avec « Voir plus ») ; section « Activité de mes amis » sur l'accueil.
+- **Vérification dans le navigateur** avec le compte de démonstration et deux comptes de test ; l'onglet de l'aperçu ayant été fermé entre-temps, un nouvel onglet a été ouvert.
+- Commits : `feat(activity): add event bus, activity listeners and friends activity feed`, `feat(activity): show the friends activity feed on the home page`, puis la documentation.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/activity.constants.ts`, `shared/src/types/activity.types.ts`, `shared/src/index.ts`
+- `server/src/core/events.ts` (+ spec), `server/src/modules/activity/*` (nouveau), `server/src/modules/sheets/sheet.service.ts`, `sheet-search.service.ts`, `server/src/modules/friends/friend.service.ts`, `server/src/modules/groups/group.service.ts`, `server/src/app.ts`
+- `client/src/app/features/activity/*` (nouveau), `client/src/app/features/home/pages/home/*`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/MODELE_DONNEES.md`, `docs/FONCTIONNALITES.md`, `docs/SECURITE.md`, `docs/CONVENTIONS.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/ROADMAP.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-029 (visibilité calculée à la lecture, ajouts de groupe visibles par les membres seulement, une activité par fiche, suppression des activités devenues fausses).
+
+**Tests :** 14 tests serveur et 8 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 288/288 (lignes 96,4 %), client 264/264 (lignes 78,4 %) ; `npm run build` OK.
+
+**Points en suspens :** validation de la fusion de `feature/06-activity-feed` dans `develop` ; serveur Angular resté actif sur le port 4200 (pid 21300).
+
+---
+
+## Prompt n°28 — 2026-11-30 19:01:31
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 6 par l'utilisateur, puis fusion de `feature/06-activity-feed` dans `develop`.
+
+**Étape :** 6 — Fil d'activité (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/06-activity-feed` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°28
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 288 tests serveur et 264 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 7 (modération : signalements, seuil, file de modération) à démarrer.

@@ -81,7 +81,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           ├── friendship.types.ts             ✅ UserSearchResult, UserProfile, FriendRequest, FriendRequestResponse, corps des requêtes
 │           ├── group.types.ts                  ✅ Group, GroupRef, Share, SharedSheet, corps des requêtes (groupes et partages)
 │           ├── report.types.ts                 🔲 étape 7 — Report, ReportReason, ReportStatus
-│           └── activity.types.ts               🔲 étape 6 — Activity, ActivityType
+│           └── activity.types.ts               ✅ Activity (avec ACTIVITY_TYPES et ACTIVITY_RETENTION_DAYS dans constants/activity.constants.ts)
 │
 ├── server/                                     ✅ API Express (paquet @studyshare/server)
 │   ├── package.json                            ✅ scripts dev (tsx watch), build (tsc), start, test, test:coverage
@@ -104,7 +104,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── core/
 │       │   ├── db.ts                           ✅ connexion, déconnexion, test de santé Mongoose ; sanitizeFilter activé
 │       │   ├── errors.ts                       ✅ classe AppError(status, code, message, details), isDuplicateKeyError()
-│       │   ├── events.ts                       🔲 étape 6 — bus d'événements interne typé (sheet.published, …)
+│       │   ├── events.ts                       ✅ bus d'événements interne typé : on(), emit() (écouteurs attendus, échecs journalisés) (+ spec)
 │       │   ├── logger.ts                       ✅ journalisation (muette pendant les tests, sans données sensibles)
 │       │   └── middlewares/
 │       │       ├── auth.middleware.ts          ✅ requireAuth (jeton + utilisateur relu en base), requireRole(), getAuthenticatedUser()
@@ -187,14 +187,13 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── share.service.ts            ✅ lister, partager (ami ou groupe dont je suis membre), arrêter un partage (propriétaire)
 │       │   │   ├── share.schemas.ts            ✅
 │       │   │   └── share.routes.spec.ts        ✅ règle d'accès avec partages, arrêt effectif, cascades
-│       │   ├── activity/                       🔲 étape 6
-│       │   │   ├── activity.model.ts
-│       │   │   ├── activity.listeners.ts       écoute le bus d'événements et enregistre les activités
-│       │   │   ├── activity.routes.ts
-│       │   │   ├── activity.controller.ts
-│       │   │   ├── activity.service.ts
-│       │   │   ├── activity.service.spec.ts
-│       │   │   └── activity.routes.spec.ts
+│       │   ├── activity/                       ✅ étape 6
+│       │   │   ├── activity.model.ts           ✅ index TTL (90 jours), index { actor, createdAt }
+│       │   │   ├── activity.listeners.ts       ✅ écoute le bus (abonné par createApp) : enregistre et retire les activités
+│       │   │   ├── activity.routes.ts          ✅ GET /api/activity/feed
+│       │   │   ├── activity.controller.ts      ✅
+│       │   │   ├── activity.service.ts         ✅ fil : activités de mes amis, filtrées par la règle d'accès
+│       │   │   └── activity.routes.spec.ts     ✅ événements émis par les vraies routes, règles du fil
 │       │   └── moderation/                     🔲 étape 7
 │       │       ├── report.model.ts
 │       │       ├── moderation.routes.ts
@@ -284,7 +283,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │       ├── auth-page.scss      mise en page commune (carte centrée)
 │               │       ├── login/              login.page.ts | .html | .spec.ts
 │               │       └── register/           register.page.ts | .html | .spec.ts
-│               ├── home/                       ✅ salutation, « Récemment ajoutées », « Partagées avec moi », état du serveur ; activité à l'étape 6
+│               ├── home/                       ✅ salutation, « Récemment ajoutées », « Partagées avec moi », « Activité de mes amis », état du serveur
 │               │   ├── home.routes.ts
 │               │   ├── data/home.api.ts        ✅ GET /api/sheets/recent, GET /api/sheets/shared-with-me (+ spec)
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
@@ -328,9 +327,9 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │   └── components/
 │               │       ├── group-form-dialog/  ✅ création et modification (nom, description)
 │               │       └── member-picker/      ✅ ajout d'un ami qui n'est pas encore membre
-│               ├── activity/                   🔲 étape 6
-│               │   ├── data/activity.api.ts
-│               │   └── components/activity-feed/   utilisé dans la page d'accueil
+│               ├── activity/                   ✅ étape 6
+│               │   ├── data/                   activity.api.ts, activity.store.ts (pages mises bout à bout ; fourni par le composant) (+ spec)
+│               │   └── components/activity-feed/   ✅ fil sur la page d'accueil, « Voir plus »
 │               ├── moderation/                 🔲 étape 7
 │               │   ├── moderation.routes.ts
 │               │   ├── data/moderation.api.ts
@@ -382,7 +381,7 @@ Requête HTTP
   → *.service.ts ──→ *.policy.ts / *.state.ts (règles)
                  ──→ *.model.ts (MongoDB)
                  ──→ storage (Supabase)
-                 ──→ events.emit('sheet.published', …) ──→ activity.listeners.ts
+                 ──→ events.emit('sheet.published', …) ──→ activity.listeners.ts (attendus avant la réponse)
   ← réponse JSON (via *.mapper.ts)
 
 Toute erreur levée ──→ error-handler.middleware.ts ──→ { "error": { "code", "message" } }

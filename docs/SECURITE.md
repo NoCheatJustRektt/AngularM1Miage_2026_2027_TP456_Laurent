@@ -42,6 +42,7 @@
 | Arrêt du partage effectif | Arrêter un partage, retirer un ami, quitter ou supprimer un groupe retire l'accès **immédiatement** : la règle est recalculée à chaque requête (lecture, téléchargement, listes). Les liens de téléchargement déjà délivrés expirent en 5 minutes au plus | ✅ |
 | Groupes | Un groupe n'est visible que par ses membres (404 sinon) ; seul le créateur le modifie, le supprime et ajoute des membres, et seulement parmi ses amis | ✅ |
 | Amitiés | Seul le destinataire répond à une invitation, seul l'expéditeur l'annule (404 sinon, sans dire qu'elle existe) ; on ne peut pas s'inviter soi-même ; un seul lien par paire (index unique) | ✅ |
+| Fil d'activité | Une fiche n'y apparaît que si le lecteur peut la voir (même règle d'accès, partages compris) ; un ajout à un groupe n'y apparaît que pour les membres de ce groupe ; les activités devenues fausses (fiche supprimée, amitié rompue, groupe supprimé) sont retirées (testé) | ✅ |
 | Profils publics | Les profils, la recherche d'utilisateurs et les invitations ne renvoient que `PublicUser` : jamais d'e-mail, de rôle ni de quota (testé) | ✅ |
 | Tests dédiés | Chaque cas de la règle d'accès a un test, y compris les refus et les partages directs et de groupe (`sheet.policy.spec.ts`, `sheet.routes.spec.ts`, `share.routes.spec.ts`, `group.routes.spec.ts`) | ✅ |
 

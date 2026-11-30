@@ -16,7 +16,7 @@
 | 3 | **Découverte** | Fiches récentes, recherche, filtres, pagination, accueil | ✅ |
 | 4 | **Amis** | Recherche d'utilisateurs, invitations, liste d'amis, profils | ✅ |
 | 5 | **Groupes et partage** | Groupes, fenêtre de partage, arrêt du partage, « Partagées avec moi » | ✅ |
-| 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | 🔲 |
+| 6 | **Fil d'activité** | Bus d'événements, activités, fil sur l'accueil | ✅ |
 | 7 | **Modération** | Signalements, seuil, file de modération | 🔲 |
 | 8 | **Déploiement et finitions** | Render + Atlas + Supabase, bonus, rapport final | 🔲 |
 
@@ -122,12 +122,18 @@
 
 **Reporté :** activités « a partagé » et « a ajouté au groupe » (étape 6) ; page complète « Partagées avec moi » (l'accueil en montre 6).
 
-## 🔲 Étape 6 — Fil d'activité
+## ✅ Étape 6 — Fil d'activité (2026-11-30, branche `feature/06-activity-feed`)
 
-- [ ] Bus d'événements `core/events.ts`, modèle `Activity` (TTL 90 jours), `activity.listeners.ts`
-- [ ] `GET /api/activity/feed`
-- [ ] Angular : composant `activity-feed` sur l'accueil
-- [ ] Tests : seules les activités des amis ; une fiche privée non partagée n'apparaît pas dans le fil
+- [x] Bus d'événements `core/events.ts`, modèle `Activity` (TTL 90 jours), `activity.listeners.ts` (ADR-029)
+- [x] Événements émis par les fiches (publication, suppression), les amis (amitié acceptée, retirée) et les groupes (membre ajouté, groupe supprimé)
+- [x] `GET /api/activity/feed`
+- [x] Angular : composant `activity-feed` sur l'accueil, avec « Voir plus »
+- [x] Tests : seules les activités des amis ; une fiche privée non partagée n'apparaît pas dans le fil ; partage arrêté ; groupes ; cascades
+- [x] Vérification dans le navigateur (ordinateur et téléphone)
+
+**Résultat :** l'accueil montre ce que font mes amis : fiches publiées que je peux voir, nouvelles amitiés, ajouts à mes groupes. `npm test` (552 tests), `npm run lint` et `npm run build` passent.
+
+**Reporté :** activité « a partagé une fiche » (non prévue) ; notifications (le bus permettra de les ajouter).
 
 ## 🔲 Étape 7 — Modération
 
