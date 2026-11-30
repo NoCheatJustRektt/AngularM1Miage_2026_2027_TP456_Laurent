@@ -1,9 +1,22 @@
 <section class="welcome">
-  <h1>Bonjour {{ username() }}, bienvenue sur StudyShare</h1>
-  <p>
-    Partagez vos fiches de révision avec vos amis et vos groupes, et retrouvez celles des autres
-    étudiants.
-  </p>
+  <div class="welcome-text">
+    <p class="eyebrow">MIAGE · Université Côte d'Azur</p>
+    <h1>Bonjour {{ username() }}, bienvenue sur StudyShare</h1>
+    <p>
+      Partagez vos fiches de révision avec vos amis et vos groupes, et retrouvez celles des autres
+      étudiants.
+    </p>
+  </div>
+  <div class="welcome-actions">
+    <a mat-flat-button class="cta" routerLink="/sheets/new">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nouvelle fiche
+    </a>
+    <a mat-stroked-button class="secondary-cta" routerLink="/search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      Rechercher
+    </a>
+  </div>
 </section>
 
 <section class="recent" aria-labelledby="recent-title">

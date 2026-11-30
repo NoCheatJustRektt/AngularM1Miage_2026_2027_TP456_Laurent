@@ -12,7 +12,7 @@ const CONFIG_PATH = join(HOOKS_DIR, 'prompt-log.config.json');
 const REPORT_PATH = join(PROJECT_DIR, 'docs', 'RAPPORT_IA.md');
 const ENTRY_TITLE_PATTERN = /^## Prompt n°\d+/gm;
 const AUTOMATED_MESSAGE_PATTERN =
-  /^<(task-notification|side-sessions-event|ci-monitor-event)[\s>]|^\[SYSTEM NOTIFICATION/;
+  /^<(task-notification|side-sessions-event|ci-monitor-event|agent-message)[\s>]|^\[SYSTEM NOTIFICATION/;
 
 function readStdin() {
   return new Promise((resolve) => {

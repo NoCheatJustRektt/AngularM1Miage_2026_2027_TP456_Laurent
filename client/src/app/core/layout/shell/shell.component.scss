@@ -4,21 +4,65 @@
   height: 100%;
 }
 
+// Barre du haut aux couleurs de l'Université Côte d'Azur : bleu UCA, liseré orangé.
 .toolbar {
   position: relative;
   z-index: 2;
   gap: 8px;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
+  height: 64px;
+  border-bottom: 3px solid var(--uca-amber);
+  background: linear-gradient(90deg, var(--uca-blue-dark), var(--uca-blue));
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: inherit;
   text-decoration: none;
-  font: var(--mat-sys-title-large);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--uca-amber);
+  color: var(--uca-blue-dark);
+  transition: transform var(--app-transition);
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: var(--mat-sys-title-large-font);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
 }
 
 .spacer {
@@ -31,15 +75,24 @@
   color: inherit;
 }
 
+.new-sheet {
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+}
+
 .quick-search {
   display: flex;
   align-items: center;
   gap: 8px;
   width: min(360px, 40vw);
-  padding: 0 12px;
-  border-radius: 24px;
-  background: var(--mat-sys-surface-container-lowest);
-  color: var(--mat-sys-on-surface-variant);
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 85%);
+  transition:
+    background-color var(--app-transition),
+    color var(--app-transition);
 
   input {
     flex: 1;
@@ -48,12 +101,23 @@
     border: none;
     outline: none;
     background: transparent;
-    color: var(--mat-sys-on-surface);
+    color: inherit;
     font: var(--mat-sys-body-large);
+
+    &::placeholder {
+      color: rgb(255 255 255 / 70%);
+    }
   }
 
+  // Au focus, le champ devient blanc pour bien lire ce qu'on tape.
   &:focus-within {
-    outline: 2px solid var(--mat-sys-primary);
+    background: #ffffff;
+    color: var(--uca-blue);
+    outline: 2px solid var(--uca-amber);
+
+    input::placeholder {
+      color: #5c5f61;
+    }
   }
 }
 
@@ -61,7 +125,8 @@
 // la recherche rapide prend la place des libellés.
 @media (max-width: 799px) {
   .username,
-  .new-sheet-label {
+  .new-sheet-label,
+  .brand-tagline {
     display: none;
   }
 
@@ -71,18 +136,51 @@
     min-width: 40px;
     padding: 0 8px;
   }
+
+  .new-sheet {
+    border: none;
+  }
 }
 
 .container {
   flex: 1;
+  background: transparent;
 }
 
+// Menu latéral : entrée active en « pilule » bleue, survol doux.
 .sidenav {
-  width: 240px;
+  width: 248px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+
+  --mat-list-active-indicator-shape: 999px;
+  --mat-list-active-indicator-color: var(--mat-sys-primary-container);
+
+  a {
+    margin-bottom: 2px;
+    border-radius: 999px;
+    transition: background-color var(--app-transition);
+  }
 }
 
 .content {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 28px 24px 48px;
+  animation: page-enter 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 599px) {
+  .content {
+    padding: 20px 16px 40px;
+  }
+}
+
+// Arrivée de la page : léger fondu vers le haut.
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

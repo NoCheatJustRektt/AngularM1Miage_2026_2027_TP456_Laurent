@@ -1282,3 +1282,51 @@ Donc dans mon .env, dans "SUPABASE_SERVICE_ROLE_KEY" je met quoi ?
 **Tests :** aucun.
 
 **Points en suspens :** configuration choisie par l'utilisateur pour le local ; préparation de `render.yaml` à sa demande.
+
+---
+
+## Prompt n°39 — 2026-11-30 20:08:48
+
+### Prompt
+
+````text
+Il faut faire une amélioration du style visuel de l'ensemble du site. Prends en exemple les couleurs de la MIAGE de l'université côte d'Azur.
+
+Il faut une interface propre, fluide...
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** nouvelle identité visuelle de tout le site aux couleurs de l'Université Côte d'Azur (thème Material 3 généré, polices, barre du haut, menu, cartes, accueil, connexion et inscription), avec mode sombre automatique et transitions fluides, sur la branche `enhancement/visual-identity`.
+
+**Étape :** amélioration hors étape (entre les étapes 7 et 8).
+
+**Actions réalisées :**
+- Recherche des couleurs : aucune charte publiée en ligne ; couleurs relevées dans les variables CSS de univ-cotedazur.fr avec le navigateur intégré : bleu `#004864`, orangé `#F9B054`, framboise `#C10045`, gris chaud `#F1F0EF`, police « Brother 1816 » (commerciale, remplacée par Outfit et Inter).
+- Palettes Material 3 générées par `ng generate @angular/material:theme-color` (bleu en primaire, orangé en tertiaire) ; fichier déplacé dans `src/theme/` (le générateur avait collé le chemin).
+- `styles.scss` réécrit : thème, typographie, primaire forcé au bleu exact en clair, variables `--uca-*` et `--app-*`, cartes arrondies avec ombre, focus clavier orangé, transitions de page, respect de « réduire les animations ».
+- Barre du haut en dégradé bleu avec liseré orangé et nouvelle marque ; recherche rapide translucide ; menu latéral en pastilles ; arrivée des pages en fondu.
+- Cartes de fiches (liseré, soulèvement au survol), pastilles d'état adaptées au mode sombre, état vide avec icône en pastille.
+- Accueil : bandeau bleu avec boutons « Nouvelle fiche » et « Rechercher », titres de section soulignés d'orangé.
+- Connexion et inscription : panneau d'accueil bleu à gauche, formulaire à droite ; bandeau compact sur téléphone.
+- Correction du hook de journalisation : les rapports d'agents (`<agent-message>`) étaient enregistrés comme des prompts (fausse entrée n°40 supprimée).
+- Vérification dans le navigateur de la page de connexion en clair, en sombre et sur téléphone. Les pages connectées n'ont pas pu être vues : l'API lancée utilise une base où le compte de démonstration n'existe pas.
+
+**Fichiers créés ou modifiés :**
+- `client/src/theme/_theme-colors.scss` — nouveau : palettes générées
+- `client/src/styles.scss` — thème UCA et styles globaux
+- `client/src/index.html` — polices Inter et Outfit
+- `client/src/app/app.config.ts` — `withViewTransitions()`
+- `client/src/app/core/layout/shell/shell.component.html` et `.scss` — barre du haut, marque, menu
+- `client/src/app/features/home/pages/home/home.page.html` et `.scss` — bandeau d'accueil
+- `client/src/app/features/auth/pages/auth-page.scss`, `login/login.page.*`, `register/register.page.*` — panneau d'accueil
+- `client/src/app/shared/ui/sheet-card/sheet-card.component.scss`, `status-badge/status-badge.component.scss`, `empty-state/empty-state.component.ts` — cartes, pastilles, état vide
+- `.claude/hooks/log-prompt.mjs` — messages `<agent-message>` ignorés
+- `docs/DECISIONS.md` (ADR-031), `docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`, `docs/FONCTIONNALITES.md`, `docs/TESTS.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-031 — identité visuelle UCA (palettes générées, variables de marque, polices Outfit et Inter, mode sombre automatique, transitions de page).
+
+**Tests :** `npm run lint` OK ; `npm test` : serveur 308/308, client 281/281 ; `npm run build` OK. Pas de nouveau test (styles seulement).
+
+**Points en suspens :** vérifier les pages connectées dans le navigateur ; choix de l'utilisateur entre mode sombre automatique et mode clair forcé ; validation avant fusion dans `develop`.
+

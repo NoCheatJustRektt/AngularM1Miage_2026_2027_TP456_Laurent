@@ -218,9 +218,11 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │   ├── public/
 │   │   └── favicon.ico                         ✅
 │   └── src/
-│       ├── index.html                          ✅ langue fr, polices Roboto et Material Icons
+│       ├── index.html                          ✅ langue fr, polices Inter, Outfit et Material Icons
 │       ├── main.ts                             ✅
-│       ├── styles.scss                         ✅ thème Angular Material 3, styles globaux
+│       ├── styles.scss                         ✅ thème Material 3 aux couleurs de l'université (ADR-031), variables --uca-* et --app-*, styles globaux
+│       ├── theme/
+│       │   └── _theme-colors.scss              ✅ palettes Material générées (bleu #004864, orangé #F9B054)
 │       ├── environments/
 │       │   ├── environment.ts                  ✅ production : apiUrl = adresse de l'API sur Render (à confirmer étape 8)
 │       │   └── environment.development.ts      ✅ développement : apiUrl = /api (proxy)
@@ -229,7 +231,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       └── app/
 │           ├── app.component.ts                ✅ composant racine : bandeau de réveil + <router-outlet>
 │           ├── app.component.spec.ts           ✅
-│           ├── app.config.ts                   ✅ providers : routeur, HttpClient avec authInterceptor et errorInterceptor
+│           ├── app.config.ts                   ✅ providers : routeur (liaison des entrées, transitions de page), HttpClient avec authInterceptor et errorInterceptor
 │           ├── app.routes.ts                   ✅ /login et /register hors structure ; le reste dans le shell, protégé par authGuard
 │           ├── app.routes.spec.ts              ✅ redirections d'un visiteur (dont /search avec ses paramètres)
 │           ├── core/                           services uniques pour toute l'application

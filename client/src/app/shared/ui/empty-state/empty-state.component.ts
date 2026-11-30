@@ -21,9 +21,16 @@ import { MatIconModule } from '@angular/material/icon';
       color: var(--mat-sys-on-surface-variant);
     }
     .icon {
-      font-size: 48px;
-      width: 48px;
-      height: 48px;
+      display: grid;
+      place-items: center;
+      box-sizing: content-box;
+      padding: 16px;
+      border-radius: 50%;
+      background: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
     }
     .message {
       margin: 0;

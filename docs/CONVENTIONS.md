@@ -142,6 +142,7 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - Un champ avec une indication (`mat-hint`) qui peut tenir sur deux lignes prend `subscriptSizing="dynamic"`.
 - Routes : pas de route vide (`path: ''`) chargée avec `loadChildren` à côté d'une autre route vide (elle capturerait `/` sans rien afficher) ; déclarer les chemins explicitement. Chaque nouvelle page a un `title` (« Nom · StudyShare »).
 - Une page qui exige une connexion est placée sous la route protégée par `authGuard` ; ce n'est qu'un confort, l'API vérifie toujours le jeton.
+- Styles (ADR-031) : pas de couleur codée en dur dans un composant. Utiliser les rôles Material (`var(--mat-sys-primary)`, `--mat-sys-surface-container`…), les couleurs de marque (`--uca-blue`, `--uca-blue-dark`, `--uca-amber`, `--uca-raspberry`) et les variables communes (`--app-radius`, `--app-shadow`, `--app-shadow-hover`, `--app-transition`). Une couleur propre à un composant s'écrit avec `light-dark(clair, sombre)` pour rester lisible en mode sombre. Les animations restent courtes (moins de 300 ms).
 
 ## 7. Tests
 
