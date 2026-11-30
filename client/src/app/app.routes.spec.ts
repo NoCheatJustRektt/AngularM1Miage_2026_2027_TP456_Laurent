@@ -48,4 +48,12 @@ describe('routes', { timeout: LAZY_LOADING_TIMEOUT_MS }, () => {
 
     expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2F');
   });
+
+  it('réserve la page Recherche aux utilisateurs connectés, en gardant la recherche demandée', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/search?q=sql');
+
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fsearch%3Fq%3Dsql');
+  });
 });

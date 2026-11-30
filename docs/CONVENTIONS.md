@@ -111,6 +111,7 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Accès aux fiches :** toujours via `sheet.policy.ts`. Une fiche se lit avec `findVisibleSheet` (404) ou `findEditableSheet` (403) ; une requête de liste utilise `buildVisibleSheetsFilter` (étape 3).
 - **Routes :** un chemin fixe (`/mine`) se déclare **avant** un chemin paramétré (`/:sheetId`). Les paramètres d'une route d'envoi sont validés **avant** Multer.
 - **Fichiers envoyés :** toujours via `uploadFiles()` et `getUploadedFiles(req)`, jamais `req.files` directement.
+- **Listes paginées :** toujours un dernier critère de tri unique (`_id`), pour que l'ordre reste stable d'une page à l'autre.
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).

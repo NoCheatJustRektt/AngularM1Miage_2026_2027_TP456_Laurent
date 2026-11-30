@@ -4,7 +4,34 @@
     Partagez vos fiches de révision avec vos amis et vos groupes, et retrouvez celles des autres
     étudiants.
   </p>
-  <p class="notice">Le site est en construction : les fonctionnalités arrivent étape par étape.</p>
+</section>
+
+<section class="recent" aria-labelledby="recent-title">
+  <div class="section-header">
+    <h2 id="recent-title">Récemment ajoutées</h2>
+    <a mat-button routerLink="/search" [queryParams]="{ sort: 'recent' }">Voir tout</a>
+  </div>
+  @switch (recent().state) {
+    @case ('loading') {
+      <mat-progress-spinner mode="indeterminate" diameter="40" aria-label="Chargement des fiches" />
+    }
+    @case ('error') {
+      <p class="error" role="alert">Les fiches récentes n'ont pas pu être chargées.</p>
+    }
+    @case ('loaded') {
+      @if (recentSheets().length === 0) {
+        <app-empty-state icon="auto_stories" message="Aucune fiche publique pour l'instant.">
+          <a mat-stroked-button routerLink="/sheets/new">Partager la première fiche</a>
+        </app-empty-state>
+      } @else {
+        <ul class="grid">
+          @for (sheet of recentSheets(); track sheet.id) {
+            <li><app-sheet-card [sheet]="sheet" /></li>
+          }
+        </ul>
+      }
+    }
+  }
 </section>
 
 <mat-card class="status" appearance="outlined">

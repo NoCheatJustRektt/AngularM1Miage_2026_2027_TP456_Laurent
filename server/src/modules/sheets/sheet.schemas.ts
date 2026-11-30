@@ -2,10 +2,14 @@ import { z } from 'zod';
 
 import {
   DEFAULT_PAGE_SIZE,
+  FILE_TYPE_FILTERS,
   LEVELS,
   MAX_PAGE_SIZE,
   MAX_TAGS_PER_SHEET,
+  RECENT_SHEETS_DEFAULT_LIMIT,
+  SEARCH_QUERY_MAX_LENGTH,
   SHEET_DESCRIPTION_MAX_LENGTH,
+  SHEET_SORTS,
   SHEET_STATUSES,
   SHEET_TITLE_MAX_LENGTH,
   SHEET_TITLE_MIN_LENGTH,
@@ -75,6 +79,26 @@ export const listMySheetsQuerySchema = z.object({
       z.array(z.enum(SHEET_STATUSES)),
     )
     .optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+});
+
+/** Un paramètre d'adresse vide (« ?subject= ») compte comme absent. */
+const optionalParam = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+export const recentSheetsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(RECENT_SHEETS_DEFAULT_LIMIT),
+});
+
+export const searchSheetsQuerySchema = z.object({
+  q: optionalParam(z.string().trim().max(SEARCH_QUERY_MAX_LENGTH)).transform(
+    (value) => value || undefined,
+  ),
+  subject: optionalParam(z.enum(SUBJECTS)),
+  level: optionalParam(z.enum(LEVELS)),
+  fileType: optionalParam(z.enum(FILE_TYPE_FILTERS)),
+  sort: optionalParam(z.enum(SHEET_SORTS)),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
 });

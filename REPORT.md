@@ -28,7 +28,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | 0. Mise en place | Structure du projet, outillage, API minimale, application Angular, premiers tests | ✅ Terminée |
 | 1. Authentification | Comptes, connexion, sessions JWT, profil, pages Angular protégées | ✅ Terminée |
 | 2. Fiches et fichiers | Fiches, envoi et téléchargement de fichiers, états, quota, pages Angular | ✅ Terminée |
-| 3 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 3. Découverte | Fiches récemment ajoutées, recherche plein texte, filtres, tri, pagination | ✅ Terminée |
+| 4 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
@@ -82,6 +83,21 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 - Un commit est passé avec des erreurs de lint, masquées par un `| tail` dans la commande : corrigé dans le commit suivant, et le code de sortie est désormais vérifié.
 - Le hook de journalisation enregistrait les notifications automatiques comme des prompts : il les ignore désormais.
 
+### Étape 3 — Découverte
+
+**Objectif :** retrouver facilement les fiches des autres : les nouveautés sur l'accueil et une vraie recherche.
+
+**Réalisé :**
+- **API** : `GET /api/sheets/recent` (dernières fiches publiques) et `GET /api/sheets/search` : mots-clés, matière, niveau, type de fichier (PDF ou image), tri (pertinence, date, téléchargements) et pagination.
+- **Recherche plein texte** MongoDB en français, sur le titre, les mots-clés et la description, avec un poids plus fort pour le titre ; « jointure » trouve « jointures » (ADR-025).
+- **Règle d'accès des listes** : `buildVisibleSheetsFilter` traduit la règle de `canViewSheet` en requête MongoDB. Un brouillon, une fiche privée d'un autre, une fiche archivée ou signalée n'apparaissent jamais. Le filtre est déjà prêt pour les partages de l'étape 5.
+- **Angular** : page **Recherche** dont l'adresse décrit toute la recherche (`/search?q=sql&level=M1&page=2`) : elle se recharge, se partage et suit les boutons Précédent et Suivant. Section **Récemment ajoutées** sur l'accueil, **recherche rapide** dans la barre du haut, entrée « Recherche » dans le menu.
+
+**Difficultés :**
+- L'option `sanitizeFilter` aurait neutralisé `$text` : l'opérateur est marqué `mongoose.trusted`, comme les autres opérateurs écrits par le code ; les mots-clés restent une simple chaîne.
+- Le serveur de développement d'Angular gardait en cache une ancienne version du paquet `shared`, sans les nouvelles constantes : page blanche. Le paquet est désormais exclu du pré-assemblage (ADR-018).
+- Sur téléphone, le nouveau bouton de recherche faisait déborder la barre du haut de 32 px : les boutons sans libellé prennent maintenant la largeur d'une icône.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -92,6 +108,7 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 | Stockage | Supabase Storage, bucket privé | Gratuit sans carte bancaire, URLs signées |
 | Hébergement | Render | Express fonctionne comme en local, déploiement automatique |
 | Fichiers | Envoi via Express, téléchargement par URL signée | Simple, aucun fichier orphelin, partage vraiment révocable |
+| Recherche | Index texte MongoDB (`$text`), recherche décrite par l'adresse de la page | Gratuit, testable hors ligne ; recherche rechargeable et partageable |
 | Authentification | JWT (en-tête Bearer), bcrypt (`bcryptjs`), limitation des tentatives | Simple, sans état côté serveur, sans compilation native |
 | Session côté Angular | Restauration non bloquante attendue par les guards | Pas d'écran blanc pendant le réveil du serveur |
 | État du front | Stores à base de signals | Suffisant, sans la lourdeur de NgRx |
@@ -113,7 +130,9 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Fiches : création, modification, suppression, états (brouillon, publiée, archivée) | 2 | ✅ |
 | Fichiers publics et privés : envoi (PDF, PNG, JPG), vérification du contenu, téléchargement par lien signé | 2 | ✅ |
 | Quota de stockage par utilisateur | 2 | ✅ |
-| Recherche, récemment ajoutées, amis, groupes, partage, activité, modération | 3 à 8 | 🔲 |
+| Fiches récemment ajoutées (accueil) | 3 | ✅ |
+| Recherche par mots-clés, matière, niveau, type de fichier ; tri ; pagination | 3 | ✅ |
+| Amis, groupes, partage et arrêt du partage, activité, modération | 4 à 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -121,6 +140,8 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 3) | Serveur | 202 | 202 | 0 | 94,1 % |
+| 2026-11-30 (étape 3) | Client | 188 | 188 | 0 | 89,2 % |
 | 2026-11-30 (étape 2) | Serveur | 180 | 180 | 0 | 93,7 % |
 | 2026-11-30 (étape 2) | Client | 160 | 160 | 0 | 90,8 % |
 | 2026-11-29 (étape 1) | Serveur | 87 | 87 | 0 | 93,4 % |
@@ -128,7 +149,7 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) et de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) ont aussi été vérifiés à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) et de l'étape 3 (accueil, recherche rapide, filtres, adresse rechargée, téléphone) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 

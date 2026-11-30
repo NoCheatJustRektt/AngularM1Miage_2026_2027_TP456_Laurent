@@ -1,6 +1,7 @@
 // Règle d'accès aux fiches, écrite à un seul endroit (voir docs/MODELE_DONNEES.md, « Règle d'accès »).
 // Fonctions pures : les données nécessaires (partages…) leur sont fournies par le service.
-import type { Types } from 'mongoose';
+// canViewSheet (une fiche) et buildVisibleSheetsFilter (une liste) appliquent la même règle.
+import mongoose, { type Types } from 'mongoose';
 
 import type { SheetStatus, SheetVisibility, UserRole } from '@studyshare/shared';
 
@@ -53,4 +54,26 @@ export function canEditSheet(user: PolicyUser, sheet: PolicySheet): boolean {
 /** Une fiche signalée est gelée en attendant la décision d'un modérateur. */
 export function isSheetLocked(sheet: PolicySheet): boolean {
   return sheet.status === 'reported';
+}
+
+export interface VisibleSheetsOptions {
+  /** Fiches partagées avec l'utilisateur ou l'un de ses groupes (étape 5). */
+  sharedSheetIds?: (Types.ObjectId | string)[];
+}
+
+/**
+ * Filtre MongoDB des fiches qu'un utilisateur peut trouver dans une liste (recherche…) :
+ * fiches publiées, et publiques, ou à lui, ou partagées avec lui. Jamais un brouillon,
+ * une fiche archivée ou signalée, même pour un modérateur (il les voit dans sa file).
+ */
+export function buildVisibleSheetsFilter(
+  user: PolicyUser,
+  { sharedSheetIds = [] }: VisibleSheetsOptions = {},
+) {
+  const allowed: Record<string, unknown>[] = [{ visibility: 'public' }, { owner: user.id }];
+  if (sharedSheetIds.length > 0) {
+    // trusted() : opérateur voulu par le code, à ne pas neutraliser par sanitizeFilter (core/db.ts).
+    allowed.push({ _id: mongoose.trusted({ $in: sharedSheetIds }) });
+  }
+  return { status: 'published', $or: allowed };
 }

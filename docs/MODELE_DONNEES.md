@@ -86,7 +86,7 @@ Tous les documents ont `_id` (ObjectId) et, sauf mention contraire, `createdAt` 
 | `size` | number | Octets, 20 Mo au maximum |
 
 **Index :**
-- texte : `title` (poids 10), `tags` (poids 5), `description` (poids 1), langue française ;
+- texte : `title` (poids 10), `tags` (poids 5), `description` (poids 1), langue française : utilisé par la recherche (`$text`), qui reconnaît les mots entiers et leurs variantes (« jointure » trouve « jointures »), pas les débuts de mots ;
 - `{ status: 1, visibility: 1, publishedAt: -1 }` pour les fiches récentes ;
 - `{ owner: 1, status: 1, updatedAt: -1 }` pour « Mes fiches » ;
 - `{ subject: 1, level: 1 }` pour les filtres.
@@ -240,12 +240,13 @@ Un utilisateur peut voir une fiche si **au moins une** de ces conditions est vra
 
 Sinon, l'API répond `404 SHEET_NOT_FOUND`, sans révéler que la fiche existe.
 
-### Pour une liste de fiches : `buildVisibleSheetsFilter(userId)`
+### Pour une liste de fiches : `buildVisibleSheetsFilter(user, { sharedSheetIds })`
 
-Pour la recherche, les fiches récentes et « Partagées avec moi », la même règle est traduite en **requête MongoDB**, utilisée partout :
+Pour la recherche et « Partagées avec moi », la même règle est traduite en **requête MongoDB**, utilisée partout. Les fiches récentes, elles, ne montrent que les fiches **publiées et publiques** (un sous-ensemble). Une fiche signalée n'apparaît dans aucune liste, même pour un modérateur (il les retrouve dans sa file, étape 7) :
 
 ```ts
-// sharedSheetIds : fiches partagées avec l'utilisateur ou un de ses groupes (partages actifs)
+// sharedSheetIds : fiches partagées avec l'utilisateur ou un de ses groupes (partages actifs, étape 5).
+// La branche _id n'est ajoutée que s'il y en a.
 {
   status: 'published',
   $or: [

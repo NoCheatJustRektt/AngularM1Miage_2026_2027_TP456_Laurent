@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { SheetStatus, SheetVisibility } from '@studyshare/shared';
 
-import { canEditSheet, canViewSheet, isSheetLocked, isSheetOwner } from './sheet.policy.js';
+import {
+  buildVisibleSheetsFilter,
+  canEditSheet,
+  canViewSheet,
+  isSheetLocked,
+  isSheetOwner,
+} from './sheet.policy.js';
 
 const ownerId = new Types.ObjectId();
 const owner = { id: ownerId.toString(), role: 'user' };
@@ -72,5 +78,25 @@ describe('isSheetLocked', () => {
   it('ne bloque que les fiches signalées', () => {
     expect(isSheetLocked(sheet('reported', 'public'))).toBe(true);
     expect(isSheetLocked(sheet('published', 'public'))).toBe(false);
+  });
+});
+
+describe('buildVisibleSheetsFilter', () => {
+  it('ne garde que les fiches publiées, publiques ou à moi', () => {
+    expect(buildVisibleSheetsFilter(owner)).toEqual({
+      status: 'published',
+      $or: [{ visibility: 'public' }, { owner: owner.id }],
+    });
+  });
+
+  it('ajoute les fiches partagées avec moi quand il y en a (étape 5)', () => {
+    const sharedId = new Types.ObjectId();
+
+    const filter = buildVisibleSheetsFilter(otherUser, { sharedSheetIds: [sharedId] });
+
+    expect(filter.status).toBe('published');
+    expect(filter.$or).toHaveLength(3);
+    // mongoose.trusted() marque l'opérateur : on compare seulement son contenu.
+    expect(filter.$or[2]).toMatchObject({ _id: { $in: [sharedId] } });
   });
 });

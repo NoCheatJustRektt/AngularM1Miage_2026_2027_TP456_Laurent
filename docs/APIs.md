@@ -164,8 +164,8 @@
 | ✅ | DELETE | `/api/sheets/:sheetId/files/:fileId` | Propriétaire | 2 |
 | ✅ | GET | `/api/sheets/:sheetId/files/:fileId/download` | Règle d'accès | 2 |
 | ✅ | GET | `/api/storage/memory/:key` | Public, lien signé | 2 (développement et tests uniquement) |
-| 🔲 | GET | `/api/sheets/recent` | Connecté | 3 |
-| 🔲 | GET | `/api/sheets/search` | Connecté | 3 |
+| ✅ | GET | `/api/sheets/recent` | Connecté | 3 |
+| ✅ | GET | `/api/sheets/search` | Connecté | 3 |
 | 🔲 | GET | `/api/sheets/shared-with-me` | Connecté | 5 |
 | 🔲 | GET | `/api/users/:userId/sheets` | Connecté | 4 |
 
@@ -249,14 +249,17 @@ Toutes les routes `/api/sheets/*` exigent une connexion, vérifiée **avant** de
 
 ### `GET /api/sheets/recent?limit=12`
 
-- **Conditions :** fiches `published` et `public`, triées par `publishedAt` décroissant. `limit` de 1 à 50, défaut 12.
-- **200** `SheetSummary[]`
+- **Conditions :** fiches `published` et `public` (de tous les auteurs, y compris moi), triées par `publishedAt` décroissant. `limit` de 1 à 50, défaut 12.
+- **200** `SheetSummary[]` (une fiche dont l'auteur n'existe plus est ignorée)
+- **Erreurs :** `400 VALIDATION_ERROR` (limite hors bornes)
 
 ### `GET /api/sheets/search`
 
-- **Paramètres :** `q` (mots-clés), `subject`, `level`, `fileType` (`pdf` | `image`), `sort` (`relevance` | `recent` | `downloads`, défaut `relevance` si `q`, sinon `recent`), pagination.
-- **Conditions :** uniquement les fiches visibles (`buildVisibleSheetsFilter`) : publiées et publiques, publiées et partagées avec moi, ou mes fiches publiées.
+- **Paramètres (tous facultatifs) :** `q` (mots-clés, 100 caractères au maximum), `subject`, `level`, `fileType` (`pdf` | `image`), `sort` (`relevance` | `recent` | `downloads`, défaut `relevance` si `q`, sinon `recent`), pagination. Un paramètre vide (`?subject=`) compte comme absent.
+- **Conditions :** uniquement les fiches visibles (`buildVisibleSheetsFilter`) : publiées et publiques, mes fiches publiées (et, à l'étape 5, publiées et partagées avec moi). Jamais un brouillon, une fiche privée d'un autre, archivée ou signalée.
+- **Mots-clés :** recherche plein texte MongoDB dans le titre (poids 10), les mots-clés (5) et la description (1), en français : un mot trouve ses variantes (« jointure » → « jointures »), mais pas un début de mot. `relevance` trie par score ; sans `q`, `relevance` revient à `recent`. `downloads` trie par téléchargements puis par date.
 - **200** `Paginated<SheetSummary>`
+- **Erreurs :** `400 VALIDATION_ERROR` (valeur inconnue, mots-clés trop longs, page ou limite invalides)
 
 ### `GET /api/sheets/shared-with-me?page=1`
 

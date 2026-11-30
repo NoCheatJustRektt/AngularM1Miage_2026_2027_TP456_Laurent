@@ -16,6 +16,22 @@
   </a>
 
   <span class="spacer"></span>
+  @if (isHandset()) {
+    <a mat-icon-button class="toolbar-action" routerLink="/search" aria-label="Rechercher">
+      <mat-icon>search</mat-icon>
+    </a>
+  } @else {
+    <form class="quick-search" role="search" (submit)="submitQuickSearch($event)">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        aria-label="Rechercher une fiche"
+        placeholder="Rechercher une fiche…"
+        [formControl]="quickSearch"
+        [maxlength]="searchMaxLength"
+      />
+    </form>
+  }
   <a mat-button class="new-sheet" routerLink="/sheets/new" aria-label="Nouvelle fiche">
     <mat-icon aria-hidden="true">add</mat-icon>
     <span class="new-sheet-label">Nouvelle fiche</span>
@@ -59,7 +75,7 @@
           [routerLink]="item.path"
           routerLinkActive
           #link="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="activeLinkOptions"
           [activated]="link.isActive"
           (click)="closeMenuOnHandset()"
         >

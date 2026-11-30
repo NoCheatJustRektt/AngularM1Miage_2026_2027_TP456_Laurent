@@ -3,14 +3,21 @@ import { randomUUID } from 'node:crypto';
 
 import bcrypt from 'bcryptjs';
 
-import type { Level, SheetStatus, SheetVisibility, Subject, UserRole } from '@studyshare/shared';
+import type {
+  AcceptedMimeType,
+  Level,
+  SheetStatus,
+  SheetVisibility,
+  Subject,
+  UserRole,
+} from '@studyshare/shared';
 
 import { env } from '../config/env.js';
 import { createToken } from '../modules/auth/auth.service.js';
 import { type SheetDocument, SheetModel } from '../modules/sheets/sheet.model.js';
 import { type UserDocument, UserModel } from '../modules/users/user.model.js';
 import { getStorage } from '../storage/index.js';
-import { PDF_BYTES } from './fixtures.js';
+import { PDF_BYTES, PNG_BYTES } from './fixtures.js';
 
 export const DEFAULT_TEST_PASSWORD = 'motdepasse1';
 
@@ -50,13 +57,20 @@ export function authHeader(token: string): { Authorization: string } {
 
 interface CreateSheetOptions {
   title?: string;
+  description?: string;
+  tags?: string[];
   subject?: Subject;
   level?: Level;
   visibility?: SheetVisibility;
   status?: SheetStatus;
   archivedByModerator?: boolean;
-  /** Nombre de fichiers PDF attachés (1 par défaut). */
+  /** Nombre de fichiers attachés (1 par défaut). */
   fileCount?: number;
+  /** Type des fichiers attachés (PDF par défaut). */
+  mimeType?: Extract<AcceptedMimeType, 'application/pdf' | 'image/png'>;
+  downloadsCount?: number;
+  /** Date de publication (maintenant par défaut, sauf pour un brouillon). */
+  publishedAt?: Date;
 }
 
 /**
@@ -67,32 +81,37 @@ export async function createSheet(
   owner: UserDocument,
   options: CreateSheetOptions = {},
 ): Promise<SheetDocument> {
+  const mimeType = options.mimeType ?? 'application/pdf';
+  const [bytes, extension] = mimeType === 'image/png' ? [PNG_BYTES, 'png'] : [PDF_BYTES, 'pdf'];
   const files = [];
   for (let index = 0; index < (options.fileCount ?? 1); index += 1) {
-    const storageKey = `users/${owner.id}/${randomUUID()}.pdf`;
-    await getStorage().upload(storageKey, PDF_BYTES, 'application/pdf');
+    const storageKey = `users/${owner.id}/${randomUUID()}.${extension}`;
+    await getStorage().upload(storageKey, bytes, mimeType);
     files.push({
       storageKey,
-      originalName: `fiche-${index + 1}.pdf`,
-      mimeType: 'application/pdf',
-      size: PDF_BYTES.length,
+      originalName: `fiche-${index + 1}.${extension}`,
+      mimeType,
+      size: bytes.length,
     });
   }
   await UserModel.updateOne(
     { _id: owner._id },
-    { $inc: { storageUsed: files.length * PDF_BYTES.length } },
+    { $inc: { storageUsed: files.length * bytes.length } },
   );
 
   const status = options.status ?? 'draft';
   return SheetModel.create({
     title: options.title ?? 'Fiche de test',
+    description: options.description ?? null,
+    tags: options.tags ?? [],
     subject: options.subject ?? 'computer-science',
     level: options.level ?? 'M1',
     owner: owner._id,
     visibility: options.visibility ?? 'private',
     status,
     archivedByModerator: options.archivedByModerator ?? false,
-    publishedAt: status === 'draft' ? null : new Date(),
+    downloadsCount: options.downloadsCount ?? 0,
+    publishedAt: options.publishedAt ?? (status === 'draft' ? null : new Date()),
     files,
   });
 }

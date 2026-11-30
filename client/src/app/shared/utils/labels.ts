@@ -1,4 +1,11 @@
-import type { Level, SheetStatus, SheetVisibility, Subject } from '@studyshare/shared';
+import type {
+  FileTypeFilter,
+  Level,
+  SheetSort,
+  SheetStatus,
+  SheetVisibility,
+  Subject,
+} from '@studyshare/shared';
 
 /** Libellés français des niveaux d'études. */
 export const LEVEL_LABELS: Record<Level, string> = {
@@ -35,4 +42,17 @@ export const STATUS_LABELS: Record<SheetStatus, string> = {
 export const VISIBILITY_LABELS: Record<SheetVisibility, string> = {
   public: 'Publique',
   private: 'Privée',
+};
+
+/** Libellés du filtre « type de fichier » de la recherche. */
+export const FILE_TYPE_LABELS: Record<FileTypeFilter, string> = {
+  pdf: 'PDF',
+  image: 'Image (PNG, JPG)',
+};
+
+/** Libellés des tris de la recherche. */
+export const SORT_LABELS: Record<SheetSort, string> = {
+  relevance: 'Pertinence',
+  recent: 'Plus récentes',
+  downloads: 'Plus téléchargées',
 };

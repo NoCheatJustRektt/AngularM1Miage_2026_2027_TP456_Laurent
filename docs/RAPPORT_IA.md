@@ -504,3 +504,98 @@ Oui, fusionne
 **Points en suspens :**
 - Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
 - Étape 3 (découverte : fiches récentes, recherche, filtres) à démarrer.
+
+---
+
+## Prompt n°14 — 2026-11-30 01:22:04
+
+### Prompt
+
+````text
+Oui, pousse
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** envoi de la branche `develop` vers GitHub, à la demande de l'utilisateur.
+
+**Étape :** 2 — Fiches et fichiers (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (`bea76d0..94a5a3c`). `main` n'a pas été touchée.
+- Le compte rendu de ce prompt n'a pas pu être écrit sur `develop` (le garde-fou y interdit toute modification) : il a été rédigé au début de la branche suivante, `feature/03-discovery`.
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 3 à démarrer.
+
+---
+
+## Prompt n°15 — 2026-11-30 01:24:02
+
+### Prompt
+
+````text
+Enchaîne avec l'étape 3
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** réalisation de l'étape 3 (découverte) sur la branche `feature/03-discovery` : fiches récemment ajoutées, recherche plein texte avec filtres, tri et pagination, page Recherche, section de l'accueil et recherche rapide.
+
+**Étape :** 3 — Découverte.
+
+**Actions réalisées :**
+- **Partagé :** `SHEET_SORTS`, `FILE_TYPE_FILTERS`, `SEARCH_QUERY_MAX_LENGTH`, `RECENT_SHEETS_DEFAULT_LIMIT`, type `SheetSearchQuery`.
+- **Serveur :** `buildVisibleSheetsFilter` dans `sheet.policy.ts` ; `sheet-search.service.ts` (`listRecentSheets`, `searchSheets` avec `$text`, filtres, tris stables, pagination, auteurs chargés en une requête par `findUsersByIds`) ; schémas Zod (paramètres vides ignorés) ; routes `/recent` et `/search` déclarées avant `/:sheetId` ; fabrique de test `createSheet` enrichie.
+- **Client :** fonctionnalité `search` (lecture et écriture de l'adresse, API, store fourni par la page avec `switchMap`, composant de filtres, page) ; `HomeApi` et section « Récemment ajoutées » ; recherche rapide et entrée « Recherche » dans la structure de page (lien actif quels que soient les paramètres) ; libellés des tris et des types de fichier.
+- **Vérification dans le navigateur** avec des comptes et fiches de test locaux (base en mémoire) ; deux problèmes trouvés et corrigés : page blanche due au cache de Vite (`prebundle.exclude` pour `@studyshare/shared`), barre du haut trop large sur téléphone.
+- **Serveurs de développement :** un `ng serve` orphelin de l'étape 2 occupait le port 4200 avec l'ancien cache ; son arrêt a été refusé par le système de permissions, la vérification s'est faite sur un autre port. Plusieurs processus `node` lancés pendant la vérification sont restés actifs (Windows n'arrête pas les processus enfants avec le shell) : signalé à l'utilisateur.
+- Commits : `feat(sheets): add recent sheets and full-text search with visibility filter`, `feat(search): add search page, recent sheets on home and quick search`, `fix(client): fit toolbar on small screens and serve shared package without prebundling`, puis la documentation.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/sheet.constants.ts`, `shared/src/types/sheet.types.ts`
+- `server/src/modules/sheets/` : `sheet-search.service.ts` (+ spec), `sheet.policy.ts` (+ spec), `sheet.schemas.ts`, `sheet.controller.ts`, `sheet.routes.ts` (+ spec) ; `server/src/modules/users/user.service.ts` ; `server/src/tests/factories.ts`
+- `client/src/app/features/search/*` (nouveau), `client/src/app/features/home/data/home.api.ts` (+ spec), `client/src/app/features/home/pages/home/*`, `client/src/app/core/layout/shell/*`, `client/src/app/app.routes.ts` (+ spec), `client/src/app/shared/utils/labels.ts`, `client/angular.json`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/MODELE_DONNEES.md`, `docs/FONCTIONNALITES.md`, `docs/SECURITE.md`, `docs/CONVENTIONS.md`, `docs/DECISIONS.md`, `docs/TESTS.md`, `docs/ROADMAP.md`, `README.md`, `REPORT.md`, `docs/RAPPORT_IA.md`
+
+**Décisions prises :** ADR-025 (recherche plein texte `$text`, recherche décrite par l'adresse) ; ADR-018 complétée (`shared` exclu du pré-assemblage de Vite). Affichage en liste et pipe « il y a… » non retenus.
+
+**Tests :** 22 tests serveur et 28 tests client ajoutés. `npm run lint` OK ; `npm run test:coverage` : serveur 202/202 (lignes 94,1 %), client 188/188 (lignes 89,2 %) ; `npm run build` OK (bundle initial 489,5 Ko).
+
+**Points en suspens :** validation de la fusion de `feature/03-discovery` dans `develop` ; processus de développement restés actifs à arrêter par l'utilisateur.
+
+---
+
+## Prompt n°16 — 2026-11-30 01:47:43
+
+### Prompt
+
+````text
+Oui, fusionne
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** validation de l'étape 3 par l'utilisateur, puis fusion de `feature/03-discovery` dans `develop`.
+
+**Étape :** 3 — Découverte (clôture).
+
+**Actions réalisées :**
+- Compte rendu de ce prompt commité sur `feature/03-discovery` avant la fusion.
+- Fusion dans `develop` avec `git merge --no-ff` (confirmation demandée par le hook de garde), puis suppression de la branche locale.
+
+**Fichiers créés ou modifiés :**
+- `docs/RAPPORT_IA.md` — entrée du prompt n°16
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test ; avant la fusion, 202 tests serveur et 188 tests client passaient, ainsi que le lint et le build.
+
+**Points en suspens :**
+- Pousser `develop` (sur demande), fusionner `develop` dans `main` : actions de l'utilisateur.
+- Étape 4 (amis : recherche d'utilisateurs, invitations, liste d'amis, profils) à démarrer.

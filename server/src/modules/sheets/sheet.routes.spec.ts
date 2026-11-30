@@ -466,3 +466,87 @@ describe('GET /api/sheets/:sheetId/files/:fileId/download', () => {
     expect(response.body.error.code).toBe('INVALID_DOWNLOAD_LINK');
   });
 });
+
+describe('GET /api/sheets/recent', () => {
+  it('renvoie les fiches publiques récentes, sans fichier ni chemin de stockage', async () => {
+    await createSheet(other.user, {
+      title: 'Fiche publique',
+      status: 'published',
+      visibility: 'public',
+    });
+    await createSheet(other.user, {
+      title: 'Fiche privée',
+      status: 'published',
+      visibility: 'private',
+    });
+
+    const response = await request(app).get('/api/sheets/recent').set(authHeader(owner.token));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0]).toMatchObject({
+      title: 'Fiche publique',
+      fileCount: 1,
+      owner: { username: 'tom' },
+    });
+    expect(JSON.stringify(response.body)).not.toContain('storageKey');
+  });
+
+  it('refuse une limite hors bornes (400)', async () => {
+    const response = await request(app)
+      .get('/api/sheets/recent?limit=0')
+      .set(authHeader(owner.token));
+
+    expect(response.status).toBe(400);
+  });
+
+  it('exige une connexion', async () => {
+    expect((await request(app).get('/api/sheets/recent')).status).toBe(401);
+  });
+});
+
+describe('GET /api/sheets/search', () => {
+  it('renvoie une page de résultats', async () => {
+    await createSheet(other.user, {
+      title: 'Jointures SQL',
+      status: 'published',
+      visibility: 'public',
+    });
+
+    const response = await request(app)
+      .get('/api/sheets/search?q=jointures&subject=computer-science&sort=relevance')
+      .set(authHeader(owner.token));
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      page: 1,
+      limit: 20,
+      total: 1,
+      items: [{ title: 'Jointures SQL' }],
+    });
+  });
+
+  it('ignore les paramètres vides', async () => {
+    const response = await request(app)
+      .get('/api/sheets/search?q=&subject=&level=&fileType=&sort=')
+      .set(authHeader(owner.token));
+
+    expect(response.status).toBe(200);
+  });
+
+  it('refuse un filtre inconnu ou des mots-clés trop longs (400)', async () => {
+    const unknownSort = await request(app)
+      .get('/api/sheets/search?sort=title')
+      .set(authHeader(owner.token));
+    const tooLong = await request(app)
+      .get(`/api/sheets/search?q=${'a'.repeat(101)}`)
+      .set(authHeader(owner.token));
+
+    expect(unknownSort.status).toBe(400);
+    expect(tooLong.status).toBe(400);
+  });
+
+  it('exige une connexion', async () => {
+    expect((await request(app).get('/api/sheets/search')).status).toBe(401);
+  });
+});

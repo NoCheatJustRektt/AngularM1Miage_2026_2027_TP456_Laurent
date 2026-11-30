@@ -68,14 +68,14 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       ├── index.ts                            ✅ réexporte tout le paquet
 │       ├── constants/
 │       │   ├── files.constants.ts              ✅ types MIME acceptés, tailles maximales, nombre de fichiers, quota
-│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS
+│       │   ├── sheet.constants.ts              ✅ SHEET_STATUSES, SUBJECTS, LEVELS, limites (titre, mots-clés), REPORT_THRESHOLD, DOWNLOAD_LINK_TTL_SECONDS, SHEET_SORTS, FILE_TYPE_FILTERS, SEARCH_QUERY_MAX_LENGTH, RECENT_SHEETS_DEFAULT_LIMIT
 │       │   ├── user.constants.ts               ✅ USER_ROLES, règles du nom d'utilisateur et du mot de passe, longueurs du profil
 │       │   └── pagination.constants.ts         ✅ DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 │       └── types/
 │           ├── api.types.ts                    ✅ ApiError, ApiErrorDetail, Paginated<T>
 │           ├── health.types.ts                 ✅ HealthResponse, DeepHealthResponse
 │           ├── user.types.ts                   ✅ User, PublicUser, AuthResponse, RegisterRequest, LoginRequest, UpdateProfileRequest
-│           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse (SheetSearchQuery : étape 3)
+│           ├── sheet.types.ts                  ✅ Sheet, SheetFile, SheetSummary, SheetMetadata, MySheetsResponse, QuotaResponse, DownloadLinkResponse, SheetSearchQuery
 │           ├── friendship.types.ts             🔲 étape 4 — Friendship, FriendshipStatus
 │           ├── group.types.ts                  🔲 étape 5 — Group
 │           ├── share.types.ts                  🔲 étape 5 — Share, ShareTargetType
@@ -139,25 +139,25 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       │   │   ├── user.model.ts               schéma, index uniques, passwordHash masqué par défaut
 │       │   │   ├── user.routes.ts
 │       │   │   ├── user.controller.ts
-│       │   │   ├── user.service.ts             findUserById, updateProfile
+│       │   │   ├── user.service.ts             findUserById, findUsersByIds, updateProfile, quota
 │       │   │   ├── user.schemas.ts             updateProfileSchema (strict : aucun champ en plus)
 │       │   │   ├── user.mapper.ts              document Mongoose → User / PublicUser (sans passwordHash)
 │       │   │   ├── user.mapper.spec.ts
 │       │   │   └── user.routes.spec.ts
-│       │   ├── sheets/                         ✅ étape 2 ; recherche à l'étape 3
+│       │   ├── sheets/                         ✅ étapes 2 et 3
 │       │   │   ├── sheet.model.ts              ✅ schéma, sous-document SheetFile, index (dont recherche plein texte)
-│       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes avant /:sheetId
+│       │   │   ├── sheet.routes.ts             ✅ requireAuth pour tout le routeur, chemins fixes (/mine, /recent, /search) avant /:sheetId
 │       │   │   ├── sheet.controller.ts         ✅
 │       │   │   ├── sheet.service.ts            ✅ création (quota, stockage, nettoyage), « mes fiches », modification, état, fichiers, suppression, lien de téléchargement
-│       │   │   ├── sheet-search.service.ts     🔲 étape 3 — fiches récentes, recherche, « partagées avec moi »
-│       │   │   ├── sheet.policy.ts             ✅ canViewSheet, canEditSheet, isSheetOwner, isSheetLocked (buildVisibleSheetsFilter : étape 3)
+│       │   │   ├── sheet-search.service.ts     ✅ fiches récentes, recherche plein texte (filtres, tri, pagination) ; « partagées avec moi » à l'étape 5
+│       │   │   ├── sheet.policy.ts             ✅ canViewSheet, canEditSheet, isSheetOwner, isSheetLocked, buildVisibleSheetsFilter
 │       │   │   ├── sheet.state.ts              ✅ table des transitions, canTransition, assertTransition
-│       │   │   ├── sheet.schemas.ts            ✅ création (multipart), modification, état, « mes fiches », paramètres
+│       │   │   ├── sheet.schemas.ts            ✅ création (multipart), modification, état, « mes fiches », fiches récentes, recherche, paramètres
 │       │   │   ├── sheet.mapper.ts             ✅ toSheet, toSheetSummary, toSheetFile (sans storageKey)
 │       │   │   ├── sheet.policy.spec.ts        ✅
 │       │   │   ├── sheet.state.spec.ts         ✅
 │       │   │   ├── sheet.service.spec.ts       ✅ aucun fichier orphelin
-│       │   │   ├── sheet-search.service.spec.ts 🔲 étape 3
+│       │   │   ├── sheet-search.service.spec.ts ✅ règle d'accès des listes, mots-clés, filtres, tri, pagination
 │       │   │   └── sheet.routes.spec.ts        ✅
 │       │   ├── friends/                        🔲 étape 4
 │       │   │   ├── friendship.model.ts
@@ -202,12 +202,12 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │       └── tests/
 │           ├── global-setup.ts                 ✅ démarre une seule base MongoDB en mémoire pour toute la suite
 │           ├── setup.ts                        ✅ une base par fichier de test, vidée entre deux tests
-│           ├── factories.ts                    ✅ createUser() (utilisateur + mot de passe + jeton), authHeader() ; fiches, amitiés… aux étapes suivantes
+│           ├── factories.ts                    ✅ createUser() (utilisateur + mot de passe + jeton), authHeader(), createSheet() (état, visibilité, type de fichier, date, téléchargements…) ; amitiés… aux étapes suivantes
 │           └── fixtures.ts                     ✅ petits fichiers de test construits en mémoire (PDF, PNG, JPG, faux PDF)
 │
 ├── client/                                     ✅ application Angular 22 (paquet @studyshare/client)
 │   ├── package.json                            ✅ scripts start, build, test, test:coverage
-│   ├── angular.json                            ✅ proxy en dev, remplacement d'environnement, schémas OnPush
+│   ├── angular.json                            ✅ proxy en dev, `@studyshare/shared` exclu du pré-assemblage (ADR-018), remplacement d'environnement, schémas OnPush
 │   ├── tsconfig.json                           ✅ configuration TypeScript générée par Angular (stricte)
 │   ├── tsconfig.app.json                       ✅
 │   ├── tsconfig.spec.json                      ✅
@@ -228,7 +228,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           ├── app.component.spec.ts           ✅
 │           ├── app.config.ts                   ✅ providers : routeur, HttpClient avec authInterceptor et errorInterceptor
 │           ├── app.routes.ts                   ✅ /login et /register hors structure ; le reste dans le shell, protégé par authGuard
-│           ├── app.routes.spec.ts              ✅ redirections d'un visiteur
+│           ├── app.routes.spec.ts              ✅ redirections d'un visiteur (dont /search avec ses paramètres)
 │           ├── core/                           services uniques pour toute l'application
 │           │   ├── health/                     ✅
 │           │   │   ├── health.api.ts           appel GET /api/health
@@ -249,7 +249,7 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   │   ├── notification.service.ts messages temporaires (MatSnackBar)
 │           │   │   └── notification.service.spec.ts
 │           │   └── layout/
-│           │       ├── shell/                  ✅ barre du haut (menu du compte) + menu latéral (replié sur téléphone) + <router-outlet>
+│           │       ├── shell/                  ✅ barre du haut (recherche rapide, nouvelle fiche, menu du compte) + menu latéral (replié sur téléphone) + <router-outlet>
 │           │       │   ├── shell.component.ts | .html | .scss | .spec.ts
 │           │       └── server-wakeup/          ✅ étape 1 — bandeau « Réveil du serveur… » si l'API met plus de 2 s à répondre
 │           │           ├── server-wakeup.component.ts | .html | .scss | .spec.ts
@@ -266,7 +266,6 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │           │   ├── pipes/                      ✅ étape 2
 │           │   │   ├── file-size.pipe.ts       ✅ 1572864 → « 1,5 Mo »
 │           │   │   ├── label.pipes.ts          ✅ subjectLabel, levelLabel, statusLabel
-│           │   │   ├── relative-time.pipe.ts   🔲 étape 3 — date → « il y a 3 heures »
 │           │   │   └── *.spec.ts
 │           │   └── utils/                      ✅ étapes 1 et 2
 │           │       ├── form-errors.ts          messages d'erreur des formulaires en français, validateurs communs
@@ -281,8 +280,9 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │       ├── auth-page.scss      mise en page commune (carte centrée)
 │               │       ├── login/              login.page.ts | .html | .spec.ts
 │               │       └── register/           register.page.ts | .html | .spec.ts
-│               ├── home/                       ✅ étape 0 (présentation + état du serveur), salutation à l'étape 1 ; contenu aux étapes 3 et 6
+│               ├── home/                       ✅ salutation, « Récemment ajoutées » (étape 3), état du serveur ; « Partagées avec moi » (étape 5) et activité (étape 6)
 │               │   ├── home.routes.ts
+│               │   ├── data/home.api.ts        ✅ GET /api/sheets/recent (+ spec)
 │               │   └── pages/home/             home.page.ts | .html | .scss | .spec.ts
 │               ├── sheets/                     ✅ étape 2 ; partage à l'étape 5
 │               │   ├── sheets.routes.ts        ✅ MY_SHEETS_ROUTES (/my-sheets), SHEETS_ROUTES (/sheets/new, /sheets/:id, /sheets/:id/edit)
@@ -299,11 +299,15 @@ AngularM1Miage_2026_2027_TP456_Laurent/        racine du dépôt (projet StudySh
 │               │       ├── status-actions/     ✅ boutons publier / archiver / restaurer / supprimer selon l'état
 │               │       ├── share-dialog/       🔲 étape 5 — fenêtre de partage
 │               │       └── report-dialog/      🔲 étape 7 — fenêtre de signalement
-│               ├── search/                     🔲 étape 3
-│               │   ├── search.routes.ts
-│               │   ├── data/search.store.ts    filtres synchronisés avec l'adresse de la page
-│               │   ├── pages/search/           search.page.*
-│               │   └── components/search-filters/
+│               ├── search/                     ✅ étape 3
+│               │   ├── search.routes.ts        /search
+│               │   ├── data/
+│               │   │   ├── search-params.ts    lecture et écriture de la recherche dans l'adresse (?q=…&subject=…&page=…)
+│               │   │   ├── search.api.ts       GET /api/sheets/search
+│               │   │   ├── search.store.ts     résultats (signals) ; fourni par la page ; une recherche annule la précédente
+│               │   │   └── *.spec.ts
+│               │   ├── pages/search/           search.page.* (l'adresse est la seule source de la recherche)
+│               │   └── components/search-filters/ matière, niveau, type de fichier, tri
 │               ├── friends/                    🔲 étape 4
 │               │   ├── friends.routes.ts
 │               │   ├── data/                   friends.api.ts, friends.store.ts

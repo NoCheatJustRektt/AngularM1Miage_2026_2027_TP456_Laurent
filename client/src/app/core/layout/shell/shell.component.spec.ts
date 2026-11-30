@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSidenav } from '@angular/material/sidenav';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -53,11 +53,15 @@ describe('ShellComponent', () => {
     expect(brand?.getAttribute('href')).toBe('/');
   });
 
-  it('affiche le lien Accueil dans le menu', async () => {
+  it('affiche les liens Accueil, Recherche et Mes fiches dans le menu', async () => {
     const { element } = await createShell(false);
 
     const titles = Array.from(element.querySelectorAll('mat-nav-list a [matListItemTitle]'));
-    expect(titles.map((title) => title.textContent?.trim())).toEqual(['Accueil', 'Mes fiches']);
+    expect(titles.map((title) => title.textContent?.trim())).toEqual([
+      'Accueil',
+      'Recherche',
+      'Mes fiches',
+    ]);
     expect(element.querySelector('mat-nav-list a')?.getAttribute('href')).toBe('/');
   });
 
@@ -101,5 +105,29 @@ describe('ShellComponent', () => {
     ]);
     items[1]?.click();
     expect(authStore.logout).toHaveBeenCalled();
+  });
+
+  it('ouvre la recherche avec les mots-clés de la recherche rapide, puis vide le champ', async () => {
+    const { fixture, element } = await createShell(false);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const input = element.querySelector<HTMLInputElement>('.quick-search input');
+    if (!input) throw new Error('recherche rapide absente');
+
+    input.value = '  jointures ';
+    input.dispatchEvent(new Event('input'));
+    element.querySelector('.quick-search')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['/search'], { queryParams: { q: 'jointures' } });
+    expect(input.value).toBe('');
+  });
+
+  it('sur téléphone, remplace la recherche rapide par un bouton vers la page Recherche', async () => {
+    const { element } = await createShell(true);
+
+    expect(element.querySelector('.quick-search')).toBeNull();
+    expect(element.querySelector('a[aria-label="Rechercher"]')?.getAttribute('href')).toBe(
+      '/search',
+    );
   });
 });

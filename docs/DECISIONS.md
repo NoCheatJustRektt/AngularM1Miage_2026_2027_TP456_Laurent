@@ -157,7 +157,7 @@
 - **Contexte :** `shared` doit être utilisable par le serveur (Node.js) et par Angular.
 - **Options :** importer directement les sources TypeScript de `shared` (alias de chemins, fragile à l'exécution) ; **compiler `shared` en JavaScript ES dans `shared/dist`**.
 - **Décision :** `shared` et `server` sont des paquets **ESM** (`"type": "module"`, `module: NodeNext`) ; `shared` est compilé par `npm run build:shared`, lancé automatiquement par `dev`, `test` et `build`.
-- **Conséquences :** le même code tourne en développement (`tsx`), en test (Vitest) et en production (`node dist/server.js`). Les imports relatifs du serveur portent l'extension `.js` (voir [CONVENTIONS.md](CONVENTIONS.md)). Après une modification de `shared` pendant `npm run dev`, relancer `npm run build:shared`.
+- **Conséquences :** le même code tourne en développement (`tsx`), en test (Vitest) et en production (`node dist/server.js`). Les imports relatifs du serveur portent l'extension `.js` (voir [CONVENTIONS.md](CONVENTIONS.md)). Après une modification de `shared` pendant `npm run dev`, relancer `npm run build:shared`. Le serveur de développement d'Angular **ne pré-assemble pas** `@studyshare/shared` (`prebundle.exclude` dans `angular.json`, ajouté à l'étape 3) : sinon Vite garde en cache une ancienne version du paquet, même après un redémarrage, et la page reste blanche (« does not provide an export named … »).
 
 ## ADR-019 — MongoDB en mémoire pour les tests et le développement
 
@@ -197,3 +197,10 @@
 - **Contexte :** l'option `sanitizeFilter` de Mongoose (voir [SECURITE.md](SECURITE.md#6-protection-de-lapplication-web)) neutralise tout opérateur `$` dans un filtre, y compris ceux écrits par le code. Le quota doit rester juste même si deux envois arrivent en même temps.
 - **Décision :** un opérateur voulu par le code est enveloppé dans `mongoose.trusted({...})`, avec un commentaire. Le quota est réservé **avant** l'envoi par un `findOneAndUpdate` conditionnel (`storageUsed ≤ quota − taille`, puis `$inc`), et libéré par une mise à jour en pipeline (`$max: [0, …]`, option `updatePipeline: true`, exigée par Mongoose 9).
 - **Conséquences :** pas de dépassement du quota en cas de concurrence (testé avec deux envois simultanés) ; en cas d'échec, l'espace réservé est rendu.
+
+## ADR-025 — Recherche plein texte MongoDB (`$text`) et recherche décrite par l'adresse
+
+- **Contexte :** le sujet demande une recherche de fichiers. Les fiches ont un titre, des mots-clés et une description en français. Le projet tourne sur l'offre gratuite d'Atlas et doit se tester sans connexion.
+- **Options :** expressions régulières (`$regex`, trouvent les débuts de mots mais ignorent les variantes et parcourent toute la collection) ; **index texte MongoDB (`$text`)** ; Atlas Search (plus riche, mais indisponible dans `mongodb-memory-server` et à configurer à part).
+- **Décision :** `$text` sur l'index texte déjà prévu (titre 10, mots-clés 5, description 1, langue française), tri par score pour « Pertinence ». La règle d'accès est appliquée dans la même requête (`buildVisibleSheetsFilter`). Côté Angular, l'**adresse de la page** (`/search?q=…&subject=…&page=…`) est la seule source de la recherche : chaque action modifie l'adresse, qui relance la recherche. Le store de la recherche est fourni par la page, et une nouvelle recherche annule la précédente (`switchMap`).
+- **Conséquences :** « jointure » trouve « jointures », mais un début de mot (« join ») ne trouve rien. La recherche se recharge, se partage et suit les boutons Précédent et Suivant du navigateur. Les tests de recherche tournent sur la base en mémoire (`SheetModel.init()` attend la construction de l'index).
