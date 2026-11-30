@@ -3,8 +3,14 @@
   font: var(--mat-sys-headline-medium);
 }
 
-.recent {
+.recent,
+.shared {
   margin-top: 24px;
+}
+
+.shared-by {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
 }
 
 .section-header {

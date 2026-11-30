@@ -1,6 +1,7 @@
 // Données communes aux tests du client.
 import type {
   FriendRequest,
+  Group,
   MySheetsResponse,
   PublicUser,
   Sheet,
@@ -104,4 +105,14 @@ export const TEST_USER_PROFILE: UserProfile = {
   ...TEST_OTHER_USER,
   relation: 'none',
   publicSheetsCount: 3,
+};
+
+/** Un groupe créé par TEST_USER, avec TEST_OTHER_USER comme membre. */
+export const TEST_GROUP: Group = {
+  id: '6650f1c2a1b2c3d4e5f607bb',
+  name: 'BDD M1',
+  description: 'Révisions du jeudi',
+  owner: TEST_SHEET.owner,
+  members: [TEST_SHEET.owner, TEST_OTHER_USER],
+  createdAt: '2026-11-30T09:00:00.000Z',
 };

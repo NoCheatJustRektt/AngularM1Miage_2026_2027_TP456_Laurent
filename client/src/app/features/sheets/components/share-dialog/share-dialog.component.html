@@ -1,0 +1,80 @@
+<h2 mat-dialog-title>Partager « {{ data.title }} »</h2>
+
+<mat-dialog-content>
+  @if (data.visibility === 'public') {
+    <p class="note">
+      Cette fiche est publique : tout le monde la voit déjà. Le partage la met en avant dans «
+      Partagées avec moi ».
+    </p>
+  }
+
+  @if (store.isLoading()) {
+    <mat-progress-spinner mode="indeterminate" diameter="32" aria-label="Chargement des partages" />
+  } @else if (store.error(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  } @else {
+    <div class="add">
+      @if (store.candidates().length === 0) {
+        <p class="note">
+          Aucun ami ni groupe à ajouter. Invitez des amis ou créez un groupe pour partager vos
+          fiches.
+        </p>
+      } @else {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field">
+          <mat-label>Ajouter un ami ou un groupe</mat-label>
+          <mat-select [value]="selected()" (selectionChange)="selected.set($event.value)">
+            @if (friendCandidates().length > 0) {
+              <mat-optgroup label="Amis">
+                @for (candidate of friendCandidates(); track candidate.id) {
+                  <mat-option [value]="candidate">{{ candidate.label }}</mat-option>
+                }
+              </mat-optgroup>
+            }
+            @if (groupCandidates().length > 0) {
+              <mat-optgroup label="Groupes">
+                @for (candidate of groupCandidates(); track candidate.id) {
+                  <mat-option [value]="candidate">{{ candidate.label }}</mat-option>
+                }
+              </mat-optgroup>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button type="button" [disabled]="!selected() || busy()" (click)="share()">
+          Partager
+        </button>
+      }
+    </div>
+
+    <h3>Ont accès à la fiche</h3>
+    @if (store.shares().length === 0) {
+      <p class="note">Personne pour l'instant.</p>
+    } @else {
+      <ul class="list" aria-label="Partages de la fiche">
+        @for (share of store.shares(); track share.id) {
+          <li class="row">
+            <mat-icon aria-hidden="true">{{
+              share.targetType === 'user' ? 'person' : 'groups'
+            }}</mat-icon>
+            <span class="label">
+              {{ labelOf(share) }}
+              <span class="kind">{{ share.targetType === 'user' ? 'ami' : 'groupe' }}</span>
+            </span>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Arrêter le partage avec ' + labelOf(share)"
+              [disabled]="busy()"
+              (click)="revoke(share)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

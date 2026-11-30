@@ -30,4 +30,13 @@ describe('HomeApi', () => {
 
     expect(await response).toEqual([TEST_SHEET_SUMMARY]);
   });
+
+  it('demande les 6 dernières fiches partagées avec moi', async () => {
+    const page = { items: [], page: 1, limit: 6, total: 0 };
+    const response = firstValueFrom(api.getSharedWithMe());
+
+    httpTesting.expectOne('/api/sheets/shared-with-me?limit=6').flush(page);
+
+    expect(await response).toEqual(page);
+  });
 });
