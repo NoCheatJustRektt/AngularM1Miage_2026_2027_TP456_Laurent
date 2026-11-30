@@ -67,6 +67,9 @@ Shared : `.types`, `.constants`.
 
 - Collections au pluriel, en minuscules (nom par défaut de Mongoose) : `users`, `sheets`.
 - Modèles Mongoose : `UserModel`, `SheetModel` ; types des documents : `UserDocument`, `SheetDocument`.
+- `sanitizeFilter` est actif : un opérateur `$` écrit par le code dans un filtre s'enveloppe dans `mongoose.trusted({...})`, avec un commentaire qui dit pourquoi. Jamais autour d'une valeur venue de la requête.
+- Une mise à jour en pipeline (tableau d'étapes) passe l'option `{ updatePipeline: true }`.
+- Un sous-document s'identifie avec `_id.toString()`.
 
 ## 3. TypeScript
 
@@ -105,7 +108,9 @@ Vérifiée automatiquement par **Prettier** et **ESLint** (`npm run lint`).
 - **Les services ne connaissent pas `req` ni `res`.** Ils reçoivent des données typées et renvoient des données ou lèvent une erreur.
 - **Erreurs :** toujours `throw new AppError(status, 'CODE', 'Message en français')`. Jamais de `res.status(...)` dans un service. Le middleware d'erreurs fait la réponse.
 - **Validation :** toute entrée (`body`, `query`, `params`) passe par un schéma Zod dans `*.schemas.ts` et le middleware `validate`. Dans le controller, les valeurs validées se lisent avec `validated(schema, req.query)`, qui leur donne le bon type.
-- **Accès aux fiches :** toujours via `sheet.policy.ts`. Une requête de liste utilise `buildVisibleSheetsFilter`.
+- **Accès aux fiches :** toujours via `sheet.policy.ts`. Une fiche se lit avec `findVisibleSheet` (404) ou `findEditableSheet` (403) ; une requête de liste utilise `buildVisibleSheetsFilter` (étape 3).
+- **Routes :** un chemin fixe (`/mine`) se déclare **avant** un chemin paramétré (`/:sheetId`). Les paramètres d'une route d'envoi sont validés **avant** Multer.
+- **Fichiers envoyés :** toujours via `uploadFiles()` et `getUploadedFiles(req)`, jamais `req.files` directement.
 - **Configuration :** seule `config/env.ts` lit `process.env`. Les autres fichiers importent `env`.
 - **Stockage :** toujours via l'interface `StorageService` (`storage/index.ts`), jamais directement via Supabase.
 - **Réponses :** toujours via un `*.mapper.ts`. Ne jamais renvoyer un document Mongoose brut (risque de fuite de `passwordHash` ou de `storageKey`).

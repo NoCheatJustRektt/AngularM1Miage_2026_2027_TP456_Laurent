@@ -178,3 +178,22 @@
 - **Options :** bloquer le démarrage de l'application jusqu'à la réponse (`provideAppInitializer`) ; **laisser l'application s'afficher et faire attendre les guards**.
 - **Décision :** `AuthStore.restoreSession()` n'est appelée qu'une fois, par les guards (`authGuard`, `guestGuard`), qui l'attendent avant de décider. Pendant ce temps, le bandeau « Réveil du serveur… » est visible. Un jeton refusé (401) est oublié ; une autre erreur (serveur injoignable) le conserve. Les pages `/login` et `/register` s'affichent en plein écran, hors de la structure (barre + menu), elle-même chargée à la demande.
 - **Conséquences :** pas d'écran blanc pendant le réveil du serveur ; la page de connexion reste légère (bundle initial sous la limite de 500 Ko). Les chemins `/login` et `/register` sont déclarés directement dans `app.routes.ts` (voir [ARCHITECTURE.md](ARCHITECTURE.md#4-front-end--organisation)).
+
+## ADR-022 — Lien de téléchargement renvoyé en JSON plutôt qu'une redirection 302
+
+- **Contexte :** l'API est protégée par un jeton envoyé dans l'en-tête `Authorization` (ADR-008). Un lien `<a href>` ou `window.location` ne transmet pas cet en-tête : une route qui répond `302` vers l'URL signée serait refusée (401) si on l'ouvrait directement.
+- **Options :** redirection `302` avec le jeton dans l'adresse (fuite dans l'historique et les journaux) ; télécharger le fichier par `HttpClient` puis créer un `Blob` (le fichier passe par Render et par la mémoire du navigateur) ; **renvoyer l'URL signée en JSON**.
+- **Décision :** `GET /api/sheets/:sheetId/files/:fileId/download` vérifie l'accès, compte le téléchargement (sauf pour le propriétaire) et répond `200 { url, expiresAt }`. Le client ouvre cette URL avec `triggerDownload`, qui crée un lien caché.
+- **Conséquences :** le jeton ne quitte jamais l'en-tête ; le fichier va directement de Supabase au navigateur. L'URL n'est valable que 5 minutes (`DOWNLOAD_LINK_TTL_SECONDS`).
+
+## ADR-023 — Stockage en mémoire avec liens signés servis par l'API
+
+- **Contexte :** les tests et le développement ne doivent pas dépendre de Supabase (comme MongoDB, ADR-019), mais le parcours de téléchargement doit rester le même qu'en production.
+- **Décision :** `STORAGE_DRIVER=memory|supabase` choisit l'implémentation de `StorageService` dans `storage/index.ts` ; `supabase` est **obligatoire en production** (vérifié par `config/env.ts`). `MemoryStorage` génère des liens `/api/storage/memory/:key?download=…&expires=…&signature=…`, signés par HMAC avec une clé aléatoire tirée au démarrage ; la route qui les sert n'est montée que si le stockage en mémoire est actif. `SupabaseStorage` est testé avec un faux client.
+- **Conséquences :** le client ne voit aucune différence entre les deux stockages. Les fichiers du stockage en mémoire sont perdus à l'arrêt du serveur ; les tests le vident après chaque test.
+
+## ADR-024 — Opérateurs MongoDB marqués `trusted` et réservation atomique du quota
+
+- **Contexte :** l'option `sanitizeFilter` de Mongoose (voir [SECURITE.md](SECURITE.md#6-protection-de-lapplication-web)) neutralise tout opérateur `$` dans un filtre, y compris ceux écrits par le code. Le quota doit rester juste même si deux envois arrivent en même temps.
+- **Décision :** un opérateur voulu par le code est enveloppé dans `mongoose.trusted({...})`, avec un commentaire. Le quota est réservé **avant** l'envoi par un `findOneAndUpdate` conditionnel (`storageUsed ≤ quota − taille`, puis `$inc`), et libéré par une mise à jour en pipeline (`$max: [0, …]`, option `updatePipeline: true`, exigée par Mongoose 9).
+- **Conséquences :** pas de dépassement du quota en cas de concurrence (testé avec deux envois simultanés) ; en cas d'échec, l'espace réservé est rendu.

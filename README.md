@@ -5,7 +5,7 @@
 
 Les étudiants déposent leurs fiches (PDF, images), choisissent si elles sont **publiques** ou **privées**, les partagent avec leurs **amis** ou leurs **groupes de révision**, et retrouvent les fiches des autres grâce à la **recherche**.
 
-**État du projet :** étape 1 (authentification) terminée : on peut créer un compte, se connecter et modifier son profil ; les fiches arrivent à l'étape 2 (voir [docs/ROADMAP.md](docs/ROADMAP.md)).
+**État du projet :** étape 2 (fiches et fichiers) terminée : on peut créer un compte, déposer des fiches (PDF, PNG, JPG), les publier, les modifier, les archiver, les supprimer et télécharger leurs fichiers ; la recherche arrive à l'étape 3 (voir [docs/ROADMAP.md](docs/ROADMAP.md)). En développement, les fichiers sont gardés en mémoire (`STORAGE_DRIVER=memory`) : aucun compte Supabase n'est nécessaire.
 
 ## Technologies
 

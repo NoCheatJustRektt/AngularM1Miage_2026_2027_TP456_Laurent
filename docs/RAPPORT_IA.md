@@ -379,7 +379,20 @@ Oui, pousse
 
 ### Compte rendu de la réponse
 
-_À compléter par Claude à la fin de la réponse._
+**Résumé :** envoi de la branche `develop` vers GitHub, à la demande de l'utilisateur.
+
+**Étape :** 1 — Authentification (clôture).
+
+**Actions réalisées :**
+- `git push origin develop` (confirmation demandée par le hook de garde). `main` n'a pas été touchée : sa fusion reste à l'utilisateur.
+
+**Fichiers créés ou modifiés :** aucun.
+
+**Décisions prises :** aucune.
+
+**Tests :** aucun nouveau test.
+
+**Points en suspens :** fusion de `develop` dans `main` par l'utilisateur ; étape 2 à démarrer.
 
 ---
 
@@ -393,4 +406,70 @@ Oui, lance-la
 
 ### Compte rendu de la réponse
 
-_À compléter par Claude à la fin de la réponse._
+**Résumé :** réalisation de l'étape 2 (fiches et fichiers) sur la branche `feature/02-sheets-and-files` : API complète des fiches avec envoi et téléchargement de fichiers, stockage en mémoire ou Supabase, quota, et pages Angular « Mes fiches », « Nouvelle fiche / Modifier » et « Détail ». La réponse a été coupée par la limite d'utilisation pendant la mise à jour de la documentation, terminée au prompt n°12.
+
+**Étape :** 2 — Fiches et fichiers.
+
+**Actions réalisées :**
+- **Partagé :** types `Sheet`, `SheetFile`, `SheetSummary`, `MySheetsResponse`, `QuotaResponse`, `DownloadLinkResponse` ; limites des mots-clés et durée des liens de téléchargement.
+- **Serveur :** modèle `Sheet` (sous-document `SheetFile`, index texte et de liste), table des transitions (`sheet.state.ts`), règle d'accès (`sheet.policy.ts`), schémas Zod, mapper sans `storageKey`, service et routes (création multipart, « mes fiches », lecture, modification, état, ajout et retrait de fichiers, suppression, lien de téléchargement), `GET /api/users/me/quota`.
+- **Fichiers :** middleware Multer en mémoire avec vérification du contenu réel (`file-type`) et noms nettoyés ; `SupabaseStorage` ; liens signés HMAC du stockage en mémoire servis par `/api/storage/memory/:key` ; choix par `STORAGE_DRIVER` (`supabase` obligatoire en production).
+- **Quota :** réservation atomique avant l'envoi, libération sans descendre sous 0, nettoyage des fichiers envoyés en cas d'échec.
+- **Client :** `SheetsApi` (envoi avec progression), `SheetsStore`, pages Mes fiches, formulaire de création et de modification, détail ; composants partagés (carte, pastille d'état, visibilité, zone de dépôt, confirmation, liste vide), actions d'état, pipes de taille et de libellés ; entrée « Mes fiches » et bouton « Nouvelle fiche ».
+- **Corrections en cours de route :** option `updatePipeline` exigée par Mongoose 9 (la libération du quota échouait sans bruit) ; opérateurs `$` marqués `mongoose.trusted` à cause de `sanitizeFilter` ; commit de correction de lint (un `| tail` masquait l'erreur) ; délai du test de redirection porté à 15 s.
+- **Hook de journalisation :** il enregistrait une notification automatique comme prompt ; il ignore désormais ces messages (entrée parasite retirée).
+- **Vérification dans le navigateur** avec un compte de test local : création avec un PDF, publication, détail, lien de téléchargement (200, `attachment`), modification, onglets, suppression avec confirmation (quota revenu à 0), affichage sur téléphone.
+- Commits : `feat(sheets): add sheets API with file upload, storage and quota`, `style(sheets): fix import order and type-only imports`, `feat(sheets): add my sheets, sheet form and sheet detail pages`, `docs(sheets): document sheets API, architecture, features and data model`.
+
+**Fichiers créés ou modifiés :**
+- `shared/src/constants/sheet.constants.ts`, `shared/src/types/sheet.types.ts`, `shared/src/index.ts`
+- `server/src/modules/sheets/*` (modèle, état, règle d'accès, schémas, mapper, service, controller, routes et tests)
+- `server/src/core/middlewares/upload.middleware.ts` (+ spec), `server/src/storage/*` (Supabase, mémoire, route de téléchargement, specs), `server/src/modules/users/*` (quota), `server/src/config/env.ts`, `server/src/app.ts`, `server/src/tests/*`
+- `client/src/app/features/sheets/*`, `client/src/app/shared/{ui,pipes,utils}/*`, `client/src/app/core/layout/shell/*`, `client/src/app/app.routes.ts`, `client/src/testing/fixtures.ts`
+- `.claude/hooks/log-prompt.mjs`
+- `docs/APIs.md`, `docs/ARCHITECTURE.md`, `docs/FONCTIONNALITES.md`, `docs/MODELE_DONNEES.md`
+
+**Décisions prises :** lien de téléchargement renvoyé en JSON au lieu d'une redirection 302 (ADR-022) ; stockage en mémoire avec liens signés (ADR-023) ; opérateurs `trusted` et réservation atomique du quota (ADR-024). Ces ADR ont été rédigées au prompt n°12.
+
+**Tests :** `npm run lint` OK ; `npm test` : serveur 180/180 (couverture des lignes 93,7 %), client 160/160 (90,8 %) ; `npm run build` OK (bundle initial 489 Ko).
+
+**Points en suspens :** fin de la documentation (faite au prompt n°12) ; validation de la fusion par l'utilisateur.
+
+---
+
+## Prompt n°12 — 2026-11-30 01:00:05
+
+### Prompt
+
+````text
+Parfait. On passe désormais à l'étape 2
+````
+
+### Compte rendu de la réponse
+
+**Résumé :** l'étape 2 étant déjà codée, testée et vérifiée, la réponse a terminé sa documentation, relancé les contrôles et demandé la validation de la fusion.
+
+**Étape :** 2 — Fiches et fichiers (clôture).
+
+**Actions réalisées :**
+- Documentation mise à jour pour l'étape 2 (voir la liste des fichiers).
+- Correction de `DEPLOIEMENT.md` : `MAX_FILE_SIZE_MB`, `USER_QUOTA_MB` et `SIGNED_URL_TTL_SECONDS` n'existent pas comme variables d'environnement ; ces limites sont des constantes de `shared`.
+- Détail des tests de l'étape 2 rédigé à partir des intitulés réels des tests.
+- `npm run lint`, `npm test` et `npm run build` relancés ; commit de la documentation.
+
+**Fichiers créés ou modifiés :**
+- `docs/SECURITE.md` — droits d'accès et fichiers passés à ✅, quota atomique, `trusted`, secrets Supabase
+- `docs/DECISIONS.md` — ADR-022, ADR-023, ADR-024
+- `docs/CONVENTIONS.md` — `mongoose.trusted`, `updatePipeline`, routes fixes avant `/:id`, `getUploadedFiles`
+- `docs/TESTS.md` — résultats du 2026-11-30 et détail de l'étape 2
+- `docs/ROADMAP.md` — étape 2 ✅, éléments reportés
+- `docs/DEPLOIEMENT.md`, `server/.env.example` — variables `STORAGE_DRIVER` et `SUPABASE_*`
+- `README.md` — état du projet
+- `REPORT.md` — section de l'étape 2, fonctionnalités, résultats des tests
+- `docs/RAPPORT_IA.md` — comptes rendus des prompts n°10 à 12
+
+**Décisions prises :** ADR-022 à ADR-024 (voir le prompt n°11).
+
+**Tests :** `npm test` : serveur 180/180, client 160/160 ; lint et build relancés avant le commit.
+
+**Points en suspens :** validation de l'utilisateur pour fusionner `feature/02-sheets-and-files` dans `develop`.

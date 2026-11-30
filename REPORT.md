@@ -27,7 +27,8 @@ Les prompts envoyés à l'IA pendant le développement sont tracés dans [docs/R
 | Conception | Sujet, fonctionnalités, architecture, choix d'hébergement et de stockage, documentation | ✅ Terminée |
 | 0. Mise en place | Structure du projet, outillage, API minimale, application Angular, premiers tests | ✅ Terminée |
 | 1. Authentification | Comptes, connexion, sessions JWT, profil, pages Angular protégées | ✅ Terminée |
-| 2 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
+| 2. Fiches et fichiers | Fiches, envoi et téléchargement de fichiers, états, quota, pages Angular | ✅ Terminée |
+| 3 à 8 | Voir [docs/ROADMAP.md](docs/ROADMAP.md) | 🔲 À faire |
 
 ### Organisation du travail
 
@@ -62,6 +63,25 @@ Le dépôt suit le schéma `main` ← `develop` ← branches de travail (`featur
 - Une route vide chargée à la demande capturait l'adresse `/` et affichait une page blanche ; repéré lors de la vérification dans le navigateur, corrigé et couvert par un test de routes (ADR-021).
 - Le bundle initial dépassait 500 Ko : la structure de page est désormais chargée à la demande (466 Ko).
 
+### Étape 2 — Fiches et fichiers
+
+**Objectif :** qu'un étudiant puisse déposer ses fiches, choisir leur visibilité, les faire vivre (brouillon, publiée, archivée) et télécharger leurs fichiers.
+
+**Réalisé :**
+- **API** : création d'une fiche avec 1 à 5 fichiers (formulaire multipart), « mes fiches » par état avec compteurs et pagination, lecture, modification, changement d'état, ajout et retrait de fichiers, suppression, lien de téléchargement, quota (`GET /api/users/me/quota`).
+- **Fichiers** : Multer garde les fichiers en mémoire ; leur **contenu réel** est vérifié (`file-type`), un faux PDF est refusé ; chemin de stockage `users/{userId}/{uuid}.{ext}`, jamais le nom d'origine. Stockage dans Supabase (bucket privé) en production, en mémoire en développement et en test, derrière la même interface (ADR-023).
+- **Règles** : table des transitions d'état (`sheet.state.ts`) et règle d'accès centralisée (`sheet.policy.ts`) : une fiche invisible renvoie 404, comme si elle n'existait pas. Une fiche signalée ne peut pas être modifiée.
+- **Quota de 50 Mo** réservé par une seule opération MongoDB : deux envois simultanés ne peuvent pas le dépasser. En cas d'échec, les fichiers déjà envoyés sont supprimés et l'espace rendu (ADR-024).
+- **Téléchargement** : l'API renvoie un lien signé valable 5 minutes, que le navigateur ouvre ; le fichier ne passe pas par le serveur (ADR-022).
+- **Angular** : pages **Mes fiches** (onglets, quota, pagination), **Nouvelle fiche / Modifier** (mots-clés en puces, zone de glisser-déposer avec barre de progression, brouillon ou publication) et **Détail** ; composants réutilisables (carte, pastille d'état, visibilité, zone de dépôt, confirmation, liste vide) ; bouton « Nouvelle fiche » dans la barre du haut.
+
+**Difficultés :**
+- Mongoose 9 refuse une mise à jour en pipeline sans l'option `updatePipeline` : la libération du quota échouait sans bruit. Repéré par les tests, corrigé.
+- L'option `sanitizeFilter` (protection contre l'injection) neutralisait aussi les opérateurs écrits par le code (`$lte`, `$in`) : ils sont désormais marqués `mongoose.trusted`.
+- Une redirection `302` vers le fichier ne marchait pas depuis un simple lien, faute de jeton : l'API renvoie l'adresse en JSON.
+- Un commit est passé avec des erreurs de lint, masquées par un `| tail` dans la commande : corrigé dans le commit suivant, et le code de sortie est désormais vérifié.
+- Le hook de journalisation enregistrait les notifications automatiques comme des prompts : il les ignore désormais.
+
 ## 4. Choix techniques principaux
 
 | Sujet | Choix | Pourquoi (résumé) |
@@ -90,7 +110,10 @@ Détail et alternatives étudiées : [docs/DECISIONS.md](docs/DECISIONS.md).
 | Profil (filière, niveau, présentation) | 1 | ✅ |
 | Pages réservées aux utilisateurs connectés | 1 | ✅ |
 | Bandeau « Réveil du serveur… » | 1 | ✅ |
-| Fiches, recherche, amis, groupes, partage, activité, modération | 2 à 8 | 🔲 |
+| Fiches : création, modification, suppression, états (brouillon, publiée, archivée) | 2 | ✅ |
+| Fichiers publics et privés : envoi (PDF, PNG, JPG), vérification du contenu, téléchargement par lien signé | 2 | ✅ |
+| Quota de stockage par utilisateur | 2 | ✅ |
+| Recherche, récemment ajoutées, amis, groupes, partage, activité, modération | 3 à 8 | 🔲 |
 
 ## 6. Résultats des tests
 
@@ -98,12 +121,14 @@ Détail par fichier de test : [docs/TESTS.md](docs/TESTS.md).
 
 | Date | Suite | Tests | Réussis | Échoués | Couverture (lignes) |
 |---|---|---|---|---|---|
+| 2026-11-30 (étape 2) | Serveur | 180 | 180 | 0 | 93,7 % |
+| 2026-11-30 (étape 2) | Client | 160 | 160 | 0 | 90,8 % |
 | 2026-11-29 (étape 1) | Serveur | 87 | 87 | 0 | 93,4 % |
 | 2026-11-29 (étape 1) | Client | 92 | 92 | 0 | 97,7 % |
 | 2026-11-04 (étape 0) | Serveur | 38 | 38 | 0 | 95,2 % |
 | 2026-11-04 (étape 0) | Client | 11 | 11 | 0 | 97,0 % |
 
-Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Le parcours complet de l'étape 1 (inscription, connexion, profil, déconnexion) a aussi été vérifié à la main dans le navigateur.
+Le lint (`npm run lint`) et la compilation de production (`npm run build`) passent également. Les parcours de l'étape 1 (inscription, connexion, profil, déconnexion) et de l'étape 2 (création, publication, téléchargement, modification, suppression d'une fiche) ont aussi été vérifiés à la main dans le navigateur.
 
 ## 7. Utilisation de l'IA
 
